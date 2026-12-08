@@ -1,0 +1,151 @@
+import { type ReactNode, useEffect, useId, useRef } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { X } from '@phosphor-icons/react'
+
+import { cn } from '@/lib/utils'
+
+export interface DialogProps {
+  open: boolean
+  onClose: () => void
+  title: string
+  description?: string
+  /** 'drawer' muncul dari kanan (desktop) / bawah (mobile); 'modal' di tengah layar. */
+  variant?: 'modal' | 'drawer'
+  children: ReactNode
+  footer?: ReactNode
+  className?: string
+}
+
+export function Dialog({
+  open,
+  onClose,
+  title,
+  description,
+  variant = 'drawer',
+  children,
+  footer,
+  className,
+}: DialogProps) {
+  const titleId = useId()
+  const descriptionId = useId()
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
+  const reduceMotion = useReducedMotion()
+
+  useEffect(() => {
+    if (!open) return
+
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const focusTimer = window.setTimeout(() => {
+      closeButtonRef.current?.focus()
+    }, 30)
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onClose()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      window.clearTimeout(focusTimer)
+      window.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = previousOverflow
+      previousFocusRef.current?.focus()
+    }
+  }, [open, onClose])
+
+  const isDrawer = variant === 'drawer'
+
+  return (
+    <AnimatePresence>
+      {open ? (
+        <div
+          className={cn(
+            'fixed inset-0 z-50 flex',
+            isDrawer ? 'justify-end items-end md:items-stretch' : 'items-center justify-center p-4',
+          )}
+        >
+          <motion.div
+            aria-hidden="true"
+            onClick={onClose}
+            initial={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.2 }}
+            className="fixed inset-0 bg-[#171b19]/35 backdrop-blur-[2px]"
+          />
+
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            aria-describedby={description ? descriptionId : undefined}
+            initial={
+              reduceMotion
+                ? false
+                : isDrawer
+                  ? { opacity: 0, x: 24 }
+                  : { opacity: 0, y: 12, scale: 0.98 }
+            }
+            animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+            exit={
+              reduceMotion
+                ? { opacity: 0 }
+                : isDrawer
+                  ? { opacity: 0, x: 24 }
+                  : { opacity: 0, y: 8, scale: 0.98 }
+            }
+            transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.16, 1, 0.3, 1] }}
+            className={cn(
+              'relative z-10 flex flex-col bg-[var(--color-surface)] text-[var(--color-ink)]',
+              'border border-[var(--color-border)] shadow-xl shadow-[#171b19]/10',
+              isDrawer
+                ? 'w-full max-h-[88dvh] md:max-h-none md:h-full md:max-w-lg rounded-t-2xl md:rounded-t-none md:rounded-l-2xl'
+                : 'w-full max-w-xl max-h-[90dvh] rounded-2xl',
+              className,
+            )}
+          >
+            <header className="flex items-start justify-between gap-4 border-b border-[var(--color-border)] px-6 py-5 shrink-0">
+              <div className="space-y-1">
+                <h2 id={titleId} className="text-lg font-semibold tracking-tight text-[var(--color-ink)]">
+                  {title}
+                </h2>
+                {description ? (
+                  <p id={descriptionId} className="text-sm text-[var(--color-muted)]">
+                    {description}
+                  </p>
+                ) : null}
+              </div>
+
+              <button
+                ref={closeButtonRef}
+                type="button"
+                onClick={onClose}
+                aria-label="Tutup panel"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--color-border)] text-[var(--color-ink)] hover:bg-[var(--color-canvas)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] cursor-pointer transition-colors"
+              >
+                <X size={18} weight="bold" aria-hidden="true" />
+              </button>
+            </header>
+
+            <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+
+            {footer ? (
+              <footer className="border-t border-[var(--color-border)] bg-[var(--color-canvas)]/60 px-6 py-4 shrink-0">
+                {footer}
+              </footer>
+            ) : null}
+          </motion.div>
+        </div>
+      ) : null}
+    </AnimatePresence>
+  )
+}
