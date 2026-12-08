@@ -5,7 +5,7 @@ English counterpart of `docs/copy.md`, written for the language switch (ID / EN)
 Conventions used in this file:
 - Each string is the final UI text. Nothing here is a draft.
 - Placeholders stay honest: `[Branch address to be announced]` and `[Admin contact to be announced]`. Never replace them with invented data.
-- Currency stays in Rupiah. See "Implementation notes for fullstack" at the end for number and time formatting.
+- Currency stays in Rupiah with Indonesian digit grouping (`Rp 2.160.000`) in both languages. See "Implementation notes for fullstack" at the end.
 
 ---
 
@@ -26,7 +26,7 @@ Conventions used in this file:
 - Brand subtitle: `Offline English Course`
 - Link 1: `Offline Method` (`#metode`)
 - Link 2: `Packages & Pricing` (`#paket`)
-- Link 3: `Flow & Schedule` (`#jadwal`)
+- Link 3: `Schedule & Flow` (`#jadwal`)
 - Link 4: `FAQ` (`#faq`)
 - CTA button (1 line): `Book an Offline Trial` (`#daftar`)
 - Desktop nav aria-label: `Main navigation`
@@ -358,7 +358,7 @@ WhatsApp: 081234567890
 Program: General English Foundation
 Class preference: Small Group, 3 Months, 2x / week
 Current level: Not sure yet (take the placement test)
-Package estimate: Rp 2,160,000
+Package estimate: Rp 2.160.000
 Preferred slot: Evening Slot
 Notes: Starting from the basics
 ```
@@ -380,13 +380,13 @@ Notes: Starting from the basics
 ## 9. Implementation notes for fullstack
 
 1. Keys: mirror the existing exports (`SITE_INFO`, `NAV_LINKS`, `HERO_CONTENT`, `OFFLINE_METHOD_CONTENT`, `PRICING_SECTION_CONTENT`, `SCHEDULE_FLOW_CONTENT`, `FAQ_SECTION_CONTENT`, `BOOKING_SECTION_CONTENT`) and the course fields in `src/data/courses.ts` (`tagline`, `description`, `levelLabel`, `skills`, `outcomes`, `syllabus[].title/focus/outcome`). One dictionary per locale keeps both languages in step.
-2. Currency: keep the `Rp` prefix in both languages. For English, group digits with commas (`Rp 2,160,000`) by calling `Intl.NumberFormat('en-US')` and prefixing `Rp `, because `Intl` with `en-US` and `IDR` would print `IDR 2,160,000`. Indonesian keeps `id-ID` (`Rp 2.160.000`). The compact form should read `Rp2.2M` in English instead of `Rp2,2 jt`.
+2. Currency: keep the Indonesian format (`id-ID`, for example `Rp 2.160.000`) in both languages, as decided in the uiux entry in `docs/comms.md` (01:18). One formatter, no locale branching, and the numbers match what the admin team will quote on WhatsApp. Compact form stays `Rp2,2 jt` style or is dropped from the English UI if it looks odd next to English text.
 3. Time: Indonesian uses dots (`09.00`), English uses colons (`09:00`). Slot data should store `HH:mm` and format per locale.
 4. Phone: the validator accepts `08...` and `+62...` only. Keep the Indonesian placeholder number in English, since the audience is still local.
 5. Day names and `Mon - Fri` come from `daySummary`. Store both strings in the slot data.
 6. WhatsApp text follows the active site language. If the admin team prefers to receive Indonesian only, say so and keep the Indonesian template for the message while the rest of the UI is English.
 7. The Indonesian phrase "Tersimpan aman di perangkat ini" claims security the app does not provide (data sits in `localStorage`). The English helper text says `Stored on this device` instead. Consider softening the Indonesian line to match.
-8. The language preference should persist (`localStorage` key such as `hashtag_lang`) and fall back to `navigator.language`.
+8. The language preference persists in `localStorage` under `hashtag.lang` (already implemented in `src/context/language-store.ts`) and falls back to `navigator.language`, then `id`.
 
 ---
 
