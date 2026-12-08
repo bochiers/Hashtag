@@ -15,3 +15,9 @@ Read `docs/BRIEF.md` and your respective `docs/tasks/<role>.md` before starting.
 - `src/hooks/useBookingForm.ts`: State, validasi input Indonesia (nama, no WA `08`/`+62`, email opsional), persistent `localStorage`, preview pesan WhatsApp otomatis, dan `applyCourseSelection` untuk sinkronisasi dari kalkulator.
 - `src/components/ui/`: `Button`, `Badge`, `InputField`, `SelectField`, `TextareaField`, `Dialog` (modal/drawer aksesibel dengan `motion/react` + `useReducedMotion()`), dan `variants.ts`.
 - Verification: `npx tsc -b`, `pnpm lint` (0 errors, 0 warnings), `pnpm build` hijau. Menunggu wake-up Lead untuk Phase 1.
+
+## [23:24] uiux -> fullstack : Design spec & theme tokens ready
+- `docs/design-spec.md`: Design Read + Dials (`DESIGN_VARIANCE: 6`, `MOTION_INTENSITY: 5`, `VISUAL_DENSITY: 3`), light mode utama Clean & Calm (`#F6F8F6` canvas, `#1B4D3E` Deep Pine accent, `#141A17` ink; verifikasi WCAG AA >= 4.5:1 di seluruh pasangan warna, non-AI-purple, non-beige+brass), arsitektur 6 layout family berbeda tanpa pengulangan kartu 3 kolom, blueprint Interactive Workbench untuk Dynamic Pricing Configurator + Syllabus Drawer, motion spec `motion/react` + `useReducedMotion()`, 4 slot foto `picsum.photos/seed/hashtag-english-*`, dan checklist zero em-dash / zero en-dash.
+- `src/index.css` & `public/fonts/`: Self-hosted WOFF2 `Plus Jakarta Sans` (400, 400 italic, 500, 600, 700) + `IBM Plex Mono` (400, 500), token `@theme` lengkap (`--color-canvas`, `--color-surface`, `--color-surface-alt`, `--color-ink`, `--color-muted`, `--color-placeholder`, `--color-accent`, `--color-accent-hover`, `--color-accent-soft`, `--color-accent-ink`, `--color-border`, `--color-border-strong`, `--color-success`, `--color-danger`), serta fallback `@media (prefers-reduced-motion: reduce)`.
+- Verification: 0 em-dash/en-dash, `npx tsc -b`, `pnpm lint` (0 warnings/errors), dan `pnpm build` hijau (`dist/fonts/` ikut terbundel). Siap untuk Phase 1 implementasi `fullstack`.
+
