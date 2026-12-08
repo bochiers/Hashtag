@@ -9,21 +9,26 @@ import type {
 
 /**
  * Konfigurasi baseline harga dinamis HASHTAG.
- * Semua pengali, diskon, dan pembulatan terpusat di sini agar mudah diubah.
+ * Sinkron dengan docs/product-spec.md Section 3:
+ * - Small Group: 1.0x
+ * - Semi-Private: 1.5x
+ * - Private 1-on-1: 2.2x
+ * - Diskon durasi: 1 bulan 0%, 3 bulan 10%, 6 bulan 15%
+ * - Asumsi: 4 minggu efektif per bulan, pembulatan Rp 500
  */
 export const DEFAULT_PRICING_CONFIG: PricingConfig = {
   formatMultiplier: {
-    group: 1,
-    'semi-private': 1.55,
-    private: 2.35,
+    group: 1.0,
+    'semi-private': 1.5,
+    private: 2.2,
   },
   durationDiscountRate: {
     1: 0,
     3: 0.1,
-    6: 0.18,
+    6: 0.15,
   },
   weeksPerMonth: 4,
-  roundingStep: 1000,
+  roundingStep: 500,
 }
 
 export const CLASS_FORMAT_META: Record<
@@ -31,31 +36,45 @@ export const CLASS_FORMAT_META: Record<
   { label: string; capacityLabel: string; summary: string }
 > = {
   group: {
-    label: 'Regular Group',
-    capacityLabel: 'Maks. 6 peserta',
-    summary: 'Belajar dalam kelompok kecil di kelas dengan interaksi dua arah.',
+    label: 'Small Group',
+    capacityLabel: 'Maks. 6 orang',
+    summary: 'Belajar bersama teman selevel dengan porsi latihan bicara seimbang.',
   },
   'semi-private': {
     label: 'Semi-Private',
-    capacityLabel: '2-3 peserta',
-    summary: 'Ritme lebih personal bersama teman belajar atau rekan kerja.',
+    capacityLabel: '2-3 orang',
+    summary: 'Cocok untuk mendaftar bersama rekan kerja, pasangan, atau sahabat.',
   },
   private: {
     label: 'Private 1-on-1',
-    capacityLabel: '1 peserta',
-    summary: 'Fokus penuh dari pengajar dengan jadwal dan target khusus.',
+    capacityLabel: '1 orang',
+    summary: 'Satu pengajar khusus untuk satu peserta dengan jadwal lebih luwes.',
   },
 }
 
-export const DURATION_META: Record<DurationMonths, { label: string; shortLabel: string }> = {
-  1: { label: '1 Bulan', shortLabel: '1 bln' },
-  3: { label: '3 Bulan', shortLabel: '3 bln' },
-  6: { label: '6 Bulan', shortLabel: '6 bln' },
+export const DURATION_META: Record<
+  DurationMonths,
+  { label: string; shortLabel: string; note: string }
+> = {
+  1: { label: '1 Bulan', shortLabel: '1 bln', note: 'Tanpa ikatan panjang' },
+  3: { label: '3 Bulan', shortLabel: '3 bln', note: 'Hemat 10%' },
+  6: { label: '6 Bulan', shortLabel: '6 bln', note: 'Hemat 15%' },
 }
 
-export const SESSIONS_PER_WEEK_META: Record<SessionsPerWeek, { label: string; shortLabel: string }> = {
-  2: { label: '2x seminggu', shortLabel: '2x/mgg' },
-  3: { label: '3x seminggu', shortLabel: '3x/mgg' },
+export const SESSIONS_PER_WEEK_META: Record<
+  SessionsPerWeek,
+  { label: string; shortLabel: string; detail: string }
+> = {
+  2: {
+    label: '2x / minggu',
+    shortLabel: '2x/mgg',
+    detail: '8 sesi per bulan (90 menit per sesi)',
+  },
+  3: {
+    label: '3x / minggu',
+    shortLabel: '3x/mgg',
+    detail: '12 sesi per bulan (90 menit per sesi)',
+  },
 }
 
 const rupiahFormatter = new Intl.NumberFormat('id-ID', {

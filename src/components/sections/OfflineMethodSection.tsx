@@ -1,0 +1,151 @@
+import { motion, useReducedMotion } from 'motion/react'
+import { ChatsCircle, Notebook } from '@phosphor-icons/react'
+
+import { OFFLINE_METHOD_CONTENT } from '@/data/siteContent'
+
+export function OfflineMethodSection() {
+  const reduceMotion = useReducedMotion()
+  const [firstItem, secondItem, thirdItem, fourthItem] = OFFLINE_METHOD_CONTENT.items
+
+  return (
+    <section
+      id="metode"
+      aria-labelledby="metode-heading"
+      className="py-16 md:py-24 border-t border-[var(--color-border)]"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+        <motion.header
+          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: reduceMotion ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="space-y-4 max-w-[65ch]"
+        >
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--color-accent)]">
+            {OFFLINE_METHOD_CONTENT.eyebrow}
+          </p>
+          <h2
+            id="metode-heading"
+            className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--color-ink)]"
+          >
+            {OFFLINE_METHOD_CONTENT.title}
+          </h2>
+          <p className="text-base leading-relaxed text-[var(--color-muted)]">
+            {OFFLINE_METHOD_CONTENT.intro}
+          </p>
+        </motion.header>
+
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
+          <motion.article
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: reduceMotion ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="md:col-span-7 flex flex-col justify-between gap-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:p-7"
+          >
+            <div className="space-y-2.5 max-w-[54ch]">
+              <h3 className="text-lg font-semibold leading-snug text-[var(--color-ink)] sm:text-xl">
+                {firstItem.title}
+              </h3>
+              <p className="text-sm leading-relaxed text-[var(--color-muted)] sm:text-base">
+                {firstItem.description}
+              </p>
+            </div>
+            <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)]">
+              <img
+                src={OFFLINE_METHOD_CONTENT.image.src}
+                width={OFFLINE_METHOD_CONTENT.image.width}
+                height={OFFLINE_METHOD_CONTENT.image.height}
+                alt={OFFLINE_METHOD_CONTENT.image.alt}
+                loading="lazy"
+                className="aspect-[5/3] w-full object-cover"
+              />
+            </div>
+          </motion.article>
+
+          <motion.article
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{
+              duration: reduceMotion ? 0 : 0.45,
+              delay: reduceMotion ? 0 : 0.06,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            className="md:col-span-5 flex flex-col justify-between gap-8 rounded-xl border border-[var(--color-accent)]/15 bg-[var(--color-accent-soft)] p-6 md:p-7"
+          >
+            <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 border-b border-[var(--color-accent)]/15 pb-5">
+              <div>
+                <p className="font-mono text-2xl font-medium tabular-nums text-[var(--color-accent)] sm:text-3xl">
+                  Maks. 6
+                </p>
+                <p className="text-xs font-medium text-[var(--color-muted)]">peserta per kelas</p>
+              </div>
+              <div>
+                <p className="font-mono text-2xl font-medium tabular-nums text-[var(--color-accent)] sm:text-3xl">
+                  90 menit
+                </p>
+                <p className="text-xs font-medium text-[var(--color-muted)]">durasi per sesi</p>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <h3 className="text-lg font-semibold leading-snug text-[var(--color-ink)] sm:text-xl">
+                {secondItem.title}
+              </h3>
+              <p className="text-sm leading-relaxed text-[var(--color-muted)] sm:text-base">
+                {secondItem.description}
+              </p>
+            </div>
+          </motion.article>
+
+          <motion.article
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: reduceMotion ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="md:col-span-5 flex flex-col justify-between gap-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-6 md:p-7"
+          >
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-accent)]">
+              <ChatsCircle size={22} weight="duotone" aria-hidden="true" />
+            </span>
+
+            <div className="space-y-2.5">
+              <h3 className="text-lg font-semibold leading-snug text-[var(--color-ink)] sm:text-xl">
+                {thirdItem.title}
+              </h3>
+              <p className="text-sm leading-relaxed text-[var(--color-muted)] sm:text-base">
+                {thirdItem.description}
+              </p>
+            </div>
+          </motion.article>
+
+          <motion.article
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{
+              duration: reduceMotion ? 0 : 0.45,
+              delay: reduceMotion ? 0 : 0.06,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            className="md:col-span-7 flex flex-col justify-between gap-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:p-7 sm:flex-row sm:items-center"
+          >
+            <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
+              <Notebook size={28} weight="duotone" aria-hidden="true" />
+            </span>
+
+            <div className="space-y-2 max-w-[52ch]">
+              <h3 className="text-lg font-semibold leading-snug text-[var(--color-ink)] sm:text-xl">
+                {fourthItem.title}
+              </h3>
+              <p className="text-sm leading-relaxed text-[var(--color-muted)] sm:text-base">
+                {fourthItem.description}
+              </p>
+            </div>
+          </motion.article>
+        </div>
+      </div>
+    </section>
+  )
+}

@@ -20,18 +20,18 @@ interface FieldBaseProps {
 }
 
 const baseControlClasses = [
-  'w-full rounded-lg border bg-[var(--color-surface)] text-[var(--color-ink)]',
+  'w-full rounded-xl border bg-[var(--color-surface)] text-[var(--color-ink)]',
   'text-sm leading-normal transition-colors duration-150',
-  'placeholder:text-[var(--color-muted)]',
+  'placeholder:text-[var(--color-placeholder)]',
   'focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--color-accent)]',
-  'disabled:cursor-not-allowed disabled:opacity-60 disabled:bg-[var(--color-canvas)]',
+  'disabled:cursor-not-allowed disabled:opacity-60 disabled:bg-[var(--color-surface-alt)]',
 ].join(' ')
 
 const normalBorderClasses =
-  'border-[var(--color-border)] hover:border-[var(--color-muted)]/60 focus-visible:border-[var(--color-accent)]'
+  'border-[var(--color-border-strong)] hover:border-[var(--color-muted)] focus-visible:border-[var(--color-accent)]'
 
 const errorBorderClasses =
-  'border-red-700 focus-visible:border-red-700 focus-visible:outline-red-700'
+  'border-[var(--color-danger)] focus-visible:border-[var(--color-danger)] focus-visible:outline-[var(--color-danger)]'
 
 interface FieldShellProps extends FieldBaseProps {
   controlId: string
@@ -58,7 +58,7 @@ function FieldShell({
       >
         <span>{label}</span>
         {required ? (
-          <span aria-hidden="true" className="text-red-700">
+          <span aria-hidden="true" className="text-[var(--color-danger)]">
             *
           </span>
         ) : null}
@@ -67,7 +67,7 @@ function FieldShell({
       {children}
 
       {error ? (
-        <p id={errorId} role="alert" className="text-xs font-medium text-red-700">
+        <p id={errorId} role="alert" className="text-xs font-medium text-[var(--color-danger)]">
           {error}
         </p>
       ) : hint ? (

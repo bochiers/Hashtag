@@ -82,10 +82,12 @@ export interface ScheduleSlot {
   id: string
   /** 0 = Minggu ... 6 = Sabtu */
   days: number[]
-  /** Format 24 jam "HH:mm" */
+  daySummary: string
+  /** Format 24 jam "HH.mm - HH.mm" */
   startTime: string
   endTime: string
   label: string
+  audience: string
   /** Format kelas yang tersedia pada slot ini. */
   formats: ClassFormat[]
 }
@@ -96,7 +98,8 @@ export interface Course {
   tagline: string
   description: string
   level: CourseLevel
-  /** Harga dasar per sesi (Rp) untuk format Group, sebelum pengali & diskon. */
+  levelLabel: string
+  /** Harga dasar per sesi (Rp) untuk format Small Group, sebelum pengali & diskon. */
   basePricePerSession: number
   sessionDurationMinutes: number
   allowedFormats: ClassFormat[]

@@ -80,7 +80,7 @@ export function Dialog({
             animate={{ opacity: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0 }}
             transition={{ duration: reduceMotion ? 0 : 0.2 }}
-            className="fixed inset-0 bg-[#171b19]/35 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#141A17]/35 backdrop-blur-[2px]"
           />
 
           <motion.div
@@ -103,10 +103,10 @@ export function Dialog({
                   ? { opacity: 0, x: 24 }
                   : { opacity: 0, y: 8, scale: 0.98 }
             }
-            transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: reduceMotion ? 0 : 0.26, ease: [0.16, 1, 0.3, 1] }}
             className={cn(
               'relative z-10 flex flex-col bg-[var(--color-surface)] text-[var(--color-ink)]',
-              'border border-[var(--color-border)] shadow-xl shadow-[#171b19]/10',
+              'border border-[var(--color-border)] shadow-[var(--shadow-calm)]',
               isDrawer
                 ? 'w-full max-h-[88dvh] md:max-h-none md:h-full md:max-w-lg rounded-t-2xl md:rounded-t-none md:rounded-l-2xl'
                 : 'w-full max-w-xl max-h-[90dvh] rounded-2xl',
@@ -130,7 +130,7 @@ export function Dialog({
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup panel"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--color-border)] text-[var(--color-ink)] hover:bg-[var(--color-canvas)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] cursor-pointer transition-colors"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--color-border-strong)] text-[var(--color-ink)] hover:bg-[var(--color-surface-alt)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] cursor-pointer transition-colors"
               >
                 <X size={18} weight="bold" aria-hidden="true" />
               </button>
@@ -139,7 +139,7 @@ export function Dialog({
             <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
 
             {footer ? (
-              <footer className="border-t border-[var(--color-border)] bg-[var(--color-canvas)]/60 px-6 py-4 shrink-0">
+              <footer className="border-t border-[var(--color-border)] bg-[var(--color-surface-alt)]/60 px-6 py-4 shrink-0">
                 {footer}
               </footer>
             ) : null}

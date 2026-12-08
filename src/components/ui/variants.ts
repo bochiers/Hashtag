@@ -3,7 +3,7 @@ import { cva } from 'class-variance-authority'
 export const buttonVariants = cva(
   [
     'inline-flex items-center justify-center gap-2 whitespace-nowrap',
-    'rounded-lg font-medium transition-colors duration-150',
+    'rounded-xl font-medium transition-colors duration-150',
     'cursor-pointer select-none',
     'active:scale-[0.98] transition-transform',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]',
@@ -13,13 +13,13 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          'bg-[var(--color-accent)] text-white hover:brightness-95 shadow-xs shadow-[var(--color-accent)]/20',
+          'bg-[var(--color-accent)] text-[var(--color-accent-ink)] hover:bg-[var(--color-accent-hover)] shadow-[var(--shadow-calm)]',
         secondary:
-          'bg-[var(--color-surface)] text-[var(--color-ink)] border border-[var(--color-border)] hover:bg-[var(--color-canvas)]',
+          'bg-[var(--color-surface)] text-[var(--color-ink)] border border-[var(--color-border-strong)] hover:bg-[var(--color-surface-alt)]',
         subtle:
-          'bg-[var(--color-accent)]/10 text-[var(--color-accent)] hover:bg-[var(--color-accent)]/15',
+          'bg-[var(--color-accent-soft)] text-[var(--color-accent)] hover:brightness-95',
         ghost:
-          'bg-transparent text-[var(--color-ink)] hover:bg-[var(--color-border)]/45',
+          'bg-transparent text-[var(--color-ink)] hover:bg-[var(--color-surface-alt)]',
       },
       size: {
         sm: 'h-9 px-3.5 text-sm',
@@ -41,11 +41,12 @@ export const badgeVariants = cva(
     variants: {
       variant: {
         neutral:
-          'bg-[var(--color-canvas)] text-[var(--color-ink)] border border-[var(--color-border)]',
+          'bg-[var(--color-surface-alt)] text-[var(--color-ink)] border border-[var(--color-border)]',
         accent:
-          'bg-[var(--color-accent)]/10 text-[var(--color-accent)] border border-[var(--color-accent)]/20',
+          'bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent)]/20',
         solid: 'bg-[var(--color-ink)] text-[var(--color-surface)]',
-        success: 'bg-emerald-700/10 text-emerald-900 border border-emerald-700/20',
+        success:
+          'bg-[var(--color-accent-soft)] text-[var(--color-success)] border border-[var(--color-success)]/25',
       },
     },
     defaultVariants: {
