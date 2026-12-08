@@ -104,8 +104,68 @@ Untuk menghindari pengulangan kartu 3-kolom atau pola zigzag berulang, setiap se
 - Single-line di desktop (`lg` 1024px ke atas) dengan background `bg-[var(--color-canvas)]/90 backdrop-blur-md border-b border-[var(--color-border)]`.
 - Kiri: Brand `HASHTAG` dengan icon `Hash` (`@phosphor-icons/react`) dalam square rounded-lg aksen `#1B4D3E`.
 - Tengah: 4 anchor link 1 baris (`Metode Offline`, `Paket & Harga`, `Alur & Jadwal`, `FAQ`).
-- Kanan: 1 CTA button `Daftar Trial Offline` (`whitespace-nowrap`, `bg-[var(--color-accent)] text-white`).
-- Mobile `< 768px`: Brand + tombol menu (`List`/`X`) yang membuka panel drawer vertikal bersih.
+- Kanan: Language Switcher segmented `ID | EN` (lihat 5.0.1) lalu 1 CTA button `Daftar Trial Offline` / `Book an Offline Trial` (`whitespace-nowrap`, `bg-[var(--color-accent)] text-white`). Urutan kiri ke kanan: switcher, CTA.
+- Mobile `< 1024px`: Brand + Language Switcher + tombol menu (`List`/`X`) yang membuka panel drawer vertikal bersih. Switcher tetap tampil langsung di bar, tidak masuk ke dalam drawer. Di `sm` sampai `lg` (640px sampai 1023px) CTA ikut tampil di bar seperti implementasi saat ini.
+
+### 5.0.1 Language Switcher (ID | EN)
+
+**Keputusan penempatan**: di grup kanan Navbar, tepat di kiri CTA pada desktop, dan di kiri tombol menu pada mobile. Alasan: (1) kontrol bahasa adalah pengaturan global yang dicari pengguna di pojok kanan atas, (2) berada di luar `<nav>` link sehingga tidak dianggap tujuan section, (3) diletakkan sebelum CTA agar CTA tetap menjadi elemen paling kanan dan paling menonjol di desktop, (4) di mobile tidak disembunyikan di drawer karena pengunjung yang salah bahasa harus bisa pindah tanpa membuka menu.
+
+**Struktur DOM** (grup kanan, satu `flex items-center gap-3`):
+```text
+desktop (>= 1024px):  [Brand]      [Link x4]      [ID | EN] [CTA]
+tablet (640-1023px):  [Brand]                     [ID | EN] [CTA] [Menu]
+mobile (< 640px):     [Brand]                     [ID | EN] [Menu]
+```
+Switcher tidak diduplikasi di drawer (satu kontrol, satu sumber state, tanpa dua `aria-pressed` ganda).
+
+**Anatomi komponen** (`LanguageSwitcher`, file milik `fullstack`: `src/components/sections/LanguageSwitcher.tsx` atau `src/components/ui/`):
+- Wadah: `role="group"`, `aria-label="Bahasa / Language"`, `inline-flex items-center rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-0.5`.
+- Dua opsi berupa `<button type="button">` dengan teks `ID` dan `EN` (kapital, bukan bendera, bukan emoji, bukan nama panjang). Teks `text-sm font-semibold tracking-wide`, `whitespace-nowrap`, `cursor-pointer`.
+- Atribut per opsi: `aria-pressed={active}`, `lang="id"` atau `lang="en"`, `aria-label="Bahasa Indonesia"` atau `aria-label="English"`, `title` sama dengan aria-label.
+- Dimensi tetap agar label bahasa lain tidak menggeser layout (CLS 0): tiap segmen `min-w-9` dengan `px-2.5`, jadi lebar total sekitar 80px, tidak bergantung pada bahasa aktif.
+- Tinggi: `h-9` (36px) di desktop agar sejajar dengan CTA `size="sm"` (`h-9`). Di bawah `lg` tombol menu `h-10`, switcher `h-10` agar sebaris rapi dan area sentuh 40px.
+- Segmen radius `rounded-[10px]` (satu tingkat di bawah wadah `rounded-xl` 12px, mengikuti Shape Lock: wadah 12px, isi 10px karena padding 2px).
+
+**State visual & kontras (WCAG AA >= 4.5:1)**:
+
+| State | Latar | Teks | Rasio |
+|---|---|---|---|
+| Aktif | `--color-accent` `#1B4D3E` | `--color-accent-ink` `#FFFFFF` | 9.64:1 |
+| Tidak aktif | `--color-surface` `#FFFFFF` | `--color-muted` `#4B5751` | 7.55:1 |
+| Tidak aktif, hover | `--color-surface-alt` `#EDF1ED` | `--color-ink` `#141A17` | 15.47:1 |
+| Fokus keyboard | outline `2px` `--color-accent`, offset `2px` | sama | 9.04:1 terhadap canvas |
+
+Hanya warna aksen tunggal yang dipakai (Color Lock). Tanpa titik status, tanpa bendera, tanpa ikon globe tambahan. Indikator aktif memakai satu `motion.span` dengan `layoutId="lang-active-pill"` (spring `stiffness: 380, damping: 32`) di belakang teks; saat `useReducedMotion()` aktif, pindah instan tanpa spring. Label tetap terbaca tanpa warna karena `aria-pressed` dan perbedaan bobot kontras tinggi (bukan hanya warna).
+
+**Perilaku**:
+1. Default bahasa awal: `localStorage` kunci `hashtag.lang` jika ada, jika tidak `navigator.language` yang diawali `en` menjadi `en`, selain itu `id` (audiens utama Indonesia).
+2. Klik opsi mengganti seluruh teks halaman tanpa reload dan tanpa scroll ke atas. Posisi scroll dan section aktif dipertahankan.
+3. Setiap perubahan menyetel `document.documentElement.lang` ke `id` atau `en` dan menyimpan pilihan ke `localStorage`.
+4. Mengklik opsi yang sudah aktif tidak melakukan apa-apa. Navigasi keyboard: `Tab` masuk ke grup, `Tab` atau panah kiri-kanan memindah fokus antar opsi, `Enter` atau `Space` memilih.
+5. Seluruh `aria-label` Navbar ("Navigasi utama", "Buka menu navigasi", dst.) ikut diterjemahkan melalui kamus bahasa yang sama.
+6. Isi form pendaftaran yang sedang diketik, pilihan paket di kalkulator, dan state accordion FAQ tidak boleh hilang saat bahasa berganti (state bahasa terpisah dari state data).
+
+**Anggaran lebar agar Navbar tetap 1 baris (`h-16` = 64px, batas 80px) dan CTA tidak wrap**:
+
+| Elemen | Batas teks | Perkiraan lebar (text-sm 14px) |
+|---|---|---|
+| Brand | `HASHTAG` | sekitar 105px |
+| 4 link navbar | maks. 18 karakter per label | sekitar 365px total + `gap-7` (28px x 3 = 84px) = sekitar 450px |
+| Language Switcher | `ID` / `EN` | sekitar 80px, konstan |
+| CTA (`size="sm"`) | maks. 22 karakter | sekitar 185px, `whitespace-nowrap` |
+
+Perhitungan kasus terburuk `lg` 1024px (konten 960px setelah `px-8`): 105 + 450 (link + gap) + 80 + 12 (gap) + 185 + 48 (dua jarak antar grup) = sekitar 880px, sisa sekitar 80px. Kasus 640px (tablet kecil, tanpa link): 32 + 105 + 80 + 185 + 40 + 36 (tiga gap) = sekitar 480px, muat. Kasus `< 640px` (CTA disembunyikan): 32 + 105 + 80 + 12 + 40 + 24 = sekitar 293px, muat di 320px; di bawah 340px kurangi `gap-3` menjadi `gap-2`.
+
+**Batas panjang copy untuk dua bahasa** (kontrak untuk `product_analyst` dan `fullstack`):
+- CTA ID: `Daftar Trial Offline` (20 karakter). CTA EN: `Book an Offline Trial` (21 karakter). Keduanya `whitespace-nowrap`, label EN tidak boleh melebihi 22 karakter.
+- Link navbar EN yang diusulkan: `Offline Method`, `Packages & Pricing`, `Schedule & Flow`, `FAQ` (semua <= 18 karakter).
+- Placeholder jujur EN: `[Branch address coming soon]` dan `[Admin contact coming soon]`. Placeholder ID tetap `[Alamat cabang HASHTAG menyusul]` dan `[Kontak admin menyusul]`. Tidak boleh ada alamat atau nomor karangan di bahasa mana pun.
+- Aturan anti-slop yang sama berlaku untuk copy EN: zero em-dash dan en-dash, tanpa klise AI (`elevate`, `seamless`, `unlock your potential`), hanya satu intent per CTA.
+- Format angka: nominal Rupiah tetap `Intl.NumberFormat('id-ID')` di kedua bahasa (`Rp 2.160.000`) karena harga dalam Rupiah dan audiens lokal. Jangan konversi mata uang.
+- Nama program (`Daily Conversation`, `IELTS & TOEFL Preparation`, dst.) dan label format kelas (`Small Group`, `Semi-Private`, `Private 1-on-1`) tidak diterjemahkan.
+
+**Handoff**: teks EN lengkap (`docs/copy.md` bagian EN atau `docs/copy.en.md`) ditulis `product_analyst`. `fullstack` menyiapkan kamus bahasa (misalnya `src/i18n/` atau `src/data/siteContent.*.ts`), `LanguageSwitcher`, serta menyambungkan state bahasa ke `Navbar` sesuai spesifikasi ini. `uiux` tidak mengedit `src/components/*`.
 
 ### 5.1 Hero Section (`Asymmetric Split Hero`, `min-h-[100dvh]`, `pt-20 md:pt-24 pb-16`)
 - **Layout Family**: Asymmetric 12-column split (`lg:grid-cols-12 gap-10 lg:gap-12 items-center`).
@@ -191,6 +251,7 @@ Seluruh animasi wajib:
 | Harga Output Update | Transisi halus `key` atau `opacity` ringan saat angka berubah (`duration: 0.18`) | Memberi umpan balik bahwa kalkulator menghitung ulang nilai baru |
 | Syllabus Drawer | Slide-in `x: '100%' -> 0` (desktop) / `y: 24 -> 0` (mobile), `duration: 0.28s` | Memisahkan konteks katalog ringkas dan detail kurikulum tanpa pindah halaman |
 | FAQ Accordion | `AnimatePresence` + expand/collapse `opacity` dan `height` `0.24s` | Menjaga halaman tetap ringkas sambil membuka jawaban secara nyaman |
+| Language Switch | Indikator aktif `layoutId="lang-active-pill"` spring `stiffness: 380, damping: 32`; teks halaman berganti tanpa animasi tambahan (tanpa cross-fade berat) | Umpan balik state: menunjukkan bahasa mana yang aktif tanpa menggeser layout |
 | Button Tactile Push | `active:scale-[0.98] transition-transform duration-150` | Memberi respons tekan nyata pada semua CTA dan kontrol kalkulator |
 
 ---
@@ -227,4 +288,5 @@ Sebelum Phase 3 dinyatakan selesai, `uiux` dan `lead` memverifikasi:
 2. Maksimal `ceil(6 / 3) = 2` eyebrow `uppercase tracking` di seluruh section halaman (rencana awal: tepat 1 eyebrow di `#metode`).
 3. Tidak ada 2 CTA dengan intent sama yang memakai label berbeda (`Daftar Trial Offline` konsisten di Navbar dan Hero; `Pilih Paket Ini`, `Lihat Silabus`, `Hitung Biaya Paket`, dan `Simpan Pengajuan Trial` memiliki intent masing-masing dan seluruhnya muat 1 baris di desktop).
 4. Semua label form berada di atas input, kontras tombol & form >= 4.5:1.
-5. `pnpm lint` (`oxlint`), `npx tsc -b`, dan `pnpm build` hijau dengan 0 error.
+5. Language Switcher: berada di kanan Navbar sebelum CTA (desktop) dan sebelum tombol menu (mobile), tidak masuk drawer, kontras aktif dan tidak aktif >= 4.5:1, `aria-pressed` + `lang` + `aria-label` per opsi, `document.documentElement.lang` ikut berubah, Navbar tetap 1 baris `h-16` di 320px, 768px, 1024px, dan 1440px untuk ID maupun EN, CTA ID dan EN tidak wrap.
+6. `pnpm lint` (`oxlint`), `npx tsc -b`, dan `pnpm build` hijau dengan 0 error.
