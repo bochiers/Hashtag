@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f8f9f7;
+  --color-surface: #ffffff;
+  --color-ink: #171b19;
+  --color-muted: #5a635e;
+  --color-accent: #1d4ed8;
+  --color-border: #e3e7e4;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
