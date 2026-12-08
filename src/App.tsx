@@ -12,6 +12,7 @@ import {
   ScheduleFlowSection,
   SyllabusDrawer,
 } from '@/components/sections'
+import { LanguageProvider } from '@/context/LanguageContext'
 import { COURSES } from '@/data/courses'
 import { useBookingForm } from '@/hooks/useBookingForm'
 import { calculatePrice, clampPricingParams } from '@/lib/pricing'
@@ -99,8 +100,9 @@ export function App() {
   )
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="min-h-[100dvh] flex flex-col bg-[var(--color-canvas)] text-[var(--color-ink)]">
+    <LanguageProvider>
+      <MotionConfig reducedMotion="user">
+        <div className="min-h-[100dvh] flex flex-col bg-[var(--color-canvas)] text-[var(--color-ink)]">
         <a
           href="#konten-utama"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-[var(--color-accent)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--color-accent-ink)]"
@@ -137,8 +139,9 @@ export function App() {
           onClose={() => setSyllabusCourse(null)}
           onSelectCourse={handleSelectFromDrawer}
         />
-      </div>
-    </MotionConfig>
+        </div>
+      </MotionConfig>
+    </LanguageProvider>
   )
 }
 

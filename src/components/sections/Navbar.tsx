@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Hash, List, X } from '@phosphor-icons/react'
 
-import { buttonVariants } from '@/components/ui'
+import { LanguageSwitcher, buttonVariants } from '@/components/ui'
 import { NAV_LINKS, SITE_INFO } from '@/data/siteContent'
 import { cn } from '@/lib/utils'
 
@@ -50,7 +50,9 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <LanguageSwitcher />
+
           <a
             href="#daftar"
             className={cn(

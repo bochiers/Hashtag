@@ -10,4 +10,5 @@ export {
   type SelectOption,
   type TextareaFieldProps,
 } from './FormField'
+export { LanguageSwitcher, type LanguageSwitcherProps } from './LanguageSwitcher'
 export { badgeVariants, buttonVariants } from './variants'
