@@ -1,17 +1,20 @@
-# English Copy: HASHTAG English Course Pare
+# Concise English Copy: HASHTAG English Course Pare
 
-English counterpart of `docs/copy.md`, synced 100% to `program.md` (commit `7eabb1c`). All copy passes `avoid-ai-writing` and `humanizer` checks: zero em-dashes, zero en-dashes, zero double hyphens, zero AI filler, official brochure prices only, and full official Pare, Kediri address and social contacts.
+English counterpart of `docs/copy.md`, synced 100% to `program.md` (`7eabb1c`) and trimmed to `docs/tasks/ux-polish-round.md`.
+Contact format rule: all UI copy displays ONE WhatsApp format only, **`0857-9024-0414`** (linking to `https://wa.me/6285790240414?text=...`). Intro text directly above `Chat WhatsApp 0857-9024-0414` buttons refers to `WhatsApp admin` without repeating the number.
 
 ---
 
-## 0. Language switch and meta
+## 0. Language switch, Meta & Floating Button
 
 - Switch control (1 line, in Navbar): `ID | EN`
 - Switch aria-label when English is active: `Switch language to Bahasa Indonesia`
 - Switch aria-label when Indonesian is active: `Ganti bahasa ke English`
 - `<html lang>`: `en`
 - Page title: `HASHTAG English Course Pare | Offline English Course`
-- Meta description: `Offline English course in Pare, Kediri. Holiday Program, General Package with Module, T-shirt, and Camp, and non-boarding General Class. WhatsApp 085790240414.`
+- Meta description: `Offline English course in Pare, Kediri. Choose Holiday Program, General Package with Camp, or non-boarding General Class.`
+- Floating WhatsApp Button (bottom-right, no number): `Chat WhatsApp`
+- Floating Button aria-label: `Chat with HASHTAG admin on WhatsApp 0857-9024-0414`
 
 ---
 
@@ -21,7 +24,7 @@ English counterpart of `docs/copy.md`, synced 100% to `program.md` (commit `7eab
 - Brand subtitle: `English Course Pare`
 - Link 1: `Method & Topics` (`#metode`)
 - Link 2: `Packages & Pricing` (`#paket`)
-- Link 3: `Schedule & Flow` (`#jadwal`)
+- Link 3: `Slots & Flow` (`#jadwal`)
 - Link 4: `FAQ` (`#faq`)
 - CTA button (1 line, <= 22 chars): `Register on WhatsApp` (`#daftar`)
 - Desktop nav aria-label: `Main navigation`
@@ -35,8 +38,8 @@ English counterpart of `docs/copy.md`, synced 100% to `program.md` (commit `7eab
 
 - Headline (2 lines max, 38 chars):
   `Learn English offline in Pare, Kediri.`
-- Subtext (18 words, limit 20):
-  `Choose a Holiday Program, General Package with camp, or non-boarding General Class in Pare, Kediri before registering.`
+- Subtext (17 words, limit 20):
+  `Pick Holiday, General Package with camp, or non-boarding General Class, then check rates and slots.`
 - Primary CTA (1 line): `Register on WhatsApp`
 - Secondary CTA (1 line): `View Packages & Rates`
 - Hero image alt:
@@ -47,75 +50,74 @@ English counterpart of `docs/copy.md`, synced 100% to `program.md` (commit `7eab
 ## 3. Method & 7 Core Programs (`#metode`)
 
 - Eyebrow: `OFFLINE CLASSES IN PARE, KEDIRI`
-- Title: `Learn face to face at your pace and goal`
-- Intro:
-  `Many people memorize vocabulary from apps and still pause mid-sentence when someone speaks to them. In our offline classrooms in Tulungrejo, Pare, you practice face to face with teachers and classmates, with no mute button.`
+- Title: `Learn face to face toward your goal`
+- Intro (1 short sentence):
+  `In HASHTAG's offline classrooms in Tulungrejo, Pare, you practice speaking directly with teachers and classmates.`
 - Compact metrics in bento card:
-  - Card 1: `3 Tracks` / `Holiday, General Package, Daily Class`
+  - Card 1: `3 Tracks` / `Holiday, General Package, General Class`
   - Card 2: `Module, Shirt, Camp` / `included in Holiday & Monthly plans`
 - Image alt:
   `A teacher and students practicing pronunciation face to face at a discussion table.`
 
-### Four Classroom Learning Pillars
-1. Title: `Direct conversation with classmates`
-   Description: `In Speaking and Speaking For Job classes, you practice conversation face to face so speaking becomes natural before work or study.`
-2. Title: `Daily Vocabulary and clear Pronunciation`
-   Description: `Daily words are memorized together in class alongside pronunciation practice so new vocabulary shows up faster in speech.`
-3. Title: `Grammar Finger Method and Grammar for Speaking`
-   Description: `Learn grammar formulas visually using the Finger Method for positive, negative, and question forms, or focus only on core patterns needed for speaking.`
-4. Title: `Camp packages or non-boarding daily classes`
-   Description: `Out-of-town students can pick Holiday or General Package plans with Module, T-shirt, and Camp, while Pare residents can join non-boarding General Class.`
+### Four Classroom Learning Pillars (1 short sentence each)
+1. Title: `Direct speaking in class`
+   Description: `Face-to-face conversation drills so you respond naturally without hesitation.`
+2. Title: `Daily Vocabulary & Pronunciation`
+   Description: `Daily words memorized together in class alongside clear pronunciation practice.`
+3. Title: `Grammar Finger Method`
+   Description: `Positive, negative, and question patterns made easy with the Finger Method.`
+4. Title: `Grammar for Speaking`
+   Description: `Core grammar formulas focused directly on everyday speech.`
 
-### 7 General Class Programs & Topics (`#metode`)
-- Sub-block title: `7 Core Programs & Focus Areas`
-- Sub-block subtitle: `Offline class subjects at HASHTAG English Course Pare, from daily speaking drills to overseas job readiness and private scheduling.`
-1. `Speaking`: `Trains students to speak English more confidently through direct conversation practice with classmates.`
-2. `Speaking For Job (Overseas Job Preparation)`: `Designed specifically for learners preparing to work abroad so they have practical communication readiness before departure.`
-3. `Vocabulary`: `Daily Vocabulary memorization drills together in class so words stick faster and help students speak English sooner.`
-4. `Pronunciation`: `Focuses on pronouncing English words accurately and clearly.`
-5. `Grammar Finger Method`: `Teaches grammar structures using the Finger Method to form positive, negative, and question sentences in a way that is much easier to grasp.`
-6. `Grammar for Speaking`: `Covers core grammar patterns used directly in speaking, using a faster approach without memorizing every grammar rule.`
-7. `Private Class`: `Built for students with busy work or daily schedules so class times adjust around their free hours.`
+### 7 Core Programs & Focus Areas (`#metode`)
+- Sub-block title: `7 Core Programs & Topics`
+- Sub-block subtitle (1 sentence): `Seven offline subjects and class tracks at HASHTAG English Course Pare.`
+1. `Speaking`: `Builds speaking confidence through direct conversation practice with classmates.`
+2. `Speaking For Job (Overseas Job Preparation)`: `Prepares learners planning to work abroad with practical communication readiness.`
+3. `Vocabulary`: `Daily vocabulary drills in class so words stick faster when speaking.`
+4. `Pronunciation`: `Teaches accurate and clear pronunciation of English words.`
+5. `Grammar Finger Method`: `Teaches positive, negative, and question grammar formulas using the Finger Method.`
+6. `Grammar for Speaking`: `Covers core grammar patterns for speaking without memorizing every rule.`
+7. `Private Class`: `Flexible schedule arranged around busy work or daily routines.`
 
 ---
 
 ## 4. Packages & Cost Calculator (`#paket`)
 
-- Title: `Three program tracks and official pricing`
-- Subtitle:
-  `Compare Program Holiday (1, 2, or 3 weeks), General Package Program (1, 2, or 3 months, Speaking Class, Speaking for Job), and non-boarding General Class in Pare.`
+- Title: `Choose a program track and check rates`
+- Subtitle (1 short sentence):
+  `Compare Holiday Program, General Package, or non-boarding General Class in Pare.`
 
 ### Program Category Tabs (3 Tabs)
-1. `Holiday Program` (`1, 2 & 3 Weeks · Module, T-shirt, Camp`)
-2. `General Package` (`1, 2 & 3 Months + Speaking · Module, Shirt, Camp`)
-3. `General Class (Non-Boarding)` (`7 Programs · 5 Pare Time Slots`)
+1. `Holiday Program` (`1-3 Weeks · +Camp`)
+2. `General Package` (`1-3 Months · Speaking`)
+3. `General Class (Non-Boarding)` (`7 Programs · 5 Time Slots`)
 
 ### Calculator Controls
 - Program category label: `1. Choose Program Track`
 - Package / program label: `2. Choose Package or Program`
 - Participants label: `3. Number of Participants` (`-` / `+` stepper and quick buttons `1`, `2`, `3`, `5 people`)
-- Time slot label (General Class tab): `3. Choose Preferred Study Slot`
+- Time slot label (General Class tab): `3. Choose Study Slot`
 - Inclusion note for Holiday & Monthly packages: `Included: Module, T-shirt, Camp`
 
 ### Track 1: Holiday Program
-- Schedule & inclusion note: `Start dates adjust to your school or holiday break. Official brochure packages include Module, T-shirt, and Camp.`
-- Option 1: **1-Week Package** (`Paket 1 Minggu`) / Official price: `Rp 400.000` per person (`Rp 400.000 / week`)
-- Option 2: **2-Week Package** (`Paket 2 Minggu`) / Official price: `Rp 750.000` per person (`Rp 375.000 / week`, `Save Rp 50.000` vs. weekly rate)
-- Option 3: **3-Week Package** (`Paket 3 Minggu`) / Rate: `By Inquiry` (`Ask for rates and holiday dates on WhatsApp 085790240414`)
+- Track description (only mention in `#paket`): `Start date adjusts to your holiday break. Includes Module, T-shirt, and Camp.`
+- Option 1: **1-Week Package**: `Rp 400.000` / person (`Rp 400.000 / week`)
+- Option 2: **2-Week Package**: `Rp 750.000` / person (`Rp 375.000 / week`, `Save Rp 50.000`)
+- Option 3: **3-Week Package**: `By Inquiry` (`Rates and break dates are confirmed via WhatsApp admin.`)
 
 ### Track 2: General Package Program (`Program Paket Umum`)
-- Track description: `Monthly packages include Module, T-shirt, and Camp, alongside standalone Speaking Class and Speaking for Job options.`
-- Option 1: **1-Month Package** (`Paket 1 Bulan`) / Official price: `Rp 1.050.000` per person (`Rp 1.050.000 / month`)
-- Option 2: **2-Month Package** (`Paket 2 Bulan`) / Official price: `Rp 1.900.000` per person (`Rp 950.000 / month`, `Save Rp 200.000`)
-- Option 3: **3-Month Package** (`Paket 3 Bulan`) / Official price: `Rp 2.600.000` per person (`Rp 866.667 / month`, `Save Rp 550.000`)
-- Option 4: **Speaking Class** / Rate: `By Inquiry` (`Contact WhatsApp 085790240414`)
-- Option 5: **Speaking for Job** / Rate: `By Inquiry` (`Contact WhatsApp 085790240414`)
+- Track description: `Monthly plans include Module, T-shirt, and Camp, plus standalone Speaking tracks.`
+- Option 1: **1-Month Package**: `Rp 1.050.000` / person (`Rp 1.050.000 / month`)
+- Option 2: **2-Month Package**: `Rp 1.900.000` / person (`Rp 950.000 / month`, `Save Rp 200.000`)
+- Option 3: **3-Month Package**: `Rp 2.600.000` / person (`Rp 866.667 / month`, `Save Rp 550.000`)
+- Option 4: **Speaking Class**: `By Inquiry` (`Confirm schedule and fee via WhatsApp admin.`)
+- Option 5: **Speaking for Job**: `By Inquiry` (`Confirm schedule and fee via WhatsApp admin.`)
 
 ### Track 3: General Class - Pare, Kediri Area (Non-Boarding)
-- Track description: `Daily face-to-face classes without boarding or camp, for students in Pare, Kediri and surrounding areas with flexible study slots.`
-- Rate label: `By Inquiry` (`Non-boarding General Class fees are confirmed with admin on WhatsApp 085790240414`)
-- 7 Program Cards (each shows its Section 3 description and CTA `Select & Inquire`):
-  `Speaking`, `Speaking For Job (Overseas Job Preparation)`, `Vocabulary`, `Pronunciation`, `Grammar Finger Method`, `Grammar for Speaking`, `Private Class`
+- Track description: `Daily offline classes without boarding for students around Pare, Kediri.`
+- Rate label: `By Inquiry`
+- 7 Program Cards: reuse the 1-sentence descriptions from Section 3 (`Speaking`, `Speaking For Job (Overseas Job Preparation)`, `Vocabulary`, `Pronunciation`, `Grammar Finger Method`, `Grammar for Speaking`, `Private Class`) with CTA `Select Program`.
 
 ### Calculator Summary Panel
 - **When a priced brochure package is active** (`Holiday 1/2 Weeks` or `General Package 1/2/3 Months`):
@@ -124,42 +126,43 @@ English counterpart of `docs/copy.md`, synced 100% to `program.md` (commit `7eab
   - Period equivalent label: `Average per week` / `Average per month`
   - Savings label: `Savings vs. 1-week rate` / `Savings vs. 1-month rate` (`Rp 0` or `Save Rp 50.000` / `Save Rp 200.000` / `Save Rp 550.000`)
   - Included label: `Included` -> `Module, T-shirt, Camp`
-  - Holiday start note (when Holiday track is active): `Start date adjusts to your holiday schedule.`
-  - Source note: `Official HASHTAG brochure rates. Confirm start dates on WhatsApp 085790240414 (+62 857-9024-0414).`
+  - Source note (no number above WA button): `Official HASHTAG brochure rates. Confirm your start date with WhatsApp admin.`
   - Primary CTA (1 line): `Choose This Package`
-  - Secondary CTA (1 line): `View Program Topics`
+  - Secondary CTA (1 line): `View 7 Topics`
+  - Direct WA CTA (1 line): `Chat WhatsApp 0857-9024-0414`
 - **When a By Inquiry option is active** (`Holiday 3 Weeks`, `Speaking Class`, `Speaking for Job`, or `General Class`):
   - Rate label: `By Inquiry`
   - Time slot line (when General Class is active): `Chosen time slot: {selected slot}`
-  - Note: `Rates and schedules for this option are confirmed directly by admin on WhatsApp 085790240414.`
-  - Primary CTA (1 line): `Inquire About This Option`
+  - Note (no number above WA button): `Rates and schedules for this option are confirmed by WhatsApp admin.`
+  - Primary CTA (1 line): `Select & Fill Form`
+  - Direct WA CTA (1 line): `Chat WhatsApp 0857-9024-0414`
 
 ---
 
 ## 5. Study Slots & Registration Flow (`#jadwal`)
 
 - Title:
-  `Study time slots and registration flow`
-- Four steps:
-  1. Title: `Choose a track and program`
-     Description: `Select Holiday Program, General Package, or non-boarding General Class in the calculator.`
-  2. Title: `Pick your start timing or time slot`
-     Description: `Holiday students align with their break dates; General Class students in Pare pick from 5 daily time slots.`
-  3. Title: `Submit or message WhatsApp 085790240414`
-     Description: `Click Choose This Package to pre-fill the registration form and generate a ready-to-send WhatsApp message.`
-  4. Title: `Visit Jl. Flamboyan No. 128, Pare`
-     Description: `Confirm your start date with admin and begin face-to-face classes at HASHTAG English Course Pare.`
+  `Study slots and registration flow`
+- Four steps (9-11 words per description):
+  1. Title: `Choose track and package`
+     Description: `Pick Holiday, General Package, or General Class in the calculator.`
+  2. Title: `Set timing or time slot`
+     Description: `Select a package length or one of five Pare time slots.`
+  3. Title: `Send to WhatsApp admin`
+     Description: `Click Choose This Package to prepare your registration message.`
+  4. Title: `Start class in Pare`
+     Description: `Confirm your start date and attend class at HASHTAG.`
 
 ### 5 General Class Time Slots (Pare, Non-Boarding)
 - Panel title: `General Class Study Slots (Pare, Non-Boarding)`
-- Panel subtitle: `For students in Pare, Kediri and nearby areas. Pick the daily slot that fits your routine:`
+- Panel subtitle (1 sentence): `Pick a daily slot that fits your routine in Pare, Kediri:`
 1. `07:30 - 09:00` (`Early morning`)
 2. `09:30 - 11:00` (`Late morning`)
 3. `13:30 - 15:00` (`Afternoon`)
 4. `15:00 - 16:30` (`Elementary School Class (Kelas SD)`)
 5. `18:30 - 20:00` (`Evening`)
 
-- Holiday schedule note: `Holiday Program start dates adjust to your holiday break.`
+- Holiday schedule note (1 brief line): `Holiday Program start dates adjust to your break.`
 - Official address line: `Jl. Flamboyan No. 128, Tulungrejo, Pare - Kediri, Jawa Timur`
 - Image alt: `A tidy face-to-face classroom with natural light.`
 
@@ -168,33 +171,33 @@ English counterpart of `docs/copy.md`, synced 100% to `program.md` (commit `7eab
 ## 6. FAQ (`#faq`)
 
 - Title: `Frequently asked questions`
-- Subtitle: `Short answers about Module, T-shirt, and Camp inclusions, Holiday and General Class schedules, the Elementary School slot, and official contacts in Pare.`
+- Subtitle (1 short sentence): `Quick answers on inclusions, Elementary School slots, inquiry rates, and our Pare location.`
 - Image alt: `A study module and notes in a HASHTAG classroom.`
 
 1. Q: `What is the difference between Holiday Program, General Package, and General Class?`
-   A: `Holiday Program (1, 2, and 3 weeks) and monthly plans in General Package (1, 2, and 3 months) include Module, T-shirt, and Camp. General Class is for students around Pare, Kediri taking daily offline classes without boarding.`
+   A: `Holiday and monthly General Package plans include Module, T-shirt, and Camp. General Class is a daily non-boarding class around Pare, Kediri.`
 2. Q: `When does the Holiday Program start?`
-   A: `Holiday Program start dates adjust to your holiday break. For the 3-Week package or custom break dates, message our admin on WhatsApp 085790240414.`
-3. Q: `Are Module, T-shirt, and Camp included in Holiday and Monthly packages?`
-   A: `Yes. Official Holiday packages (1 and 2 weeks) and monthly packages in General Package (1, 2, and 3 months) include your Module, T-shirt, and Camp.`
-4. Q: `What are the General Class time slots, and is there a class for elementary students?`
-   A: `General Class runs in 5 daily slots: 07:30 - 09:00 (Early morning), 09:30 - 11:00 (Late morning), 13:30 - 15:00 (Afternoon), 15:00 - 16:30 (Elementary School Class / Kelas SD), and 18:30 - 20:00 (Evening).`
-5. Q: `Why do some options show By Inquiry instead of a fixed price?`
-   A: `Holiday 3 Weeks, Speaking Class, Speaking for Job, and the 7 non-boarding General Class programs adapt to your learning goal and schedule, so rates are confirmed directly on WhatsApp 085790240414.`
-6. Q: `Where is HASHTAG English Course Pare located, and what are your official social accounts?`
-   A: `Our classrooms are at Jl. Flamboyan No. 128, Tulungrejo, Pare - Kediri, Jawa Timur. Reach us on WhatsApp or phone at 085790240414 (+62 857-9024-0414), Facebook Hashtag English Course Pare, and Instagram @Hashtag_Englishcourse.`
+   A: `Start dates follow your school or campus holiday schedule. Message WhatsApp 0857-9024-0414 for the 3-Week package or specific break dates.`
+3. Q: `Do Holiday and Monthly packages include camp?`
+   A: `Yes. Holiday 1-2 Weeks and General Package 1-3 Months include Module, T-shirt, and Camp.`
+4. Q: `What are the General Class and Elementary School time slots?`
+   A: `Five daily slots run at 07:30 - 09:00, 09:30 - 11:00, 13:30 - 15:00, 15:00 - 16:30 (Elementary School Class / Kelas SD), and 18:30 - 20:00.`
+5. Q: `Why are some programs labeled By Inquiry?`
+   A: `Holiday 3 Weeks, Speaking Class, Speaking for Job, and non-boarding General Class adapt to your goal and schedule, so rates are confirmed on WhatsApp 0857-9024-0414.`
+6. Q: `Where is HASHTAG located, and what are your social accounts?`
+   A: `Our classrooms are at Jl. Flamboyan No. 128, Tulungrejo, Pare - Kediri, Jawa Timur. Reach us on WhatsApp 0857-9024-0414, Facebook Hashtag English Course Pare, and Instagram @Hashtag_Englishcourse.`
 
 ---
 
 ## 7. Registration Form & WhatsApp (`#daftar`)
 
-- Title: `Register or ask about a class on WhatsApp`
-- Intro: `Fill in your details below to format your package or class choice before sending it to WhatsApp 085790240414.`
+- Title: `Prepare your WhatsApp registration`
+- Intro (1 short sentence, no phone number): `Fill in your details below to prepare your selection for WhatsApp admin.`
 - Selected option card title: `Your selected option`
-- Sync badge: `Synced from calculator`
+- Sync badge: `From calculator`
 - Estimate label: `Estimated cost` (Rupiah figure or `By Inquiry`)
 - Address line: `Jl. Flamboyan No. 128, Tulungrejo, Pare - Kediri, Jawa Timur`
-- Contact line: `085790240414 (+62 857-9024-0414)` (`https://wa.me/6285790240414`)
+- Contact line (single format): `0857-9024-0414` (`https://wa.me/6285790240414`)
 
 ### Field labels and placeholders
 - Full name: `Full name` / placeholder `Example: Raka Pratama`
@@ -202,21 +205,21 @@ English counterpart of `docs/copy.md`, synced 100% to `program.md` (commit `7eab
 - Email: `Active email (optional)` / placeholder `Example: name@email.com`
 - Request type: `Request type`
   - `Register for Holiday Program`
-  - `Register / Inquire on General Package Program`
+  - `Register / Inquire on General Package`
   - `Register / Inquire on General Class Pare (Non-Boarding)`
 - Program: `Selected program or package`
-  - Group 1: `Holiday Program (Starts around your holiday break)` -> `1-Week Package`, `2-Week Package`, `3-Week Package`
+  - Group 1: `Holiday Program` -> `1-Week Package`, `2-Week Package`, `3-Week Package`
   - Group 2: `General Package Program` -> `1-Month Package`, `2-Month Package`, `3-Month Package`, `Speaking Class`, `Speaking for Job`
-  - Group 3: `General Class - Pare, Kediri (Non-Boarding)` -> `Speaking`, `Speaking For Job (Overseas Job Preparation)`, `Vocabulary`, `Pronunciation`, `Grammar Finger Method`, `Grammar for Speaking`, `Private Class`
+  - Group 3: `General Class (Pare, Non-Boarding)` -> `Speaking`, `Speaking For Job (Overseas Job Preparation)`, `Vocabulary`, `Pronunciation`, `Grammar Finger Method`, `Grammar for Speaking`, `Private Class`
 - Participants: `Number of participants`
 - Preferred study slot: `Preferred study slot`
-  - `Flexible (holiday dates / confirm with admin)`
+  - `Confirm with admin`
   - `07:30 - 09:00 (Early morning)`
   - `09:30 - 11:00 (Late morning)`
   - `13:30 - 15:00 (Afternoon)`
   - `15:00 - 16:30 (Elementary School Class)`
   - `18:30 - 20:00 (Evening)`
-- Notes: `Notes or start date plan (optional)` / placeholder `For example: starting June 20 for 2-Week Holiday, or General Class 15:00 - 16:30`
+- Notes: `Additional notes (optional)` / placeholder `For example: preferred start date or schedule question`
 
 ### Validation messages
 - Name empty: `Full name is required.`
@@ -230,19 +233,19 @@ English counterpart of `docs/copy.md`, synced 100% to `program.md` (commit `7eab
 - Save failure: `We could not save your summary on this device. Please try again.`
 
 ### Actions and states
-- Helper text: `A copy is saved on this device before you continue to WhatsApp.`
+- Helper text: `Saved locally in your browser before opening WhatsApp.`
 - Submit button (1 line): `Prepare WhatsApp Message`
-- Success heading: `Registration Summary Ready ({id})`
-- Success message: `Your summary is ready to send to HASHTAG English Course Pare's official WhatsApp (085790240414).`
-- Preview label: `Message ready for WhatsApp 085790240414`
-- Direct WhatsApp button (1 line): `Send via WhatsApp` (`https://wa.me/6285790240414?text=...`)
+- Success heading: `Summary Ready ({id})`
+- Success message (no phone number): `Your summary is saved and ready to send to HASHTAG WhatsApp admin.`
+- Preview label (no phone number): `WhatsApp message preview`
+- Direct WhatsApp button (1 line): `Chat WhatsApp 0857-9024-0414` (`https://wa.me/6285790240414?text=...`)
 - Copy button (1 line): `Copy Summary`
 - Copied state (1 line): `Summary Copied`
-- Reset button (1 line): `Edit or Start a New Request`
+- Reset button (1 line): `Change Selection`
 
 ### WhatsApp message preview (English template)
 ```text
-Hello HASHTAG English Course Pare Admin (085790240414), I would like to {intent phrase}.
+Hello HASHTAG English Course Pare Admin, I would like to {intent phrase}.
 
 Name: {name}
 WhatsApp: {phone}
@@ -255,14 +258,14 @@ Notes: {notes}
 
 Example output:
 ```text
-Hello HASHTAG English Course Pare Admin (085790240414), I would like to register for a General Package Program.
+Hello HASHTAG English Course Pare Admin, I would like to register for a General Package Program.
 
 Name: Raka Pratama
 WhatsApp: 081234567890
 Program: General Package Program - 2-Month Package (Module, T-shirt, Camp)
 Participants: 2
 Estimated cost: Rp 3.800.000
-Study slot: Flexible (holiday dates / confirm with admin)
+Study slot: Confirm with admin
 Notes: Planning to join next month
 ```
 
@@ -270,22 +273,20 @@ Notes: Planning to join next month
 
 ## 8. Footer
 
-- Brand summary: `HASHTAG English Course Pare offers Holiday Programs, General Package plans with Module, T-shirt, and Camp, and daily non-boarding General Classes in Pare, Kediri.`
+- Brand summary (1 sentence): `HASHTAG English Course Pare offers Holiday, General Package (+Camp), and non-boarding General Class in Pare, Kediri.`
 - Column 1 heading: `Navigation`
-- Column 2 heading: `Address & Official Contact`
+- Column 2 heading: `Address & Contact`
   - `Address`: `Jl. Flamboyan No. 128, Tulungrejo, Pare - Kediri, Jawa Timur`
-  - `Phone / WhatsApp`: `085790240414 (+62 857-9024-0414)` (`https://wa.me/6285790240414`)
+  - `WhatsApp`: `0857-9024-0414` (`https://wa.me/6285790240414`)
   - `Facebook`: `Hashtag English Course Pare`
   - `Instagram`: `@Hashtag_Englishcourse`
-- Copyright: `© 2026 HASHTAG English Course Pare. Packages and schedules follow official HASHTAG information.`
+- Copyright: `© 2026 HASHTAG English Course Pare.`
 
 ---
 
-## 9. Self-audit (`avoid-ai-writing` + `humanizer`)
+## 9. Self-audit (`ux-polish-round.md` + `avoid-ai-writing`)
 
-1. Punctuation check: 0 em dashes (U+2014), 0 en dashes (U+2013), 0 double hyphens, 0 curly quotes.
-2. Hero: headline is 38 characters (<= 2 lines); subtext is 18 words (limit 20).
-3. Anti-slop check: zero banned words (`elevate`, `seamless`, `revolutionary`, `unlock`, `empower`, `journey`, `world-class`, `comprehensive`, `holistic`, `robust`, `leverage`, `tailored`, `no fluff`) and zero scroll-cue cliches.
-4. 100% synced to `program.md`:
-   - 3 categories: Holiday Program (`1 Week` Rp 400.000, `2 Weeks` Rp 750.000, `3 Weeks` By Inquiry; holiday-adjusted start; Module/T-shirt/Camp), General Package Program (`1 Month` Rp 1.050.000, `2 Months` Rp 1.900.000, `3 Months` Rp 2.600.000 with Module/T-shirt/Camp + `Speaking Class` & `Speaking for Job` By Inquiry), and General Class Pare, Kediri (Non-Boarding) with 5 time slots including `15:00 - 16:30` Elementary School Class (`Kelas SD`) and all 7 programs with descriptions.
-   - Official address and contacts replace all placeholders: `Jl. Flamboyan No. 128, Tulungrejo, Pare - Kediri, Jawa Timur`, WA `085790240414` (`+62 857-9024-0414`), Facebook `Hashtag English Course Pare`, Instagram `@Hashtag_Englishcourse`.
+1. Single WhatsApp format: all UI text displays `0857-9024-0414` only; zero double formats, zero number repeated above `Chat WhatsApp 0857-9024-0414` buttons, and Floating Button uses `Chat WhatsApp`.
+2. Copy density: section intros are 1 short sentence, all 7 program descriptions are 1 sentence, `#jadwal` Steps 01-04 are 9-11 words each, and the holiday start-date note appears once in Holiday track and once in `#jadwal`.
+3. Punctuation & anti-slop: 0 em-dash (`U+2014`), 0 en-dash (`U+2013`), 0 double hyphens, 0 curly quotes, 0 banned AI-isms.
+4. All `program.md` facts preserved 100%.
