@@ -1,6 +1,6 @@
 import { Button, Dialog } from '@/components/ui'
 import { useLanguage } from '@/context/language-store'
-import { getCoreMaterials } from '@/data/courses'
+import { getCoreTopics } from '@/data/courses'
 import { getSiteContent } from '@/data/siteContent'
 import { formatRupiah } from '@/lib/pricing'
 
@@ -8,7 +8,7 @@ export interface SyllabusDrawerProps {
   open: boolean
   activeLabel: string
   activePrice: number | null
-  isOtherProgram: boolean
+  isInquiry: boolean
   onClose: () => void
   onSelectActive: () => void
 }
@@ -17,13 +17,13 @@ export function SyllabusDrawer({
   open,
   activeLabel,
   activePrice,
-  isOtherProgram,
+  isInquiry,
   onClose,
   onSelectActive,
 }: SyllabusDrawerProps) {
   const { lang } = useLanguage()
   const { materialsDrawer, pricingSection } = getSiteContent(lang)
-  const coreMaterials = getCoreMaterials(lang)
+  const coreTopics = getCoreTopics(lang)
 
   return (
     <Dialog
@@ -41,7 +41,7 @@ export function SyllabusDrawer({
               {activeLabel}
               {activePrice !== null
                 ? ` · ${formatRupiah(activePrice)}`
-                : ` · ${pricingSection.otherPriceLabel}`}
+                : ` · ${pricingSection.inquiryLabel}`}
             </p>
           </div>
           <Button
@@ -53,7 +53,7 @@ export function SyllabusDrawer({
               onClose()
             }}
           >
-            {isOtherProgram ? materialsDrawer.otherSelectCta : materialsDrawer.selectCta}
+            {isInquiry ? materialsDrawer.inquiryCta : materialsDrawer.selectCta}
           </Button>
         </div>
       }
@@ -70,10 +70,10 @@ export function SyllabusDrawer({
 
         <div className="space-y-3">
           <h3 className="text-sm font-semibold text-[var(--color-ink)]">
-            {materialsDrawer.materialsHeading}
+            {materialsDrawer.topicsHeading}
           </h3>
           <ol className="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
-            {coreMaterials.map((item) => (
+            {coreTopics.map((item) => (
               <li key={item.number} className="py-3.5 space-y-1">
                 <div className="flex items-baseline gap-2.5">
                   <span className="font-mono text-xs font-medium tabular-nums text-[var(--color-accent)]">

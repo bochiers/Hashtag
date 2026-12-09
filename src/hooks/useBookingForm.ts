@@ -1,10 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
 
-import { getStudyTimeOptions } from '@/data/courses'
+import { getBookingStudySlotOptions } from '@/data/courses'
 import {
-  OFFICIAL_WHATSAPP_NUMBER,
+  OFFICIAL_PHONE_LOCAL,
   buildWhatsAppUrl,
   clampParticipants,
+  formatParticipantCount,
   formatRupiah,
   isValidProgramOptionId,
 } from '@/lib/pricing'
@@ -16,15 +17,15 @@ import type {
   BookingStatus,
   EnrollmentIntent,
   ProgramOptionId,
-  StudyTimePreference,
+  StudySlotId,
 } from '@/types/course'
 import type { Lang } from '@/types/i18n'
 
-const STORAGE_KEY = 'hashtag.booking.submissions.v2'
+const STORAGE_KEY = 'hashtag.booking.submissions.v3'
 
 export interface ProgramSummary {
   programName: string
-  /** Total Rupiah untuk Holiday/Monthly, atau null untuk Other Programs. */
+  /** Total Rupiah untuk paket bernominal resmi, atau null untuk Konsultasi Admin / By Inquiry. */
   quotedTotal: number | null
 }
 
@@ -79,14 +80,14 @@ const VALIDATION_MESSAGES: Record<
 
 const INTENT_WA_PHRASE: Record<Lang, Record<EnrollmentIntent, string>> = {
   id: {
-    'holiday-monthly': 'mendaftar Holiday / Monthly Program',
-    'other-program': 'berkonsultasi tentang Program Lainnya',
-    'schedule-location': 'menanyakan jadwal masuk dan lokasi cabang HASHTAG',
+    holiday: 'mendaftar Program Holiday',
+    'general-package': 'mendaftar atau berkonsultasi mengenai Program Paket Umum',
+    'general-class': 'mendaftar atau berkonsultasi mengenai General Class Pare (Tanpa Kost)',
   },
   en: {
-    'holiday-monthly': 'register for a Holiday / Monthly Program',
-    'other-program': 'inquire about Other Programs',
-    'schedule-location': 'ask about class schedules and branch location',
+    holiday: 'register for a Holiday Program',
+    'general-package': 'register or inquire about a General Package Program',
+    'general-class': 'register or inquire about non-boarding General Class in Pare',
   },
 }
 
@@ -145,9 +146,9 @@ export function validateBookingForm(
   return errors
 }
 
-function getStudyTimeLabel(studyTime: StudyTimePreference, lang: Lang): string {
-  const options = getStudyTimeOptions(lang)
-  return options.find((opt) => opt.value === studyTime)?.label ?? options[0].label
+function getStudySlotLabel(studySlot: StudySlotId, lang: Lang): string {
+  const options = getBookingStudySlotOptions(lang)
+  return options.find((opt) => opt.value === studySlot)?.fullLabel ?? options[0].fullLabel
 }
 
 export function buildWhatsAppPreviewMessage(
@@ -155,8 +156,8 @@ export function buildWhatsAppPreviewMessage(
   summary: ProgramSummary | null,
   lang: Lang = 'id',
 ): string {
-  const count = clampParticipants(values.participants)
-  const studyTimeLabel = getStudyTimeLabel(values.studyTime, lang)
+  const countText = formatParticipantCount(values.participants, lang)
+  const slotLabel = getStudySlotLabel(values.studySlot, lang)
 
   if (lang === 'en') {
     const intentText = INTENT_WA_PHRASE.en[values.intent]
@@ -164,14 +165,14 @@ export function buildWhatsAppPreviewMessage(
     const costLine =
       summary && summary.quotedTotal !== null ? formatRupiah(summary.quotedTotal) : 'By Inquiry'
     const lines = [
-      `Hello HASHTAG Admin (${OFFICIAL_WHATSAPP_NUMBER}), I would like to ${intentText}.`,
+      `Hello HASHTAG English Course Pare Admin (${OFFICIAL_PHONE_LOCAL}), I would like to ${intentText}.`,
       '',
       `Name: ${values.fullName.trim() || '-'}`,
       `WhatsApp: ${values.phone.trim() || '-'}`,
       `Program: ${programLine}`,
-      `Participants: ${count}`,
+      `Participants: ${countText}`,
       `Estimated cost: ${costLine}`,
-      `Preferred time: ${studyTimeLabel}`,
+      `Study slot: ${slotLabel}`,
     ]
     if (values.note.trim()) {
       lines.push(`Notes: ${values.note.trim()}`)
@@ -184,14 +185,14 @@ export function buildWhatsAppPreviewMessage(
   const costLine =
     summary && summary.quotedTotal !== null ? formatRupiah(summary.quotedTotal) : 'Konsultasi Admin'
   const lines = [
-    `Halo Admin HASHTAG (${OFFICIAL_WHATSAPP_NUMBER}), saya ingin ${intentText}.`,
+    `Halo Admin HASHTAG English Course Pare (${OFFICIAL_PHONE_LOCAL}), saya ingin ${intentText}.`,
     '',
     `Nama: ${values.fullName.trim() || '-'}`,
     `No. WhatsApp: ${values.phone.trim() || '-'}`,
     `Program: ${programLine}`,
-    `Jumlah peserta: ${count} orang`,
+    `Jumlah peserta: ${countText}`,
     `Estimasi biaya: ${costLine}`,
-    `Preferensi waktu: ${studyTimeLabel}`,
+    `Pilihan jam: ${slotLabel}`,
   ]
   if (values.note.trim()) {
     lines.push(`Catatan: ${values.note.trim()}`)
@@ -232,10 +233,10 @@ export function useBookingForm({
     fullName: '',
     phone: '',
     email: '',
-    intent: 'holiday-monthly',
+    intent: 'general-package',
     programId: initialProgramId,
     participants: clampParticipants(initialParticipants),
-    studyTime: 'flexible',
+    studySlot: 'flexible',
     note: '',
   })
 
@@ -280,12 +281,14 @@ export function useBookingForm({
       programId: ProgramOptionId
       participants: number
       intent: EnrollmentIntent
+      studySlot?: StudySlotId
     }) => {
       setValues((prev) => ({
         ...prev,
         programId: selection.programId,
         participants: clampParticipants(selection.participants),
         intent: selection.intent,
+        studySlot: selection.studySlot ?? prev.studySlot,
       }))
       if (status === 'success') {
         setStatus('idle')
@@ -335,7 +338,7 @@ export function useBookingForm({
         intent: values.intent,
         programId: values.programId,
         participants: clampParticipants(values.participants),
-        studyTime: values.studyTime,
+        studySlot: values.studySlot,
         note: values.note.trim() || null,
         quotedTotal: summary?.quotedTotal ?? null,
       }

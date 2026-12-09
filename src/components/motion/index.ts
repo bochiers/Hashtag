@@ -1,5 +1,7 @@
 export { AnimatedPrice } from './AnimatedPrice'
 export type { AnimatedPriceProps } from './AnimatedPrice'
+export { FloatingWhatsAppButton } from './FloatingWhatsAppButton'
+export type { FloatingWhatsAppButtonProps } from './FloatingWhatsAppButton'
 export { LangFade } from './LangFade'
 export type { LangFadeProps } from './LangFade'
 export { MagneticButton } from './MagneticButton'

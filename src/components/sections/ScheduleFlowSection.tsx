@@ -3,15 +3,20 @@ import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react'
 import { Clock, MapPin, WhatsappLogo } from '@phosphor-icons/react'
 
 import { ParallaxLayer } from '@/components/motion'
+import { Badge } from '@/components/ui'
+import { WhatsAppText } from '@/components/ui/WhatsAppText'
 import { useLanguage } from '@/context/language-store'
+import { getGeneralStudySlots } from '@/data/courses'
 import { getSiteContent } from '@/data/siteContent'
 import { buildWhatsAppUrl } from '@/lib/pricing'
+import { cn } from '@/lib/utils'
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
 export function ScheduleFlowSection() {
   const { lang } = useLanguage()
   const { scheduleFlow, siteInfo } = getSiteContent(lang)
+  const studySlots = getGeneralStudySlots(lang)
   const reduceMotion = useReducedMotion()
 
   const timelineRef = useRef<HTMLDivElement>(null)
@@ -31,8 +36,8 @@ export function ScheduleFlowSection() {
 
   const whatsappDirectUrl = buildWhatsAppUrl(
     lang === 'en'
-      ? `Hello HASHTAG Admin (${siteInfo.whatsappNumber}), I would like to ask about upcoming class intakes and schedule.`
-      : `Halo Admin HASHTAG (${siteInfo.whatsappNumber}), saya ingin menanyakan gelombang masuk dan jadwal kelas terbaru.`,
+      ? `Hello HASHTAG English Course Pare Admin (${siteInfo.phoneLocal}), I would like to ask about upcoming class intakes and study slots.`
+      : `Halo Admin HASHTAG English Course Pare (${siteInfo.phoneLocal}), saya ingin menanyakan jadwal masuk dan pilihan jam belajar.`,
   )
 
   return (
@@ -91,14 +96,62 @@ export function ScheduleFlowSection() {
                   {item.step}
                 </span>
                 <h3 className="text-base font-semibold text-[var(--color-ink)] pt-2 md:pt-0">
-                  {item.title}
+                  <WhatsAppText text={item.title} />
                 </h3>
                 <p className="text-sm leading-relaxed text-[var(--color-muted)]">
-                  {item.description}
+                  <WhatsAppText text={item.description} />
                 </p>
               </motion.li>
             ))}
           </ol>
+        </div>
+
+        {/* Band 2: 5 Slot Jam General Class Pare (6-Column Balanced Bento Matrix tanpa lubang) */}
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="space-y-1.5 max-w-[60ch]">
+              <h3 className="text-lg font-semibold text-[var(--color-ink)] sm:text-xl">
+                {scheduleFlow.slotPanelTitle}
+              </h3>
+              <p className="text-sm text-[var(--color-muted)]">
+                {scheduleFlow.slotPanelSubtitle}
+              </p>
+            </div>
+            <p className="text-xs font-medium text-[var(--color-accent)]">
+              {scheduleFlow.holidayNote}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
+            {studySlots.map((slot, index) => (
+              <div
+                key={slot.value}
+                className={cn(
+                  'rounded-xl border p-4 sm:p-5 space-y-2.5 shadow-[var(--shadow-calm)]',
+                  index < 3 ? 'lg:col-span-2' : 'lg:col-span-3',
+                  slot.isKidsSpecial
+                    ? 'border-[var(--color-accent)]/25 bg-[var(--color-accent-soft)]/45'
+                    : 'border-[var(--color-border)] bg-[var(--color-surface)]',
+                )}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 font-mono text-base font-semibold tabular-nums text-[var(--color-ink)]">
+                    <Clock
+                      size={16}
+                      weight="duotone"
+                      aria-hidden="true"
+                      className="text-[var(--color-accent)] shrink-0"
+                    />
+                    {slot.timeLabel}
+                  </span>
+                  {slot.isKidsSpecial ? (
+                    <Badge variant="accent">{scheduleFlow.kidsBadge}</Badge>
+                  ) : null}
+                </div>
+                <p className="text-sm text-[var(--color-muted)]">{slot.periodLabel}</p>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 items-center gap-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-calm)] md:grid-cols-12 md:p-5">
@@ -119,28 +172,19 @@ export function ScheduleFlowSection() {
           </div>
 
           <div className="space-y-4 md:col-span-5 md:px-2">
-            <div className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-ink)]">
+            <div className="flex items-start gap-2.5 text-sm font-semibold text-[var(--color-ink)]">
               <MapPin
                 size={18}
                 weight="duotone"
                 aria-hidden="true"
-                className="text-[var(--color-accent)] shrink-0"
+                className="mt-0.5 text-[var(--color-accent)] shrink-0"
               />
-              <span>{scheduleFlow.infoPanelTitle}</span>
+              <span>{scheduleFlow.addressLabel}</span>
             </div>
 
-            <div className="space-y-2.5 text-sm leading-relaxed text-[var(--color-muted)]">
-              <p className="flex items-start gap-2">
-                <Clock
-                  size={16}
-                  weight="regular"
-                  aria-hidden="true"
-                  className="mt-1 shrink-0 text-[var(--color-accent)]"
-                />
-                <span>{scheduleFlow.scheduleNote}</span>
-              </p>
-              <p>{scheduleFlow.locationNote}</p>
-            </div>
+            <p className="text-sm leading-relaxed text-[var(--color-muted)]">
+              {scheduleFlow.holidayNote}
+            </p>
 
             <a
               href={whatsappDirectUrl}
@@ -149,7 +193,9 @@ export function ScheduleFlowSection() {
               className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface-alt)] px-4 py-2.5 text-xs font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] transition-colors whitespace-nowrap"
             >
               <WhatsappLogo size={16} weight="duotone" aria-hidden="true" />
-              <span>{siteInfo.whatsappNumber}</span>
+              <span>
+                {scheduleFlow.whatsappActionLabel} ({siteInfo.whatsappNumber})
+              </span>
             </a>
           </div>
         </div>

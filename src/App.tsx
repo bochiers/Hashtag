@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 
-import { ScrollProgressBar } from '@/components/motion'
+import { FloatingWhatsAppButton, ScrollProgressBar } from '@/components/motion'
 import {
   BookingSection,
   FaqSection,
@@ -15,34 +15,47 @@ import {
 } from '@/components/sections'
 import { LanguageProvider } from '@/context/LanguageContext'
 import { useLanguage } from '@/context/language-store'
-import { getOfficialPackages, getOtherPrograms } from '@/data/courses'
+import {
+  getGeneralClassPrograms,
+  getInquiryPackages,
+  getPricedPackages,
+} from '@/data/courses'
 import { getSiteContent } from '@/data/siteContent'
 import { useBookingForm } from '@/hooks/useBookingForm'
-import { calculatePackageBreakdown, isOfficialPackageId } from '@/lib/pricing'
+import { calculatePackageBreakdown, isPricedPackageId } from '@/lib/pricing'
 import type {
-  OtherProgramId,
-  PackageId,
+  GeneralClassProgramId,
+  PricedPackageId,
   ProgramOptionId,
   ProgramTrack,
+  StudySlotId,
 } from '@/types/course'
 
 function HashtagLandingPage() {
   const { lang } = useLanguage()
-  const officialPackages = useMemo(() => getOfficialPackages(lang), [lang])
-  const otherPrograms = useMemo(() => getOtherPrograms(lang), [lang])
+  const pricedPackages = useMemo(() => getPricedPackages(lang), [lang])
+  const inquiryPackages = useMemo(() => getInquiryPackages(lang), [lang])
+  const generalPrograms = useMemo(() => getGeneralClassPrograms(lang), [lang])
   const { navbar } = getSiteContent(lang)
 
-  const [selectedTrack, setSelectedTrack] = useState<ProgramTrack>('monthly')
-  const [selectedPackageId, setSelectedPackageId] = useState<PackageId>('monthly-1m')
-  const [selectedOtherId, setSelectedOtherId] = useState<OtherProgramId>('speaking-for-job')
+  const [selectedTrack, setSelectedTrack] = useState<ProgramTrack>('general-package')
+  const [selectedHolidayOptionId, setSelectedHolidayOptionId] = useState<
+    PricedPackageId | 'holiday-3w'
+  >('holiday-2w')
+  const [selectedGeneralPackageId, setSelectedGeneralPackageId] = useState<
+    PricedPackageId | 'speaking-class' | 'speaking-for-job-umum'
+  >('monthly-1m')
+  const [selectedGeneralClassId, setSelectedGeneralClassId] =
+    useState<GeneralClassProgramId>('gc-speaking')
+  const [selectedStudySlot, setSelectedStudySlot] = useState<StudySlotId>('07:30-09:00')
   const [participants, setParticipants] = useState<number>(1)
-  const [materialsDrawerOpen, setMaterialsDrawerOpen] = useState(false)
+  const [topicsDrawerOpen, setTopicsDrawerOpen] = useState(false)
   const [hasAppliedFromCalculator, setHasAppliedFromCalculator] = useState(false)
 
   const resolveProgramSummary = useCallback(
     (programId: ProgramOptionId, count: number) => {
-      if (isOfficialPackageId(programId)) {
-        const pkg = officialPackages.find((item) => item.id === programId)
+      if (isPricedPackageId(programId)) {
+        const pkg = pricedPackages.find((item) => item.id === programId)
         if (!pkg) return null
         const breakdown = calculatePackageBreakdown(pkg.id, count)
         return {
@@ -51,14 +64,25 @@ function HashtagLandingPage() {
         }
       }
 
-      const other = otherPrograms.find((item) => item.id === programId)
-      if (!other) return null
-      return {
-        programName: other.name,
-        quotedTotal: null,
+      const inquiry = inquiryPackages.find((item) => item.id === programId)
+      if (inquiry) {
+        return {
+          programName: inquiry.name,
+          quotedTotal: null,
+        }
       }
+
+      const general = generalPrograms.find((item) => item.id === programId)
+      if (general) {
+        return {
+          programName: `General Class - ${general.name}`,
+          quotedTotal: null,
+        }
+      }
+
+      return null
     },
-    [officialPackages, otherPrograms],
+    [generalPrograms, inquiryPackages, pricedPackages],
   )
 
   const booking = useBookingForm({
@@ -68,24 +92,18 @@ function HashtagLandingPage() {
     resolveProgramSummary,
   })
 
-  const handleSelectTrack = useCallback(
-    (track: ProgramTrack) => {
-      setSelectedTrack(track)
-      if (track === 'holiday' && !selectedPackageId.startsWith('holiday-')) {
-        setSelectedPackageId('holiday-2w')
-      } else if (track === 'monthly' && !selectedPackageId.startsWith('monthly-')) {
-        setSelectedPackageId('monthly-1m')
-      }
-    },
-    [selectedPackageId],
-  )
-
   const handleApplyToBooking = useCallback(
-    (programId: ProgramOptionId, count: number, track: ProgramTrack) => {
+    (
+      programId: ProgramOptionId,
+      count: number,
+      track: ProgramTrack,
+      studySlot: StudySlotId = 'flexible',
+    ) => {
       booking.applyProgramSelection({
         programId,
         participants: count,
-        intent: track === 'other' ? 'other-program' : 'holiday-monthly',
+        intent: track,
+        studySlot,
       })
       setHasAppliedFromCalculator(true)
 
@@ -95,15 +113,30 @@ function HashtagLandingPage() {
     [booking],
   )
 
-  const activePackage =
-    officialPackages.find((pkg) => pkg.id === selectedPackageId) ?? officialPackages[0]
-  const activeOther =
-    otherPrograms.find((item) => item.id === selectedOtherId) ?? otherPrograms[0]
+  const activeOptionId: ProgramOptionId =
+    selectedTrack === 'holiday'
+      ? selectedHolidayOptionId
+      : selectedTrack === 'general-package'
+        ? selectedGeneralPackageId
+        : selectedGeneralClassId
 
-  const drawerActiveLabel =
-    selectedTrack === 'other' ? activeOther.name : activePackage.name
-  const drawerActivePrice =
-    selectedTrack === 'other' ? null : activePackage.officialPrice
+  const activePriced = isPricedPackageId(activeOptionId)
+    ? pricedPackages.find((pkg) => pkg.id === activeOptionId) ?? pricedPackages[0]
+    : null
+  const activeInquiry = !activePriced
+    ? inquiryPackages.find((item) => item.id === activeOptionId) ?? null
+    : null
+  const activeGeneral =
+    !activePriced && !activeInquiry
+      ? generalPrograms.find((item) => item.id === activeOptionId) ?? generalPrograms[0]
+      : null
+
+  const drawerActiveLabel = activePriced
+    ? activePriced.name
+    : activeInquiry
+      ? activeInquiry.name
+      : activeGeneral?.name ?? ''
+  const drawerActivePrice = activePriced ? activePriced.officialPrice : null
 
   return (
     <MotionConfig reducedMotion="user">
@@ -123,14 +156,18 @@ function HashtagLandingPage() {
           <OfflineMethodSection />
           <PricingWorkbenchSection
             selectedTrack={selectedTrack}
-            selectedPackageId={selectedPackageId}
-            selectedOtherId={selectedOtherId}
+            selectedHolidayOptionId={selectedHolidayOptionId}
+            selectedGeneralPackageId={selectedGeneralPackageId}
+            selectedGeneralClassId={selectedGeneralClassId}
+            selectedStudySlot={selectedStudySlot}
             participants={participants}
-            onSelectTrack={handleSelectTrack}
-            onSelectPackageId={setSelectedPackageId}
-            onSelectOtherId={setSelectedOtherId}
+            onSelectTrack={setSelectedTrack}
+            onSelectHolidayOption={setSelectedHolidayOptionId}
+            onSelectGeneralPackage={setSelectedGeneralPackageId}
+            onSelectGeneralClass={setSelectedGeneralClassId}
+            onSelectStudySlot={setSelectedStudySlot}
             onChangeParticipants={setParticipants}
-            onOpenMaterialsDrawer={() => setMaterialsDrawerOpen(true)}
+            onOpenTopicsDrawer={() => setTopicsDrawerOpen(true)}
             onApplyToBooking={handleApplyToBooking}
           />
           <ScheduleFlowSection />
@@ -143,17 +180,20 @@ function HashtagLandingPage() {
 
         <Footer />
 
+        <FloatingWhatsAppButton />
+
         <SyllabusDrawer
-          open={materialsDrawerOpen}
+          open={topicsDrawerOpen}
           activeLabel={drawerActiveLabel}
           activePrice={drawerActivePrice}
-          isOtherProgram={selectedTrack === 'other'}
-          onClose={() => setMaterialsDrawerOpen(false)}
+          isInquiry={!activePriced}
+          onClose={() => setTopicsDrawerOpen(false)}
           onSelectActive={() =>
             handleApplyToBooking(
-              selectedTrack === 'other' ? activeOther.id : activePackage.id,
+              activeOptionId,
               participants,
               selectedTrack,
+              selectedTrack === 'general-class' ? selectedStudySlot : 'flexible',
             )
           }
         />

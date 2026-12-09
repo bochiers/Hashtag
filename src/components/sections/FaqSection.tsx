@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { CaretDown } from '@phosphor-icons/react'
 
 import { ParallaxLayer } from '@/components/motion'
+import { WhatsAppText } from '@/components/ui/WhatsAppText'
 import { useLanguage } from '@/context/language-store'
 import { getSiteContent } from '@/data/siteContent'
 import { cn } from '@/lib/utils'
@@ -12,9 +13,9 @@ const EASE_OUT = [0.23, 1, 0.32, 1] as const
 export function FaqSection() {
   const { lang } = useLanguage()
   const { faq } = getSiteContent(lang)
-  const [openId, setOpenId] = useState<string | null>(faq.items[0]?.id ?? null)
   const reduceMotion = useReducedMotion()
-  const photoFrameRef = useRef<HTMLDivElement>(null)
+  const [openId, setOpenId] = useState<string | null>(faq.items[0]?.id ?? null)
+  const sidebarPhotoRef = useRef<HTMLDivElement>(null)
 
   const toggleItem = (id: string) => {
     setOpenId((prev) => (prev === id ? null : id))
@@ -42,10 +43,10 @@ export function FaqSection() {
             </div>
 
             <div
-              ref={photoFrameRef}
-              className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-calm)]"
+              ref={sidebarPhotoRef}
+              className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] shadow-[var(--shadow-calm)]"
             >
-              <ParallaxLayer targetRef={photoFrameRef} zeroAt="center" maxPx={12} speed={-1}>
+              <ParallaxLayer targetRef={sidebarPhotoRef} zeroAt="center" maxPx={12} speed={-1}>
                 <img
                   src={faq.image.src}
                   width={faq.image.width}
@@ -58,60 +59,63 @@ export function FaqSection() {
             </div>
           </div>
 
-          <div className="lg:col-span-8 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
-            {faq.items.map((item) => {
-              const isOpen = openId === item.id
-              const panelId = `${item.id}-panel`
+          <div className="lg:col-span-8">
+            <div className="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
+              {faq.items.map((item) => {
+                const isOpen = openId === item.id
+                const buttonId = `${item.id}-btn`
+                const panelId = `${item.id}-panel`
 
-              return (
-                <div key={item.id} className="py-1">
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                    onClick={() => toggleItem(item.id)}
-                    className="flex w-full items-center justify-between gap-4 py-4 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] rounded-xl"
-                  >
-                    <span className="text-base font-semibold leading-snug text-[var(--color-ink)]">
-                      {item.question}
-                    </span>
-                    <CaretDown
-                      size={18}
-                      weight="bold"
-                      aria-hidden="true"
-                      className={cn(
-                        'shrink-0 text-[var(--color-muted)] transition-transform duration-200 ease-[var(--ease-out)]',
-                        isOpen && 'rotate-180 text-[var(--color-accent)]',
-                      )}
-                    />
-                  </button>
+                return (
+                  <div key={item.id}>
+                    <button
+                      id={buttonId}
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => toggleItem(item.id)}
+                      className="flex w-full items-center justify-between gap-4 py-5 text-left cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+                    >
+                      <span className="text-base font-semibold leading-snug text-[var(--color-ink)] group-hover:text-[var(--color-accent)] transition-colors">
+                        {item.question}
+                      </span>
+                      <CaretDown
+                        size={18}
+                        weight="bold"
+                        aria-hidden="true"
+                        className={cn(
+                          'shrink-0 text-[var(--color-muted)] transition-transform duration-200 ease-[var(--ease-out)]',
+                          isOpen && 'rotate-180 text-[var(--color-accent)]',
+                        )}
+                      />
+                    </button>
 
-                  <AnimatePresence initial={false}>
-                    {isOpen ? (
-                      <motion.div
-                        id={panelId}
-                        initial={reduceMotion ? false : { height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={
-                          reduceMotion
-                            ? { opacity: 0, transition: { duration: 0 } }
-                            : { height: 0, opacity: 0 }
-                        }
-                        transition={{
-                          duration: reduceMotion ? 0 : 0.22,
-                          ease: EASE_OUT,
-                        }}
-                        className="overflow-hidden"
-                      >
-                        <p className="pb-5 pr-8 text-sm leading-relaxed text-[var(--color-muted)] sm:text-base max-w-[65ch]">
-                          {item.answer}
-                        </p>
-                      </motion.div>
-                    ) : null}
-                  </AnimatePresence>
-                </div>
-              )
-            })}
+                    <AnimatePresence initial={false}>
+                      {isOpen ? (
+                        <motion.div
+                          id={panelId}
+                          role="region"
+                          aria-labelledby={buttonId}
+                          initial={reduceMotion ? false : { height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={
+                            reduceMotion
+                              ? { height: 0, opacity: 0, transition: { duration: 0 } }
+                              : { height: 0, opacity: 0 }
+                          }
+                          transition={{ duration: reduceMotion ? 0 : 0.22, ease: EASE_OUT }}
+                          className="overflow-hidden"
+                        >
+                          <p className="pb-5 pr-8 text-sm leading-relaxed text-[var(--color-muted)] sm:text-base">
+                            <WhatsAppText text={item.answer} />
+                          </p>
+                        </motion.div>
+                      ) : null}
+                    </AnimatePresence>
+                  </div>
+                )
+              })}
+            </div>
           </div>
         </div>
       </div>

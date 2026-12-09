@@ -1,34 +1,52 @@
 /**
- * Domain types untuk program resmi HASHTAG (Brochure Sync V2).
+ * Domain types untuk program resmi HASHTAG English Course Pare (Master Program Sync V3).
  * Murni tipe: tidak ada runtime code (aman untuk `erasableSyntaxOnly`).
  */
 
-export type ProgramTrack = 'holiday' | 'monthly' | 'other'
+export type ProgramTrack = 'holiday' | 'general-package' | 'general-class'
 
-export type PackageId =
+export type PricedPackageId =
   | 'holiday-1w'
   | 'holiday-2w'
   | 'monthly-1m'
   | 'monthly-2m'
   | 'monthly-3m'
 
-export type OtherProgramId =
-  | 'speaking-for-job'
-  | 'english-for-kid'
-  | 'private-class'
-  | 'micro-teaching'
+export type InquiryPackageId =
+  | 'holiday-3w'
+  | 'speaking-class'
+  | 'speaking-for-job-umum'
 
-export type ProgramOptionId = PackageId | OtherProgramId
+export type GeneralClassProgramId =
+  | 'gc-speaking'
+  | 'gc-speaking-for-job'
+  | 'gc-vocabulary'
+  | 'gc-pronunciation'
+  | 'gc-grammar-finger'
+  | 'gc-grammar-speaking'
+  | 'gc-private'
+
+export type ProgramOptionId =
+  | PricedPackageId
+  | InquiryPackageId
+  | GeneralClassProgramId
 
 export type DurationUnit = 'week' | 'month'
 
-export type EnrollmentIntent = 'holiday-monthly' | 'other-program' | 'schedule-location'
+export type StudySlotId =
+  | 'flexible'
+  | '07:30-09:00'
+  | '09:30-11:00'
+  | '13:30-15:00'
+  | '15:00-16:30'
+  | '18:30-20:00'
 
-export type StudyTimePreference = 'flexible' | 'morning' | 'afternoon' | 'evening' | 'weekend'
+export type EnrollmentIntent = 'holiday' | 'general-package' | 'general-class'
 
-export interface OfficialPackage {
-  id: PackageId
-  track: 'holiday' | 'monthly'
+export interface PricedPackage {
+  id: PricedPackageId
+  track: 'holiday' | 'general-package'
+  kind: 'priced'
   name: string
   durationLabel: string
   durationShortLabel: string
@@ -41,30 +59,43 @@ export interface OfficialPackage {
   description: string
 }
 
-export interface OtherProgram {
-  id: OtherProgramId
-  track: 'other'
+export interface InquiryPackage {
+  id: InquiryPackageId
+  track: 'holiday' | 'general-package'
+  kind: 'inquiry'
   name: string
+  shortLabel: string
+  priceLabel: string
   tagline: string
   description: string
-  priceLabel: string
-  highlights: string[]
 }
 
-export interface CoreMaterial {
+export interface GeneralClassProgram {
+  id: GeneralClassProgramId
+  track: 'general-class'
+  name: string
+  priceLabel: string
+  description: string
+  fullSpan?: boolean
+}
+
+export interface StudySlotOption {
+  value: StudySlotId
+  timeLabel: string
+  periodLabel: string
+  fullLabel: string
+  isKidsSpecial?: boolean
+}
+
+export interface CoreTopicItem {
   number: string
   name: string
   description: string
 }
 
-export interface StudyTimeOption {
-  value: StudyTimePreference
-  label: string
-}
-
 export interface PriceBreakdown {
-  packageId: PackageId
-  track: 'holiday' | 'monthly'
+  packageId: PricedPackageId
+  track: 'holiday' | 'general-package'
   participants: number
   unitPrice: number
   totalPrice: number
@@ -88,7 +119,7 @@ export interface BookingFormValues {
   intent: EnrollmentIntent
   programId: ProgramOptionId
   participants: number
-  studyTime: StudyTimePreference
+  studySlot: StudySlotId
   note: string
 }
 
@@ -107,7 +138,7 @@ export interface BookingPayload {
   intent: EnrollmentIntent
   programId: ProgramOptionId
   participants: number
-  studyTime: StudyTimePreference
+  studySlot: StudySlotId
   note: string | null
   quotedTotal: number | null
 }

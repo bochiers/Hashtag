@@ -4,7 +4,7 @@ import { ChatsCircle, Notebook } from '@phosphor-icons/react'
 
 import { ParallaxLayer } from '@/components/motion'
 import { useLanguage } from '@/context/language-store'
-import { getCoreMaterials } from '@/data/courses'
+import { getCoreTopics } from '@/data/courses'
 import { getSiteContent } from '@/data/siteContent'
 import { usePointerSheen } from '@/hooks/usePointerSheen'
 import { cn } from '@/lib/utils'
@@ -14,7 +14,7 @@ const EASE_OUT = [0.23, 1, 0.32, 1] as const
 export function OfflineMethodSection() {
   const { lang } = useLanguage()
   const { offlineMethod } = getSiteContent(lang)
-  const coreMaterials = getCoreMaterials(lang)
+  const coreTopics = getCoreTopics(lang)
   const reduceMotion = useReducedMotion()
   const sheen = usePointerSheen()
   const photoFrameRef = useRef<HTMLDivElement>(null)
@@ -180,25 +180,33 @@ export function OfflineMethodSection() {
         <div className="border-t border-[var(--color-border)] pt-10 mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
           <div className="lg:col-span-4 space-y-2.5">
             <h3 className="text-xl font-semibold leading-snug tracking-[-0.015em] text-[var(--color-ink)]">
-              {offlineMethod.coreMaterialsTitle}
+              {offlineMethod.coreTopicsTitle}
             </h3>
             <p className="max-w-[38ch] text-sm leading-relaxed text-[var(--color-muted)]">
-              {offlineMethod.coreMaterialsSubtitle}
+              {offlineMethod.coreTopicsSubtitle}
             </p>
           </div>
 
-          <ol className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8">
-            {coreMaterials.map((material) => (
+          <ol className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8">
+            {coreTopics.map((topic, idx) => (
               <li
-                key={material.number}
-                className="flex items-baseline gap-2.5 border-b border-[var(--color-border)] py-3.5"
+                key={topic.number}
+                className={cn(
+                  'border-b border-[var(--color-border)] py-3.5 space-y-1',
+                  idx === coreTopics.length - 1 && 'sm:col-span-2',
+                )}
               >
-                <span className="w-6 shrink-0 font-mono text-xs font-medium tabular-nums text-[var(--color-accent)]">
-                  {material.number}
-                </span>
-                <span className="text-sm md:text-base font-medium text-[var(--color-ink)]">
-                  {material.name}
-                </span>
+                <div className="flex items-baseline gap-2.5">
+                  <span className="w-6 shrink-0 font-mono text-xs font-medium tabular-nums text-[var(--color-accent)]">
+                    {topic.number}
+                  </span>
+                  <span className="text-sm md:text-base font-medium text-[var(--color-ink)]">
+                    {topic.name}
+                  </span>
+                </div>
+                <p className="pl-8 text-xs leading-relaxed text-[var(--color-muted)]">
+                  {topic.description}
+                </p>
               </li>
             ))}
           </ol>

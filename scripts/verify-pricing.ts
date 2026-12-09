@@ -6,13 +6,16 @@ import {
   buildWhatsAppUrl,
   calculatePackageBreakdown,
   clampParticipants,
+  formatParticipantCount,
   formatRupiah,
-  isOfficialPackageId,
-  isOtherProgramId,
+  isGeneralClassProgramId,
+  isInquiryPackageId,
+  isPricedPackageId,
+  isValidProgramOptionId,
 } from '../src/lib/pricing.ts'
 
-describe('pricing calculation engine (sinkron brosur resmi HASHTAG)', () => {
-  it('menghitung Holiday Program 1 Minggu dan 2 Minggu sesuai brosur resmi', () => {
+describe('pricing & program engine (Master Program Sync V3)', () => {
+  it('menghitung Program Holiday 1 Minggu dan 2 Minggu sesuai program.md', () => {
     const h1 = calculatePackageBreakdown('holiday-1w', 1)
     assert.equal(h1.unitPrice, 400_000)
     assert.equal(h1.totalPrice, 400_000)
@@ -26,7 +29,7 @@ describe('pricing calculation engine (sinkron brosur resmi HASHTAG)', () => {
     assert.equal(h2.savingsPerPerson, 50_000)
   })
 
-  it('menghitung Monthly Program 1, 2, dan 3 Bulan sesuai brosur resmi', () => {
+  it('menghitung Program Paket Umum 1, 2, dan 3 Bulan sesuai program.md', () => {
     const m1 = calculatePackageBreakdown('monthly-1m', 1)
     assert.equal(m1.unitPrice, 1_050_000)
     assert.equal(m1.equivalentPerUnit, 1_050_000)
@@ -57,19 +60,36 @@ describe('pricing calculation engine (sinkron brosur resmi HASHTAG)', () => {
     assert.equal(m3x2.totalSavings, 1_100_000)
   })
 
-  it('membatasi jumlah peserta di rentang 1..10 secara aman', () => {
+  it('memformat singular/plural jumlah peserta di ID dan EN serta clamp 1..10', () => {
     assert.equal(clampParticipants(0), 1)
-    assert.equal(clampParticipants(-4), 1)
+    assert.equal(clampParticipants(-2), 1)
     assert.equal(clampParticipants(Number.NaN), 1)
-    assert.equal(clampParticipants(2.6), 3)
     assert.equal(clampParticipants(25), 10)
+
+    assert.equal(formatParticipantCount(1, 'id'), '1 orang')
+    assert.equal(formatParticipantCount(2, 'id'), '2 orang')
+    assert.equal(formatParticipantCount(1, 'en'), '1 person')
+    assert.equal(formatParticipantCount(2, 'en'), '2 people')
   })
 
-  it('memvalidasi ID paket utama dan Other Programs serta memformat Rupiah & link WhatsApp resmi', () => {
-    assert.equal(isOfficialPackageId('monthly-2m'), true)
-    assert.equal(isOfficialPackageId('speaking-for-job'), false)
-    assert.equal(isOtherProgramId('speaking-for-job'), true)
-    assert.equal(isOtherProgramId('micro-teaching'), true)
+  it('memvalidasi paket bernominal, paket konsultasi admin, 7 program General Class, Rupiah, dan WhatsApp', () => {
+    assert.equal(isPricedPackageId('monthly-2m'), true)
+    assert.equal(isPricedPackageId('holiday-3w'), false)
+
+    assert.equal(isInquiryPackageId('holiday-3w'), true)
+    assert.equal(isInquiryPackageId('speaking-class'), true)
+    assert.equal(isInquiryPackageId('speaking-for-job-umum'), true)
+
+    assert.equal(isGeneralClassProgramId('gc-speaking'), true)
+    assert.equal(isGeneralClassProgramId('gc-speaking-for-job'), true)
+    assert.equal(isGeneralClassProgramId('gc-vocabulary'), true)
+    assert.equal(isGeneralClassProgramId('gc-pronunciation'), true)
+    assert.equal(isGeneralClassProgramId('gc-grammar-finger'), true)
+    assert.equal(isGeneralClassProgramId('gc-grammar-speaking'), true)
+    assert.equal(isGeneralClassProgramId('gc-private'), true)
+
+    assert.equal(isValidProgramOptionId('gc-private'), true)
+    assert.equal(isValidProgramOptionId('unknown'), false)
 
     assert.equal(formatRupiah(400_000), 'Rp 400.000')
     assert.equal(formatRupiah(2_600_000), 'Rp 2.600.000')

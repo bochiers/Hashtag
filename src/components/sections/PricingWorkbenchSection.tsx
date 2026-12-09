@@ -4,6 +4,7 @@ import {
   BookOpenText,
   Check,
   CheckCircle,
+  Clock,
   Minus,
   Plus,
   WhatsappLogo,
@@ -11,8 +12,14 @@ import {
 
 import { AnimatedPrice } from '@/components/motion'
 import { Badge, Button } from '@/components/ui'
+import { WhatsAppText } from '@/components/ui/WhatsAppText'
 import { useLanguage } from '@/context/language-store'
-import { getOfficialPackages, getOtherPrograms } from '@/data/courses'
+import {
+  getGeneralClassPrograms,
+  getGeneralStudySlots,
+  getInquiryPackages,
+  getPricedPackages,
+} from '@/data/courses'
 import { getSiteContent } from '@/data/siteContent'
 import { usePointerSheen } from '@/hooks/usePointerSheen'
 import {
@@ -21,59 +28,105 @@ import {
   buildWhatsAppUrl,
   calculatePackageBreakdown,
   clampParticipants,
+  formatParticipantCount,
   formatRupiah,
+  isPricedPackageId,
 } from '@/lib/pricing'
 import { cn } from '@/lib/utils'
 import type {
-  OtherProgramId,
-  PackageId,
+  GeneralClassProgramId,
+  PricedPackageId,
   ProgramOptionId,
   ProgramTrack,
+  StudySlotId,
 } from '@/types/course'
 
-const TRACK_ORDER: ProgramTrack[] = ['holiday', 'monthly', 'other']
+const TRACK_ORDER: ProgramTrack[] = ['holiday', 'general-package', 'general-class']
 const PARTICIPANT_PRESETS = [1, 2, 3, 5] as const
 
 export interface PricingWorkbenchSectionProps {
   selectedTrack: ProgramTrack
-  selectedPackageId: PackageId
-  selectedOtherId: OtherProgramId
+  selectedHolidayOptionId: PricedPackageId | 'holiday-3w'
+  selectedGeneralPackageId: PricedPackageId | 'speaking-class' | 'speaking-for-job-umum'
+  selectedGeneralClassId: GeneralClassProgramId
+  selectedStudySlot: StudySlotId
   participants: number
   onSelectTrack: (track: ProgramTrack) => void
-  onSelectPackageId: (packageId: PackageId) => void
-  onSelectOtherId: (otherId: OtherProgramId) => void
+  onSelectHolidayOption: (id: PricedPackageId | 'holiday-3w') => void
+  onSelectGeneralPackage: (
+    id: PricedPackageId | 'speaking-class' | 'speaking-for-job-umum',
+  ) => void
+  onSelectGeneralClass: (id: GeneralClassProgramId) => void
+  onSelectStudySlot: (slot: StudySlotId) => void
   onChangeParticipants: (next: number) => void
-  onOpenMaterialsDrawer: () => void
-  onApplyToBooking: (programId: ProgramOptionId, participants: number, track: ProgramTrack) => void
+  onOpenTopicsDrawer: () => void
+  onApplyToBooking: (
+    programId: ProgramOptionId,
+    participants: number,
+    track: ProgramTrack,
+    studySlot?: StudySlotId,
+  ) => void
 }
 
 export function PricingWorkbenchSection({
   selectedTrack,
-  selectedPackageId,
-  selectedOtherId,
+  selectedHolidayOptionId,
+  selectedGeneralPackageId,
+  selectedGeneralClassId,
+  selectedStudySlot,
   participants,
   onSelectTrack,
-  onSelectPackageId,
-  onSelectOtherId,
+  onSelectHolidayOption,
+  onSelectGeneralPackage,
+  onSelectGeneralClass,
+  onSelectStudySlot,
   onChangeParticipants,
-  onOpenMaterialsDrawer,
+  onOpenTopicsDrawer,
   onApplyToBooking,
 }: PricingWorkbenchSectionProps) {
   const { lang } = useLanguage()
   const { pricingSection, siteInfo } = getSiteContent(lang)
-  const officialPackages = getOfficialPackages(lang)
-  const otherPrograms = getOtherPrograms(lang)
+  const pricedPackages = getPricedPackages(lang)
+  const inquiryPackages = getInquiryPackages(lang)
+  const generalPrograms = getGeneralClassPrograms(lang)
+  const studySlots = getGeneralStudySlots(lang)
   const reduceMotion = useReducedMotion()
   const sheen = usePointerSheen()
 
-  const trackPackages = officialPackages.filter((pkg) => pkg.track === selectedTrack)
-  const activePackage =
-    officialPackages.find((pkg) => pkg.id === selectedPackageId) ?? officialPackages[0]
-  const activeOther =
-    otherPrograms.find((item) => item.id === selectedOtherId) ?? otherPrograms[0]
-
   const safeParticipants = clampParticipants(participants)
-  const breakdown = calculatePackageBreakdown(activePackage.id, safeParticipants)
+  const participantText = formatParticipantCount(safeParticipants, lang)
+
+  const holidayPriced = pricedPackages.filter((pkg) => pkg.track === 'holiday')
+  const holidayThreeWeeks = inquiryPackages.find((pkg) => pkg.id === 'holiday-3w')!
+  const monthlyPriced = pricedPackages.filter((pkg) => pkg.track === 'general-package')
+  const generalPackageSpeaking = inquiryPackages.filter(
+    (pkg) => pkg.track === 'general-package',
+  )
+
+  const activeGeneralClass =
+    generalPrograms.find((item) => item.id === selectedGeneralClassId) ?? generalPrograms[0]
+  const activeSlotObj =
+    studySlots.find((slot) => slot.value === selectedStudySlot) ?? studySlots[0]
+
+  // Determine the active option based on track
+  const activeOptionId: ProgramOptionId =
+    selectedTrack === 'holiday'
+      ? selectedHolidayOptionId
+      : selectedTrack === 'general-package'
+        ? selectedGeneralPackageId
+        : activeGeneralClass.id
+
+  const activePricedPackage = isPricedPackageId(activeOptionId)
+    ? pricedPackages.find((pkg) => pkg.id === activeOptionId) ?? pricedPackages[0]
+    : null
+  const activeInquiryPackage =
+    !activePricedPackage && selectedTrack !== 'general-class'
+      ? inquiryPackages.find((pkg) => pkg.id === activeOptionId) ?? holidayThreeWeeks
+      : null
+
+  const breakdown = activePricedPackage
+    ? calculatePackageBreakdown(activePricedPackage.id, safeParticipants)
+    : null
 
   const springTransition = reduceMotion
     ? { duration: 0 }
@@ -81,16 +134,83 @@ export function PricingWorkbenchSection({
 
   const activeTrackMeta = pricingSection.tracks[selectedTrack]
 
-  const quickWhatsAppMessage =
-    selectedTrack === 'other'
-      ? lang === 'en'
-        ? `Hello HASHTAG Admin (${siteInfo.whatsappNumber}), I would like to inquire about ${activeOther.name}.`
-        : `Halo Admin HASHTAG (${siteInfo.whatsappNumber}), saya ingin berkonsultasi mengenai ${activeOther.name}.`
-      : lang === 'en'
-        ? `Hello HASHTAG Admin (${siteInfo.whatsappNumber}), I would like to register for ${activePackage.name} (${safeParticipants} participants, estimate ${formatRupiah(breakdown.totalPrice)}).`
-        : `Halo Admin HASHTAG (${siteInfo.whatsappNumber}), saya ingin mendaftar ${activePackage.name} (${safeParticipants} orang, estimasi ${formatRupiah(breakdown.totalPrice)}).`
+  const quickWhatsAppMessage = (() => {
+    if (selectedTrack === 'general-class') {
+      return lang === 'en'
+        ? `Hello HASHTAG English Course Pare Admin (${siteInfo.phoneLocal}), I would like to inquire about General Class (${activeGeneralClass.name}) at ${activeSlotObj.fullLabel} for ${participantText}.`
+        : `Halo Admin HASHTAG English Course Pare (${siteInfo.phoneLocal}), saya ingin berkonsultasi mengenai General Class (${activeGeneralClass.name}) jam ${activeSlotObj.fullLabel} untuk ${participantText}.`
+    }
+    if (activePricedPackage && breakdown) {
+      return lang === 'en'
+        ? `Hello HASHTAG English Course Pare Admin (${siteInfo.phoneLocal}), I would like to register for ${activePricedPackage.name} (${participantText}, estimate ${formatRupiah(breakdown.totalPrice)}).`
+        : `Halo Admin HASHTAG English Course Pare (${siteInfo.phoneLocal}), saya ingin mendaftar ${activePricedPackage.name} (${participantText}, estimasi ${formatRupiah(breakdown.totalPrice)}).`
+    }
+    const targetName = activeInquiryPackage?.name ?? holidayThreeWeeks.name
+    return lang === 'en'
+      ? `Hello HASHTAG English Course Pare Admin (${siteInfo.phoneLocal}), I would like to ask about ${targetName} (${participantText}).`
+      : `Halo Admin HASHTAG English Course Pare (${siteInfo.phoneLocal}), saya ingin menanyakan ${targetName} (${participantText}).`
+  })()
 
   const quickWhatsAppUrl = buildWhatsAppUrl(quickWhatsAppMessage)
+
+  const renderParticipantStepper = () => (
+    <div className="space-y-3">
+      <p className="text-sm font-semibold text-[var(--color-ink)]">
+        {pricingSection.participantsStepLabel}
+      </p>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3">
+        <div className="inline-flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onChangeParticipants(safeParticipants - 1)}
+            disabled={safeParticipants <= MIN_PARTICIPANTS}
+            aria-label={pricingSection.decreaseParticipantsLabel}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface-alt)] text-[var(--color-ink)] hover:bg-[var(--color-accent-soft)] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer active:scale-[0.97] motion-reduce:active:scale-100"
+          >
+            <Minus size={16} weight="bold" aria-hidden="true" />
+          </button>
+
+          <span className="min-w-[6rem] text-center font-mono text-sm font-semibold tabular-nums text-[var(--color-ink)]">
+            {participantText}
+          </span>
+
+          <button
+            type="button"
+            onClick={() => onChangeParticipants(safeParticipants + 1)}
+            disabled={safeParticipants >= MAX_PARTICIPANTS}
+            aria-label={pricingSection.increaseParticipantsLabel}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface-alt)] text-[var(--color-ink)] hover:bg-[var(--color-accent-soft)] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer active:scale-[0.97] motion-reduce:active:scale-100"
+          >
+            <Plus size={16} weight="bold" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {PARTICIPANT_PRESETS.map((preset) => {
+            const isPresetActive = safeParticipants === preset
+            return (
+              <button
+                key={preset}
+                type="button"
+                aria-pressed={isPresetActive}
+                onClick={() => onChangeParticipants(preset)}
+                className={cn(
+                  'rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold tabular-nums transition-colors cursor-pointer',
+                  'active:scale-[0.97] motion-reduce:active:scale-100',
+                  isPresetActive
+                    ? 'border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-accent-ink)]'
+                    : 'border-[var(--color-border)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:border-[var(--color-border-strong)]',
+                )}
+              >
+                {formatParticipantCount(preset, lang)}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+    </div>
+  )
 
   return (
     <section
@@ -113,7 +233,7 @@ export function PricingWorkbenchSection({
 
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7 space-y-7">
-            {/* 1. Segmented Track Rail (Section 5.8A) */}
+            {/* 1. Segmented Track Rail (3 Kategori Resmi) */}
             <div className="space-y-3">
               <p className="text-sm font-semibold text-[var(--color-ink)]">
                 {pricingSection.trackStepLabel}
@@ -136,7 +256,7 @@ export function PricingWorkbenchSection({
                       aria-selected={isActive}
                       onClick={() => onSelectTrack(track)}
                       className={cn(
-                        'relative rounded-[10px] px-2 py-2.5 text-center transition-colors duration-150 cursor-pointer select-none',
+                        'relative rounded-[10px] px-1.5 py-2.5 text-center transition-colors duration-150 cursor-pointer select-none',
                         'active:scale-[0.97] motion-reduce:active:scale-100',
                         'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-accent)]',
                         isActive
@@ -152,7 +272,7 @@ export function PricingWorkbenchSection({
                           className="absolute inset-0 rounded-[10px] bg-[var(--color-accent)] shadow-[var(--shadow-calm)]"
                         />
                       ) : null}
-                      <span className="relative z-10 block text-xs sm:text-sm font-semibold whitespace-nowrap">
+                      <span className="relative z-10 block text-[11px] sm:text-sm font-semibold whitespace-nowrap truncate">
                         <span className="sm:hidden">{meta.shortLabel}</span>
                         <span className="hidden sm:inline">{meta.label}</span>
                       </span>
@@ -166,111 +286,25 @@ export function PricingWorkbenchSection({
               </p>
             </div>
 
-            {selectedTrack === 'other' ? (
-              /* 2x2 Asymmetric Matrix untuk 4 Other Programs (Section 5.8A) */
-              <div className="space-y-3">
-                <p className="text-sm font-semibold text-[var(--color-ink)]">
-                  {pricingSection.otherProgramsStepLabel}
-                </p>
-
-                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                  {otherPrograms.map((program) => {
-                    const isSelected = program.id === activeOther.id
-
-                    return (
-                      <div
-                        key={program.id}
-                        className={cn(
-                          'flex flex-col justify-between rounded-xl border transition-colors duration-150',
-                          isSelected
-                            ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)]/55 ring-1 ring-[var(--color-accent)] shadow-[var(--shadow-calm)]'
-                            : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border-strong)]',
-                        )}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => onSelectOtherId(program.id)}
-                          aria-pressed={isSelected}
-                          className="w-full flex-1 text-left p-4 pb-3 cursor-pointer rounded-t-xl active:scale-[0.99] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-accent)]"
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="space-y-1">
-                              <span className="inline-block text-xs font-medium text-[var(--color-accent)]">
-                                {program.priceLabel}
-                              </span>
-                              <h3 className="text-base font-semibold text-[var(--color-ink)]">
-                                {program.name}
-                              </h3>
-                            </div>
-
-                            <CheckCircle
-                              size={20}
-                              weight={isSelected ? 'fill' : 'regular'}
-                              aria-hidden="true"
-                              className={cn(
-                                'shrink-0 mt-0.5 transition-colors',
-                                isSelected
-                                  ? 'text-[var(--color-accent)]'
-                                  : 'text-[var(--color-border-strong)]',
-                              )}
-                            />
-                          </div>
-
-                          <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">
-                            {program.tagline}
-                          </p>
-                        </button>
-
-                        <div className="flex items-center justify-between gap-3 border-t border-[var(--color-border)]/80 px-4 py-2.5">
-                          <span className="text-xs font-medium text-[var(--color-muted)]">
-                            {program.highlights[0]}
-                          </span>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              onSelectOtherId(program.id)
-                              onApplyToBooking(program.id, safeParticipants, 'other')
-                            }}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-accent)] hover:underline cursor-pointer whitespace-nowrap"
-                          >
-                            <span>{pricingSection.otherCardCta}</span>
-                            <ArrowRight size={13} weight="bold" aria-hidden="true" />
-                          </button>
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-            ) : (
+            {selectedTrack === 'holiday' ? (
+              /* KATEGORI 1: Program Holiday (1 Minggu 400k, 2 Minggu 750k, 3 Minggu Konsultasi Admin) */
               <>
-                {/* 2. Duration Selector untuk Holiday (2 opsi) & Monthly (3 opsi) */}
                 <div className="space-y-3">
                   <p className="text-sm font-semibold text-[var(--color-ink)]">
-                    {pricingSection.durationStepLabel}
+                    {pricingSection.packageStepLabel}
                   </p>
 
-                  <div
-                    className={cn(
-                      'grid grid-cols-1 gap-3',
-                      selectedTrack === 'holiday' ? 'sm:grid-cols-2' : 'sm:grid-cols-3',
-                    )}
-                  >
-                    {trackPackages.map((pkg) => {
-                      const isActive = pkg.id === activePackage.id
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    {holidayPriced.map((pkg) => {
+                      const isActive = selectedHolidayOptionId === pkg.id
                       const pkgBreakdown = calculatePackageBreakdown(pkg.id, 1)
-                      const periodUnit =
-                        pkg.unitType === 'week'
-                          ? pricingSection.summaryLabels.weekUnit
-                          : pricingSection.summaryLabels.monthUnit
 
                       return (
                         <button
                           key={pkg.id}
                           type="button"
                           aria-pressed={isActive}
-                          onClick={() => onSelectPackageId(pkg.id)}
+                          onClick={() => onSelectHolidayOption(pkg.id)}
                           className={cn(
                             'relative flex flex-col justify-between rounded-xl border p-4 text-left transition-colors duration-150 cursor-pointer',
                             'active:scale-[0.98] motion-reduce:active:scale-100',
@@ -282,7 +316,7 @@ export function PricingWorkbenchSection({
                         >
                           {isActive ? (
                             <motion.span
-                              layoutId={reduceMotion ? undefined : 'active-package-bg'}
+                              layoutId={reduceMotion ? undefined : 'active-holiday-bg'}
                               transition={springTransition}
                               aria-hidden="true"
                               className="pointer-events-none absolute inset-0 rounded-xl bg-[var(--color-accent-soft)]/45"
@@ -316,7 +350,8 @@ export function PricingWorkbenchSection({
                               {formatRupiah(pkg.officialPrice)}
                             </p>
                             <p className="font-mono text-xs tabular-nums text-[var(--color-muted)]">
-                              {formatRupiah(pkgBreakdown.equivalentPerUnit)} / {periodUnit}
+                              {formatRupiah(pkgBreakdown.equivalentPerUnit)} /{' '}
+                              {pricingSection.summaryLabels.weekUnit}
                             </p>
                             <p className="text-xs font-medium text-[var(--color-success)] min-h-[1rem]">
                               {pkgBreakdown.savingsPerPerson > 0
@@ -327,10 +362,67 @@ export function PricingWorkbenchSection({
                         </button>
                       )
                     })}
+
+                    {/* Holiday 3 Minggu -> Konsultasi Admin */}
+                    <button
+                      type="button"
+                      aria-pressed={selectedHolidayOptionId === 'holiday-3w'}
+                      onClick={() => onSelectHolidayOption('holiday-3w')}
+                      className={cn(
+                        'relative flex flex-col justify-between rounded-xl border p-4 text-left transition-colors duration-150 cursor-pointer',
+                        'active:scale-[0.98] motion-reduce:active:scale-100',
+                        'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-accent)]',
+                        selectedHolidayOptionId === 'holiday-3w'
+                          ? 'border-[var(--color-accent)] bg-[var(--color-surface)] ring-1 ring-[var(--color-accent)] shadow-[var(--shadow-calm)]'
+                          : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border-strong)]',
+                      )}
+                    >
+                      {selectedHolidayOptionId === 'holiday-3w' ? (
+                        <motion.span
+                          layoutId={reduceMotion ? undefined : 'active-holiday-bg'}
+                          transition={springTransition}
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 rounded-xl bg-[var(--color-accent-soft)]/45"
+                        />
+                      ) : null}
+
+                      <div className="relative z-10 flex items-start justify-between gap-2">
+                        <span
+                          className={cn(
+                            'text-sm font-semibold',
+                            selectedHolidayOptionId === 'holiday-3w'
+                              ? 'text-[var(--color-accent)]'
+                              : 'text-[var(--color-ink)]',
+                          )}
+                        >
+                          {holidayThreeWeeks.shortLabel}
+                        </span>
+                        <CheckCircle
+                          size={18}
+                          weight={selectedHolidayOptionId === 'holiday-3w' ? 'fill' : 'regular'}
+                          aria-hidden="true"
+                          className={cn(
+                            'shrink-0 mt-0.5',
+                            selectedHolidayOptionId === 'holiday-3w'
+                              ? 'text-[var(--color-accent)]'
+                              : 'text-[var(--color-border-strong)]',
+                          )}
+                        />
+                      </div>
+
+                      <div className="relative z-10 mt-3 space-y-1">
+                        <p className="text-sm font-semibold text-[var(--color-accent)]">
+                          {holidayThreeWeeks.priceLabel}
+                        </p>
+                        <p className="text-xs leading-relaxed text-[var(--color-muted)]">
+                          {holidayThreeWeeks.tagline}
+                        </p>
+                      </div>
+                    </button>
                   </div>
                 </div>
 
-                {/* 1 Inclusion Bar tenang (Section 5.8A, bukan 3 kartu terpisah) */}
+                {/* Inclusion Bar + Start Note */}
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--color-accent)]/15 bg-[var(--color-accent-soft)]/50 px-4 py-3 text-sm">
                   <div className="inline-flex items-center gap-2 font-medium text-[var(--color-ink)]">
                     <Check
@@ -347,67 +439,305 @@ export function PricingWorkbenchSection({
                     </span>
                   </div>
                   <span className="text-xs text-[var(--color-muted)]">
-                    {activePackage.tagline}
+                    {pricingSection.tracks.holiday.startNote}
                   </span>
                 </div>
 
-                {/* 3. Participant Stepper & Presets */}
+                {renderParticipantStepper()}
+              </>
+            ) : selectedTrack === 'general-package' ? (
+              /* KATEGORI 2: Program Paket Umum (1/2/3 Bulan + 2-Column Inquiry Strip Speaking Class & Speaking for Job) */
+              <>
                 <div className="space-y-3">
                   <p className="text-sm font-semibold text-[var(--color-ink)]">
-                    {pricingSection.participantsStepLabel}
+                    {pricingSection.packageStepLabel}
                   </p>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3">
-                    <div className="inline-flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => onChangeParticipants(safeParticipants - 1)}
-                        disabled={safeParticipants <= MIN_PARTICIPANTS}
-                        aria-label={pricingSection.decreaseParticipantsLabel}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface-alt)] text-[var(--color-ink)] hover:bg-[var(--color-accent-soft)] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer active:scale-[0.97] motion-reduce:active:scale-100"
-                      >
-                        <Minus size={16} weight="bold" aria-hidden="true" />
-                      </button>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    {monthlyPriced.map((pkg) => {
+                      const isActive = selectedGeneralPackageId === pkg.id
+                      const pkgBreakdown = calculatePackageBreakdown(pkg.id, 1)
 
-                      <span className="min-w-[5.5rem] text-center font-mono text-sm font-semibold tabular-nums text-[var(--color-ink)]">
-                        {safeParticipants} {pricingSection.participantUnit}
-                      </span>
+                      return (
+                        <button
+                          key={pkg.id}
+                          type="button"
+                          aria-pressed={isActive}
+                          onClick={() => onSelectGeneralPackage(pkg.id)}
+                          className={cn(
+                            'relative flex flex-col justify-between rounded-xl border p-4 text-left transition-colors duration-150 cursor-pointer',
+                            'active:scale-[0.98] motion-reduce:active:scale-100',
+                            'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-accent)]',
+                            isActive
+                              ? 'border-[var(--color-accent)] bg-[var(--color-surface)] ring-1 ring-[var(--color-accent)] shadow-[var(--shadow-calm)]'
+                              : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border-strong)]',
+                          )}
+                        >
+                          {isActive ? (
+                            <motion.span
+                              layoutId={reduceMotion ? undefined : 'active-monthly-bg'}
+                              transition={springTransition}
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-0 rounded-xl bg-[var(--color-accent-soft)]/45"
+                            />
+                          ) : null}
 
-                      <button
-                        type="button"
-                        onClick={() => onChangeParticipants(safeParticipants + 1)}
-                        disabled={safeParticipants >= MAX_PARTICIPANTS}
-                        aria-label={pricingSection.increaseParticipantsLabel}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface-alt)] text-[var(--color-ink)] hover:bg-[var(--color-accent-soft)] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer active:scale-[0.97] motion-reduce:active:scale-100"
-                      >
-                        <Plus size={16} weight="bold" aria-hidden="true" />
-                      </button>
-                    </div>
+                          <div className="relative z-10 flex items-start justify-between gap-2">
+                            <span
+                              className={cn(
+                                'text-sm font-semibold',
+                                isActive ? 'text-[var(--color-accent)]' : 'text-[var(--color-ink)]',
+                              )}
+                            >
+                              {pkg.durationLabel}
+                            </span>
+                            <CheckCircle
+                              size={18}
+                              weight={isActive ? 'fill' : 'regular'}
+                              aria-hidden="true"
+                              className={cn(
+                                'shrink-0 mt-0.5',
+                                isActive
+                                  ? 'text-[var(--color-accent)]'
+                                  : 'text-[var(--color-border-strong)]',
+                              )}
+                            />
+                          </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {PARTICIPANT_PRESETS.map((preset) => {
-                        const isPresetActive = safeParticipants === preset
-                        return (
-                          <button
-                            key={preset}
-                            type="button"
-                            aria-pressed={isPresetActive}
-                            onClick={() => onChangeParticipants(preset)}
-                            className={cn(
-                              'rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold tabular-nums transition-colors cursor-pointer',
-                              'active:scale-[0.97] motion-reduce:active:scale-100',
-                              isPresetActive
-                                ? 'border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-accent-ink)]'
-                                : 'border-[var(--color-border)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:border-[var(--color-border-strong)]',
-                            )}
-                          >
-                            {preset} {pricingSection.participantUnit}
-                          </button>
-                        )
-                      })}
-                    </div>
+                          <div className="relative z-10 mt-3 space-y-1">
+                            <p className="font-mono text-lg font-semibold tabular-nums text-[var(--color-ink)]">
+                              {formatRupiah(pkg.officialPrice)}
+                            </p>
+                            <p className="font-mono text-xs tabular-nums text-[var(--color-muted)]">
+                              {formatRupiah(pkgBreakdown.equivalentPerUnit)} /{' '}
+                              {pricingSection.summaryLabels.monthUnit}
+                            </p>
+                            <p className="text-xs font-medium text-[var(--color-success)] min-h-[1rem]">
+                              {pkgBreakdown.savingsPerPerson > 0
+                                ? `${pricingSection.summaryLabels.savePrefix} ${formatRupiah(pkgBreakdown.savingsPerPerson)}`
+                                : ''}
+                            </p>
+                          </div>
+                        </button>
+                      )
+                    })}
                   </div>
                 </div>
+
+                {/* 1 Inclusion Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--color-accent)]/15 bg-[var(--color-accent-soft)]/50 px-4 py-3 text-sm">
+                  <div className="inline-flex items-center gap-2 font-medium text-[var(--color-ink)]">
+                    <Check
+                      size={16}
+                      weight="bold"
+                      aria-hidden="true"
+                      className="text-[var(--color-accent)] shrink-0"
+                    />
+                    <span>
+                      {pricingSection.inclusionLabel}:{' '}
+                      <strong className="font-semibold text-[var(--color-accent)]">
+                        {pricingSection.inclusionItemsText}
+                      </strong>
+                    </span>
+                  </div>
+                </div>
+
+                {/* 2-Column Inquiry Strip: Speaking Class & Speaking for Job (Section 5.8A) */}
+                <div className="space-y-2.5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-muted)]">
+                    {pricingSection.additionalSpeakingLabel}
+                  </p>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {generalPackageSpeaking.map((item) => {
+                      const isSelected = selectedGeneralPackageId === item.id
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() =>
+                            onSelectGeneralPackage(
+                              item.id as 'speaking-class' | 'speaking-for-job-umum',
+                            )
+                          }
+                          className={cn(
+                            'flex flex-col justify-between gap-2 rounded-xl border p-4 text-left transition-colors duration-150 cursor-pointer',
+                            'active:scale-[0.98] motion-reduce:active:scale-100',
+                            'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-accent)]',
+                            isSelected
+                              ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)]/55 ring-1 ring-[var(--color-accent)] shadow-[var(--shadow-calm)]'
+                              : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border-strong)]',
+                          )}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <span className="text-xs font-medium text-[var(--color-accent)] block">
+                                {item.priceLabel}
+                              </span>
+                              <span className="text-base font-semibold text-[var(--color-ink)]">
+                                {item.shortLabel}
+                              </span>
+                            </div>
+                            <CheckCircle
+                              size={18}
+                              weight={isSelected ? 'fill' : 'regular'}
+                              aria-hidden="true"
+                              className={cn(
+                                'shrink-0 mt-0.5',
+                                isSelected
+                                  ? 'text-[var(--color-accent)]'
+                                  : 'text-[var(--color-border-strong)]',
+                              )}
+                            />
+                          </div>
+                          <p className="text-xs leading-relaxed text-[var(--color-muted)]">
+                            {item.tagline}
+                          </p>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                {renderParticipantStepper()}
+              </>
+            ) : (
+              /* KATEGORI 3: General Class - Pare, Kediri (Tanpa Kost): 7 Program + 5 Slot Jam */
+              <>
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-sm font-semibold text-[var(--color-ink)]">
+                      {pricingSection.generalProgramsStepLabel}
+                    </p>
+                    <span className="text-xs text-[var(--color-muted)]">
+                      <WhatsAppText
+                        text={pricingSection.tracks['general-class'].rateNote}
+                        message={quickWhatsAppMessage}
+                      />
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {generalPrograms.map((prog) => {
+                      const isSelected = prog.id === activeGeneralClass.id
+
+                      return (
+                        <div
+                          key={prog.id}
+                          className={cn(
+                            'flex flex-col justify-between rounded-xl border transition-colors duration-150',
+                            prog.fullSpan && 'sm:col-span-2',
+                            isSelected
+                              ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)]/55 ring-1 ring-[var(--color-accent)] shadow-[var(--shadow-calm)]'
+                              : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border-strong)]',
+                          )}
+                        >
+                          <button
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() => onSelectGeneralClass(prog.id)}
+                            className="w-full flex-1 text-left p-4 pb-3 cursor-pointer rounded-t-xl active:scale-[0.99] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-accent)]"
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="space-y-1">
+                                <span className="inline-block text-xs font-medium text-[var(--color-accent)]">
+                                  {prog.priceLabel}
+                                </span>
+                                <h3 className="text-base font-semibold text-[var(--color-ink)]">
+                                  {prog.name}
+                                </h3>
+                              </div>
+
+                              <CheckCircle
+                                size={20}
+                                weight={isSelected ? 'fill' : 'regular'}
+                                aria-hidden="true"
+                                className={cn(
+                                  'shrink-0 mt-0.5 transition-colors',
+                                  isSelected
+                                    ? 'text-[var(--color-accent)]'
+                                    : 'text-[var(--color-border-strong)]',
+                                )}
+                              />
+                            </div>
+
+                            <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[var(--color-muted)]">
+                              {prog.description}
+                            </p>
+                          </button>
+
+                          <div className="flex items-center justify-end border-t border-[var(--color-border)]/75 px-4 py-2.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onSelectGeneralClass(prog.id)
+                                onApplyToBooking(
+                                  prog.id,
+                                  safeParticipants,
+                                  'general-class',
+                                  selectedStudySlot,
+                                )
+                              }}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-accent)] hover:underline cursor-pointer whitespace-nowrap"
+                            >
+                              <span>{pricingSection.generalCardCta}</span>
+                              <ArrowRight size={13} weight="bold" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                {/* 5 Slot Jam Belajar General Class Picker */}
+                <div className="space-y-3">
+                  <p className="text-sm font-semibold text-[var(--color-ink)]">
+                    {pricingSection.studySlotStepLabel}
+                  </p>
+
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
+                    {studySlots.map((slot) => {
+                      const isSlotActive = selectedStudySlot === slot.value
+                      return (
+                        <button
+                          key={slot.value}
+                          type="button"
+                          aria-pressed={isSlotActive}
+                          onClick={() => onSelectStudySlot(slot.value)}
+                          className={cn(
+                            'flex flex-col justify-between gap-1.5 rounded-xl border p-3.5 text-left transition-colors cursor-pointer',
+                            'active:scale-[0.98] motion-reduce:active:scale-100',
+                            'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-accent)]',
+                            isSlotActive
+                              ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)]/60 ring-1 ring-[var(--color-accent)]'
+                              : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border-strong)]',
+                          )}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold tabular-nums text-[var(--color-ink)]">
+                              <Clock
+                                size={14}
+                                weight="regular"
+                                aria-hidden="true"
+                                className="text-[var(--color-accent)]"
+                              />
+                              {slot.timeLabel}
+                            </span>
+                            {slot.isKidsSpecial ? (
+                              <Badge variant="accent">{pricingSection.kidsSlotBadge}</Badge>
+                            ) : null}
+                          </div>
+                          <span className="text-xs text-[var(--color-muted)]">
+                            {slot.periodLabel}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                {renderParticipantStepper()}
               </>
             )}
           </div>
@@ -423,92 +753,18 @@ export function PricingWorkbenchSection({
             >
               <div className="h-1.5 w-full bg-[var(--color-accent)]" aria-hidden="true" />
 
-              {selectedTrack === 'other' ? (
+              {activePricedPackage && breakdown ? (
                 <div className="relative p-6 md:p-7 space-y-6">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="space-y-1">
                       <h3 className="text-lg font-semibold text-[var(--color-ink)]">
-                        {activeOther.name}
+                        {activePricedPackage.name}
                       </h3>
                       <p className="text-xs text-[var(--color-muted)]">
-                        {pricingSection.tracks.other.label}
+                        {participantText} · {activePricedPackage.durationLabel}
                       </p>
                     </div>
-                    <Badge variant="accent">{activeOther.priceLabel}</Badge>
-                  </div>
-
-                  <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] p-4 space-y-1.5">
-                    <p className="text-xs font-medium text-[var(--color-muted)]">
-                      {pricingSection.otherPriceLabel}
-                    </p>
-                    <p className="text-sm leading-relaxed text-[var(--color-ink)]">
-                      {activeOther.description}
-                    </p>
-                  </div>
-
-                  <ul className="space-y-2 text-sm text-[var(--color-ink)]">
-                    {activeOther.highlights.map((highlight) => (
-                      <li key={highlight} className="flex items-start gap-2">
-                        <Check
-                          size={16}
-                          weight="bold"
-                          aria-hidden="true"
-                          className="mt-0.5 shrink-0 text-[var(--color-accent)]"
-                        />
-                        <span>{highlight}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <p className="text-xs leading-relaxed text-[var(--color-muted)]">
-                    {pricingSection.summaryLabels.otherNote}
-                  </p>
-
-                  <div className="space-y-2.5">
-                    <Button
-                      variant="primary"
-                      size="lg"
-                      className="w-full whitespace-nowrap"
-                      onClick={() => onApplyToBooking(activeOther.id, safeParticipants, 'other')}
-                    >
-                      <span>{pricingSection.summaryLabels.otherSelectCta}</span>
-                      <ArrowRight size={18} weight="bold" aria-hidden="true" />
-                    </Button>
-
-                    <Button
-                      variant="secondary"
-                      size="md"
-                      className="w-full whitespace-nowrap"
-                      onClick={onOpenMaterialsDrawer}
-                    >
-                      <BookOpenText size={18} weight="regular" aria-hidden="true" />
-                      <span>{pricingSection.summaryLabels.materialsCta}</span>
-                    </Button>
-
-                    <a
-                      href={quickWhatsAppUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] px-4 py-2.5 text-xs font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]/50 transition-colors whitespace-nowrap"
-                    >
-                      <WhatsappLogo size={16} weight="duotone" aria-hidden="true" />
-                      <span>{pricingSection.summaryLabels.whatsappCta}</span>
-                    </a>
-                  </div>
-                </div>
-              ) : (
-                <div className="relative p-6 md:p-7 space-y-6">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="space-y-1">
-                      <h3 className="text-lg font-semibold text-[var(--color-ink)]">
-                        {activePackage.name}
-                      </h3>
-                      <p className="text-xs text-[var(--color-muted)]">
-                        {safeParticipants} {pricingSection.participantUnit} ·{' '}
-                        {activePackage.durationLabel}
-                      </p>
-                    </div>
-                    <Badge variant="accent">{activePackage.durationShortLabel}</Badge>
+                    <Badge variant="accent">{activePricedPackage.durationShortLabel}</Badge>
                   </div>
 
                   <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] p-4 space-y-1.5">
@@ -573,9 +829,19 @@ export function PricingWorkbenchSection({
                     </div>
                   </dl>
 
-                  <p className="text-xs leading-relaxed text-[var(--color-muted)]">
-                    {pricingSection.summaryLabels.sourceNote}
-                  </p>
+                  <div className="space-y-1.5 text-xs leading-relaxed text-[var(--color-muted)]">
+                    {selectedTrack === 'holiday' ? (
+                      <p className="font-medium text-[var(--color-ink)]">
+                        {pricingSection.summaryLabels.holidayStartLine}
+                      </p>
+                    ) : null}
+                    <p>
+                      <WhatsAppText
+                        text={pricingSection.summaryLabels.sourceNote}
+                        message={quickWhatsAppMessage}
+                      />
+                    </p>
+                  </div>
 
                   <div className="space-y-2.5">
                     <Button
@@ -583,7 +849,12 @@ export function PricingWorkbenchSection({
                       size="lg"
                       className="w-full whitespace-nowrap"
                       onClick={() =>
-                        onApplyToBooking(activePackage.id, safeParticipants, activePackage.track)
+                        onApplyToBooking(
+                          activePricedPackage.id,
+                          safeParticipants,
+                          selectedTrack,
+                          'flexible',
+                        )
                       }
                     >
                       <span>{pricingSection.summaryLabels.selectCta}</span>
@@ -594,10 +865,169 @@ export function PricingWorkbenchSection({
                       variant="secondary"
                       size="md"
                       className="w-full whitespace-nowrap"
-                      onClick={onOpenMaterialsDrawer}
+                      onClick={onOpenTopicsDrawer}
                     >
                       <BookOpenText size={18} weight="regular" aria-hidden="true" />
-                      <span>{pricingSection.summaryLabels.materialsCta}</span>
+                      <span>{pricingSection.summaryLabels.topicsCta}</span>
+                    </Button>
+
+                    <a
+                      href={quickWhatsAppUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] px-4 py-2.5 text-xs font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]/50 transition-colors whitespace-nowrap"
+                    >
+                      <WhatsappLogo size={16} weight="duotone" aria-hidden="true" />
+                      <span>{pricingSection.summaryLabels.whatsappCta}</span>
+                    </a>
+                  </div>
+                </div>
+              ) : selectedTrack === 'general-class' ? (
+                /* General Class Consultation Brief Card */
+                <div className="relative p-6 md:p-7 space-y-6">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="space-y-1">
+                      <h3 className="text-lg font-semibold text-[var(--color-ink)]">
+                        {activeGeneralClass.name}
+                      </h3>
+                      <p className="text-xs text-[var(--color-muted)]">
+                        {pricingSection.summaryLabels.generalMetaNote}
+                      </p>
+                    </div>
+                    <Badge variant="accent">{activeGeneralClass.priceLabel}</Badge>
+                  </div>
+
+                  <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] p-4 space-y-2">
+                    <p className="text-xs font-medium text-[var(--color-muted)]">
+                      {pricingSection.inquiryLabel}
+                    </p>
+                    <p className="text-sm leading-relaxed text-[var(--color-ink)]">
+                      {activeGeneralClass.description}
+                    </p>
+                  </div>
+
+                  <dl className="divide-y divide-[var(--color-border)] text-sm">
+                    <div className="flex items-center justify-between gap-4 py-3">
+                      <dt className="text-[var(--color-muted)]">
+                        {pricingSection.summaryLabels.chosenSlotLabel}
+                      </dt>
+                      <dd className="font-mono text-xs sm:text-sm font-medium text-right text-[var(--color-ink)]">
+                        {activeSlotObj.fullLabel}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-4 py-3">
+                      <dt className="text-[var(--color-muted)]">
+                        {pricingSection.participantsStepLabel}
+                      </dt>
+                      <dd className="font-mono font-medium tabular-nums text-[var(--color-ink)]">
+                        {participantText}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <p className="text-xs leading-relaxed text-[var(--color-muted)]">
+                    <WhatsAppText
+                      text={pricingSection.summaryLabels.inquiryNote}
+                      message={quickWhatsAppMessage}
+                    />
+                  </p>
+
+                  <div className="space-y-2.5">
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      className="w-full whitespace-nowrap"
+                      onClick={() =>
+                        onApplyToBooking(
+                          activeGeneralClass.id,
+                          safeParticipants,
+                          'general-class',
+                          selectedStudySlot,
+                        )
+                      }
+                    >
+                      <span>{pricingSection.summaryLabels.inquiryCta}</span>
+                      <ArrowRight size={18} weight="bold" aria-hidden="true" />
+                    </Button>
+
+                    <Button
+                      variant="secondary"
+                      size="md"
+                      className="w-full whitespace-nowrap"
+                      onClick={onOpenTopicsDrawer}
+                    >
+                      <BookOpenText size={18} weight="regular" aria-hidden="true" />
+                      <span>{pricingSection.summaryLabels.topicsCta}</span>
+                    </Button>
+
+                    <a
+                      href={quickWhatsAppUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] px-4 py-2.5 text-xs font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]/50 transition-colors whitespace-nowrap"
+                    >
+                      <WhatsappLogo size={16} weight="duotone" aria-hidden="true" />
+                      <span>{pricingSection.summaryLabels.whatsappCta}</span>
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                /* Inquiry Option (Holiday 3 Minggu / Speaking Class / Speaking for Job) */
+                <div className="relative p-6 md:p-7 space-y-6">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="space-y-1">
+                      <h3 className="text-lg font-semibold text-[var(--color-ink)]">
+                        {activeInquiryPackage?.name}
+                      </h3>
+                      <p className="text-xs text-[var(--color-muted)]">{participantText}</p>
+                    </div>
+                    <Badge variant="accent">
+                      {activeInquiryPackage?.priceLabel ?? pricingSection.inquiryLabel}
+                    </Badge>
+                  </div>
+
+                  <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] p-4 space-y-1.5">
+                    <p className="text-xs font-medium text-[var(--color-muted)]">
+                      {pricingSection.inquiryLabel}
+                    </p>
+                    <p className="text-sm leading-relaxed text-[var(--color-ink)]">
+                      {activeInquiryPackage?.description}
+                    </p>
+                  </div>
+
+                  <p className="text-xs leading-relaxed text-[var(--color-muted)]">
+                    <WhatsAppText
+                      text={pricingSection.summaryLabels.inquiryNote}
+                      message={quickWhatsAppMessage}
+                    />
+                  </p>
+
+                  <div className="space-y-2.5">
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      className="w-full whitespace-nowrap"
+                      onClick={() =>
+                        onApplyToBooking(
+                          activeInquiryPackage?.id ?? 'holiday-3w',
+                          safeParticipants,
+                          selectedTrack,
+                          'flexible',
+                        )
+                      }
+                    >
+                      <span>{pricingSection.summaryLabels.inquiryCta}</span>
+                      <ArrowRight size={18} weight="bold" aria-hidden="true" />
+                    </Button>
+
+                    <Button
+                      variant="secondary"
+                      size="md"
+                      className="w-full whitespace-nowrap"
+                      onClick={onOpenTopicsDrawer}
+                    >
+                      <BookOpenText size={18} weight="regular" aria-hidden="true" />
+                      <span>{pricingSection.summaryLabels.topicsCta}</span>
                     </Button>
 
                     <a

@@ -1,13 +1,14 @@
 import { OFFICIAL_PACKAGE_RATES } from '@/lib/pricing'
 import type {
-  CoreMaterial,
-  OfficialPackage,
-  OtherProgram,
-  StudyTimeOption,
+  CoreTopicItem,
+  GeneralClassProgram,
+  InquiryPackage,
+  PricedPackage,
+  StudySlotOption,
 } from '@/types/course'
 import type { Lang, Localized } from '@/types/i18n'
 
-interface LocalizedPackageText {
+interface LocalizedPricedPackageText {
   name: string
   durationLabel: string
   durationShortLabel: string
@@ -16,32 +17,32 @@ interface LocalizedPackageText {
   description: string
 }
 
-interface PackageBlueprint {
+interface PricedPackageBlueprint {
   id: keyof typeof OFFICIAL_PACKAGE_RATES
-  text: Localized<LocalizedPackageText>
+  text: Localized<LocalizedPricedPackageText>
 }
 
-const PACKAGE_BLUEPRINTS: PackageBlueprint[] = [
+const PRICED_PACKAGE_BLUEPRINTS: PricedPackageBlueprint[] = [
   {
     id: 'holiday-1w',
     text: {
       id: {
-        name: 'Holiday Program - Paket 1 Minggu',
-        durationLabel: '1 Minggu',
+        name: 'Program Holiday - Paket 1 Minggu',
+        durationLabel: 'Paket 1 Minggu',
         durationShortLabel: '1 mgg',
         includedItems: ['Modul', 'Kaos', 'Camp'],
-        tagline: 'Program intensif jangka pendek selama masa liburan.',
+        tagline: 'Mulai pembelajaran menyesuaikan waktu libur peserta.',
         description:
-          'Kelas offline 1 minggu untuk mengaktifkan kosakata dan keberanian bicara selama liburan, sudah termasuk Modul, Kaos, dan Camp.',
+          'Program Holiday 1 minggu tatap muka di Pare, Kediri, sudah termasuk Modul, Kaos, dan Camp.',
       },
       en: {
         name: 'Holiday Program - 1-Week Package',
-        durationLabel: '1 Week',
+        durationLabel: '1-Week Package',
         durationShortLabel: '1 wk',
         includedItems: ['Module', 'T-shirt', 'Camp'],
-        tagline: 'Short intensive program during school or holiday breaks.',
+        tagline: 'Start dates adjust to your school or holiday break.',
         description:
-          'A 1-week offline program to activate daily speaking and core vocabulary during breaks, with Module, T-shirt, and Camp included.',
+          'A 1-week offline Holiday Program in Pare, Kediri with Module, T-shirt, and Camp included.',
       },
     },
   },
@@ -49,22 +50,22 @@ const PACKAGE_BLUEPRINTS: PackageBlueprint[] = [
     id: 'holiday-2w',
     text: {
       id: {
-        name: 'Holiday Program - Paket 2 Minggu',
-        durationLabel: '2 Minggu',
+        name: 'Program Holiday - Paket 2 Minggu',
+        durationLabel: 'Paket 2 Minggu',
         durationShortLabel: '2 mgg',
         includedItems: ['Modul', 'Kaos', 'Camp'],
-        tagline: 'Waktu latihan dua kali lebih panjang dengan biaya per minggu lebih hemat.',
+        tagline: 'Hemat Rp 50.000 dibanding tarif mingguan.',
         description:
-          'Kelas offline 2 minggu lengkap dengan Study Club dan praktik harian di camp, sudah termasuk Modul, Kaos, dan Camp.',
+          'Program Holiday 2 minggu dengan latihan harian di kelas dan camp, sudah termasuk Modul, Kaos, dan Camp.',
       },
       en: {
         name: 'Holiday Program - 2-Week Package',
-        durationLabel: '2 Weeks',
+        durationLabel: '2-Week Package',
         durationShortLabel: '2 wks',
         includedItems: ['Module', 'T-shirt', 'Camp'],
-        tagline: 'Double the practice time at a lower weekly rate.',
+        tagline: 'Save Rp 50.000 compared to the weekly rate.',
         description:
-          'A 2-week offline program with Study Club and daily camp speaking practice, with Module, T-shirt, and Camp included.',
+          'A 2-week offline Holiday Program with daily class and camp practice, including Module, T-shirt, and Camp.',
       },
     },
   },
@@ -72,22 +73,22 @@ const PACKAGE_BLUEPRINTS: PackageBlueprint[] = [
     id: 'monthly-1m',
     text: {
       id: {
-        name: 'Monthly Program - Paket 1 Bulan',
-        durationLabel: '1 Bulan',
+        name: 'Program Paket Umum - Paket 1 Bulan',
+        durationLabel: 'Paket 1 Bulan',
         durationShortLabel: '1 bln',
         includedItems: ['Modul', 'Kaos', 'Camp'],
-        tagline: 'Program bulanan terstruktur untuk membangun kebiasaan bicara dan tata bahasa.',
+        tagline: 'Paket bulanan resmi sudah termasuk Modul, Kaos, dan Camp.',
         description:
-          'Kelas tatap muka 1 bulan dengan cakupan 9 Materi Inti, Study Club, dan fasilitas Modul, Kaos, serta Camp.',
+          'Program Paket Umum 1 bulan tatap muka di Pare dengan pendampingan kelas dan camp, sudah termasuk Modul, Kaos, dan Camp.',
       },
       en: {
-        name: 'Monthly Program - 1-Month Package',
-        durationLabel: '1 Month',
+        name: 'General Package Program - 1-Month Package',
+        durationLabel: '1-Month Package',
         durationShortLabel: '1 mo',
         includedItems: ['Module', 'T-shirt', 'Camp'],
-        tagline: 'Structured 1-month study to build speaking habits and practical grammar.',
+        tagline: 'Monthly offline package with Module, T-shirt, and Camp included.',
         description:
-          'A 1-month offline program covering the 9 Core Materials, Study Club, and Module, T-shirt, and Camp included.',
+          'A 1-month offline General Package in Pare, Kediri with classroom and camp practice, including Module, T-shirt, and Camp.',
       },
     },
   },
@@ -95,22 +96,22 @@ const PACKAGE_BLUEPRINTS: PackageBlueprint[] = [
     id: 'monthly-2m',
     text: {
       id: {
-        name: 'Monthly Program - Paket 2 Bulan',
-        durationLabel: '2 Bulan',
+        name: 'Program Paket Umum - Paket 2 Bulan',
+        durationLabel: 'Paket 2 Bulan',
         durationShortLabel: '2 bln',
         includedItems: ['Modul', 'Kaos', 'Camp'],
-        tagline: 'Pendampingan dua bulan penuh dengan penghematan Rp 200.000 per peserta.',
+        tagline: 'Hemat Rp 200.000 dibanding perpanjangan bulanan.',
         description:
-          'Program tatap muka 2 bulan untuk memperkuat Vocabulary, Grammar For Speaking, dan Finger Method secara bertahap.',
+          'Program Paket Umum 2 bulan tatap muka dengan fasilitas lengkap Modul, Kaos, dan Camp.',
       },
       en: {
-        name: 'Monthly Program - 2-Month Package',
-        durationLabel: '2 Months',
+        name: 'General Package Program - 2-Month Package',
+        durationLabel: '2-Month Package',
         durationShortLabel: '2 mos',
         includedItems: ['Module', 'T-shirt', 'Camp'],
-        tagline: 'Two full months of guided practice while saving Rp 200.000 per person.',
+        tagline: 'Save Rp 200.000 compared to paying month by month.',
         description:
-          'A 2-month offline program to steadily build Vocabulary, Grammar For Speaking, and Finger Method fluency.',
+          'A 2-month offline General Package in Pare, Kediri with Module, T-shirt, and Camp included.',
       },
     },
   },
@@ -118,252 +119,279 @@ const PACKAGE_BLUEPRINTS: PackageBlueprint[] = [
     id: 'monthly-3m',
     text: {
       id: {
-        name: 'Monthly Program - Paket 3 Bulan',
-        durationLabel: '3 Bulan',
+        name: 'Program Paket Umum - Paket 3 Bulan',
+        durationLabel: 'Paket 3 Bulan',
         durationShortLabel: '3 bln',
         includedItems: ['Modul', 'Kaos', 'Camp'],
-        tagline: 'Paket terpanjang dan paling hemat (hemat Rp 550.000 per peserta).',
+        tagline: 'Hemat Rp 550.000 dibanding tarif 1 bulan.',
         description:
-          'Pendampingan 3 bulan penuh dari penguatan dasar Speaking dan Practicing hingga Writing dan pengenalan soal TOEFL.',
+          'Program Paket Umum 3 bulan tatap muka paling hemat dengan fasilitas Modul, Kaos, dan Camp.',
       },
       en: {
-        name: 'Monthly Program - 3-Month Package',
-        durationLabel: '3 Months',
+        name: 'General Package Program - 3-Month Package',
+        durationLabel: '3-Month Package',
         durationShortLabel: '3 mos',
         includedItems: ['Module', 'T-shirt', 'Camp'],
-        tagline: 'Longest monthly option with the highest savings (save Rp 550.000 per person).',
+        tagline: 'Save Rp 550.000 compared to the 1-month rate.',
         description:
-          'Three full months of offline practice from Speaking and Practicing foundations through Writing and TOEFL preparation.',
+          'Our longest 3-month offline General Package in Pare with the highest savings, including Module, T-shirt, and Camp.',
       },
     },
   },
 ]
 
-interface LocalizedOtherProgramText {
-  tagline: string
-  description: string
-  priceLabel: string
-  highlights: string[]
+interface InquiryPackageBlueprint {
+  id: InquiryPackage['id']
+  track: InquiryPackage['track']
+  text: Localized<Omit<InquiryPackage, 'id' | 'track' | 'kind'>>
 }
 
-interface OtherProgramBlueprint {
-  id: OtherProgram['id']
-  name: string
-  text: Localized<LocalizedOtherProgramText>
+const INQUIRY_PACKAGE_BLUEPRINTS: InquiryPackageBlueprint[] = [
+  {
+    id: 'holiday-3w',
+    track: 'holiday',
+    text: {
+      id: {
+        name: 'Program Holiday - Paket 3 Minggu',
+        shortLabel: 'Paket 3 Minggu',
+        priceLabel: 'Konsultasi Admin',
+        tagline: 'Tanyakan tarif & penyesuaian tanggal libur via WhatsApp 085790240414.',
+        description:
+          'Durasi libur 3 minggu dengan tanggal masuk yang disesuaikan bersama admin via WhatsApp 085790240414.',
+      },
+      en: {
+        name: 'Holiday Program - 3-Week Package',
+        shortLabel: '3-Week Package',
+        priceLabel: 'By Inquiry',
+        tagline: 'Ask for rates and custom holiday dates on WhatsApp 085790240414.',
+        description:
+          'A 3-week Holiday Program with start dates and rates arranged directly with admin on WhatsApp 085790240414.',
+      },
+    },
+  },
+  {
+    id: 'speaking-class',
+    track: 'general-package',
+    text: {
+      id: {
+        name: 'Program Paket Umum - Speaking Class',
+        shortLabel: 'Speaking Class',
+        priceLabel: 'Konsultasi Admin',
+        tagline: 'Hubungi WhatsApp 085790240414 untuk jadwal dan rincian biaya.',
+        description:
+          'Kelas khusus berlatih keberanian berbicara bahasa Inggris tatap muka dengan tarif dan jadwal konfirmasi admin.',
+      },
+      en: {
+        name: 'General Package Program - Speaking Class',
+        shortLabel: 'Speaking Class',
+        priceLabel: 'By Inquiry',
+        tagline: 'Contact WhatsApp 085790240414 for schedules and pricing.',
+        description:
+          'A focused offline speaking class with rates and class intake dates confirmed by admin on WhatsApp 085790240414.',
+      },
+    },
+  },
+  {
+    id: 'speaking-for-job-umum',
+    track: 'general-package',
+    text: {
+      id: {
+        name: 'Program Paket Umum - Speaking for Job',
+        shortLabel: 'Speaking for Job',
+        priceLabel: 'Konsultasi Admin',
+        tagline: 'Hubungi WhatsApp 085790240414 untuk persiapan komunikasi kerja.',
+        description:
+          'Kelas persiapan komunikasi bahasa Inggris untuk kebutuhan kerja bersama pengajar tatap muka; tarif dikonfirmasi admin.',
+      },
+      en: {
+        name: 'General Package Program - Speaking for Job',
+        shortLabel: 'Speaking for Job',
+        priceLabel: 'By Inquiry',
+        tagline: 'Contact WhatsApp 085790240414 for workplace speaking prep.',
+        description:
+          'Targeted offline speaking preparation for workplace and overseas career readiness, confirmed by admin.',
+      },
+    },
+  },
+]
+
+interface GeneralClassBlueprint {
+  id: GeneralClassProgram['id']
+  fullSpan?: boolean
+  text: Localized<Omit<GeneralClassProgram, 'id' | 'track' | 'fullSpan'>>
 }
 
-const OTHER_PROGRAM_BLUEPRINTS: OtherProgramBlueprint[] = [
+const GENERAL_CLASS_BLUEPRINTS: GeneralClassBlueprint[] = [
   {
-    id: 'speaking-for-job',
-    name: 'Speaking For Job',
+    id: 'gc-speaking',
     text: {
       id: {
-        tagline: 'Latihan berbicara khusus untuk kebutuhan kerja, wawancara, dan komunikasi profesional.',
-        description:
-          'Program khusus bagi pencari kerja dan profesional yang ingin melatih wawancara kerja, perkenalan profil, serta komunikasi lisan di kantor.',
+        name: 'Speaking',
         priceLabel: 'Konsultasi Admin',
-        highlights: ['Simulasi wawancara kerja', 'Kosakata & kalimat profesional'],
+        description:
+          'Melatih peserta agar lebih berani berbicara bahasa Inggris melalui latihan conversation langsung bersama teman sekelas.',
       },
       en: {
-        tagline:
-          'Targeted speaking practice for job interviews, workplace updates, and professional communication.',
-        description:
-          'A focused class for job seekers and professionals practicing interviews, self-introductions, and workplace communication.',
+        name: 'Speaking',
         priceLabel: 'By Inquiry',
-        highlights: ['Job interview drills', 'Workplace vocabulary & speaking'],
+        description:
+          'Trains students to speak English more confidently through direct conversation practice with classmates.',
       },
     },
   },
   {
-    id: 'english-for-kid',
-    name: 'English For Kid',
+    id: 'gc-speaking-for-job',
     text: {
       id: {
-        tagline: 'Pengenalan dan latihan bahasa Inggris untuk anak dengan pendekatan bertahap sesuai usia.',
-        description:
-          'Kelas tatap muka khusus anak yang membangun pengenalan kosakata, pelafalan dasar, dan keberanian berbicara secara bertahap.',
+        name: 'Speaking For Job (Persiapan Kerja ke Luar Negeri)',
         priceLabel: 'Konsultasi Admin',
-        highlights: ['Materi bertahap sesuai usia', 'Aktivitas praktik tatap muka'],
+        description:
+          'Program yang disiapkan khusus untuk peserta yang berkeinginan bekerja ke luar negeri agar memiliki bekal kesiapan komunikasi sebelum berangkat.',
       },
       en: {
-        tagline:
-          'English introduction and speaking practice designed for young learners step by step.',
-        description:
-          'An offline class for children focusing on early vocabulary, clear pronunciation, and confidence in speaking.',
+        name: 'Speaking For Job (Overseas Job Preparation)',
         priceLabel: 'By Inquiry',
-        highlights: ['Age-appropriate pacing', 'Interactive face-to-face drills'],
+        description:
+          'Designed specifically for learners preparing to work abroad so they have practical communication readiness before departure.',
       },
     },
   },
   {
-    id: 'private-class',
-    name: 'Private Class',
+    id: 'gc-vocabulary',
     text: {
       id: {
-        tagline: 'Kelas tatap muka personal yang menyesuaikan target belajar dan jadwal Anda.',
-        description:
-          'Bimbingan privat tatap muka dengan fokus materi dan penjadwalan fleksibel sesuai kesepakatan bersama admin dan pengajar.',
+        name: 'Vocabulary',
         priceLabel: 'Konsultasi Admin',
-        highlights: ['Target belajar fleksibel', 'Jadwal disepakati bersama admin'],
+        description:
+          'Latihan hafalan kosakata harian (Daily Vocabulary) bersama-sama di kelas agar kosakata lebih mudah diingat dan membantu peserta berbicara bahasa Inggris lebih cepat.',
       },
       en: {
-        tagline: 'One-on-one or custom offline tutoring arranged around your target and schedule.',
-        description:
-          'Personal offline coaching tailored to your specific learning goals and preferred schedule.',
+        name: 'Vocabulary',
         priceLabel: 'By Inquiry',
-        highlights: ['Custom learning focus', 'Flexible schedule with admin'],
+        description:
+          'Daily Vocabulary memorization drills together in class so words stick faster and help students speak English sooner.',
       },
     },
   },
   {
-    id: 'micro-teaching',
-    name: 'Micro Teaching Class',
+    id: 'gc-pronunciation',
     text: {
       id: {
-        tagline:
-          'Kelas latihan mengajar bahasa Inggris dengan praktik penyampaian materi dan umpan balik langsung.',
-        description:
-          'Program latihan mengajar tatap muka untuk melatih penyusunan alur kelas, instruksi berbahasa Inggris, serta evaluasi penyampaian materi.',
+        name: 'Pronunciation',
         priceLabel: 'Konsultasi Admin',
-        highlights: ['Praktik penyampaian kelas', 'Umpan balik langsung di ruang kelas'],
+        description: 'Mempelajari cara pengucapan kata dalam bahasa Inggris secara tepat dan jelas.',
       },
       en: {
-        tagline: 'English teaching practice with lesson delivery drills and direct feedback.',
-        description:
-          'Hands-on teaching practice focused on classroom delivery, clear English instructions, and direct constructive feedback.',
+        name: 'Pronunciation',
         priceLabel: 'By Inquiry',
-        highlights: ['Live lesson delivery practice', 'Direct instructor feedback'],
+        description: 'Focuses on pronouncing English words accurately and clearly.',
+      },
+    },
+  },
+  {
+    id: 'gc-grammar-finger',
+    text: {
+      id: {
+        name: 'Grammar Finger Method',
+        priceLabel: 'Konsultasi Admin',
+        description:
+          'Mempelajari rumus-rumus grammar menggunakan Metode Jari untuk membentuk kalimat positif, negatif, interogatif, dan kalimat tanya agar rumus grammar jauh lebih mudah dipahami.',
+      },
+      en: {
+        name: 'Grammar Finger Method',
+        priceLabel: 'By Inquiry',
+        description:
+          'Teaches grammar structures using the Finger Method to form positive, negative, and question sentences in a way that is much easier to grasp.',
+      },
+    },
+  },
+  {
+    id: 'gc-grammar-speaking',
+    text: {
+      id: {
+        name: 'Grammar for Speaking',
+        priceLabel: 'Konsultasi Admin',
+        description:
+          'Mempelajari rumus grammar inti yang langsung digunakan untuk berbicara saja, dengan pendekatan yang lebih cepat tanpa perlu menghafal seluruh rumus grammar.',
+      },
+      en: {
+        name: 'Grammar for Speaking',
+        priceLabel: 'By Inquiry',
+        description:
+          'Covers core grammar patterns used directly in speaking, using a faster approach without memorizing every grammar rule.',
+      },
+    },
+  },
+  {
+    id: 'gc-private',
+    fullSpan: true,
+    text: {
+      id: {
+        name: 'Private Class',
+        priceLabel: 'Konsultasi Admin',
+        description:
+          'Program khusus untuk peserta yang sibuk dengan pekerjaan atau aktivitas harian sehingga jadwal belajar bahasa Inggris dapat menyesuaikan waktu luang.',
+      },
+      en: {
+        name: 'Private Class',
+        priceLabel: 'By Inquiry',
+        description:
+          'Built for students with busy work or daily schedules so class times adjust around their free hours.',
       },
     },
   },
 ]
 
-interface CoreMaterialBlueprint {
-  number: string
-  name: string
-  description: Localized<string>
+const REAL_STUDY_SLOTS: {
+  value: Exclude<StudySlotOption['value'], 'flexible'>
+  timeLabel: string
+  periodLabel: Localized<string>
+  isKidsSpecial?: boolean
+}[] = [
+  {
+    value: '07:30-09:00',
+    timeLabel: '07:30 - 09:00',
+    periodLabel: { id: 'Pagi awal', en: 'Early morning' },
+  },
+  {
+    value: '09:30-11:00',
+    timeLabel: '09:30 - 11:00',
+    periodLabel: { id: 'Pagi menjelang siang', en: 'Late morning' },
+  },
+  {
+    value: '13:30-15:00',
+    timeLabel: '13:30 - 15:00',
+    periodLabel: { id: 'Siang', en: 'Afternoon' },
+  },
+  {
+    value: '15:00-16:30',
+    timeLabel: '15:00 - 16:30',
+    periodLabel: {
+      id: 'Khusus Kelas SD',
+      en: 'Elementary School Class (Kelas SD)',
+    },
+    isKidsSpecial: true,
+  },
+  {
+    value: '18:30-20:00',
+    timeLabel: '18:30 - 20:00',
+    periodLabel: { id: 'Malam', en: 'Evening' },
+  },
+]
+
+const FLEXIBLE_SLOT_LABEL: Localized<string> = {
+  id: 'Menyesuaikan waktu libur / konfirmasi admin',
+  en: 'Flexible (holiday dates / confirm with admin)',
 }
 
-const CORE_MATERIAL_BLUEPRINTS: CoreMaterialBlueprint[] = [
-  {
-    number: '01',
-    name: 'Vocabulary',
-    description: {
-      id: 'Memperluas kosakata aktif untuk percakapan harian, bacaan, dan keperluan kerja.',
-      en: 'Expanding active vocabulary for daily conversation, reading, and work situations.',
-    },
-  },
-  {
-    number: '02',
-    name: 'Memorizing',
-    description: {
-      id: 'Teknik menghafal kosakata dan ungkapan inti agar cepat muncul saat berbicara.',
-      en: 'Memory practice for core words and expressions so they come out faster when you speak.',
-    },
-  },
-  {
-    number: '03',
-    name: 'Speaking',
-    description: {
-      id: 'Latihan berbicara tatap muka untuk melatih kelancaran dan keberanian merespons.',
-      en: 'Face-to-face speaking drills to build fluency and quick responses.',
-    },
-  },
-  {
-    number: '04',
-    name: 'Practicing',
-    description: {
-      id: 'Praktik berpasangan dan kelompok untuk membiasakan refleks percakapan nyata.',
-      en: 'Pair and group drills to turn classroom material into everyday conversation habits.',
-    },
-  },
-  {
-    number: '05',
-    name: 'Study Club',
-    description: {
-      id: 'Sesi diskusi dan latihan bersama sesama peserta di luar jam materi utama.',
-      en: 'Group practice and discussion sessions with classmates outside main lessons.',
-    },
-  },
-  {
-    number: '06',
-    name: 'Grammar For Speaking',
-    description: {
-      id: 'Tata bahasa praktis yang langsung diterapkan ke dalam kalimat lisan.',
-      en: 'Practical grammar applied directly in spoken sentences.',
-    },
-  },
-  {
-    number: '07',
-    name: 'Writing',
-    description: {
-      id: 'Latihan menyusun kalimat dan paragraf tertulis dengan struktur yang rapi.',
-      en: 'Guided practice for writing clear sentences and well-structured paragraphs.',
-    },
-  },
-  {
-    number: '08',
-    name: 'TOEFL',
-    description: {
-      id: 'Pengenalan pola soal, strategi pengerjaan, dan latihan materi persiapan TOEFL.',
-      en: 'Question pattern work, test strategies, and practice drills for TOEFL preparation.',
-    },
-  },
-  {
-    number: '09',
-    name: 'Finger Method',
-    description: {
-      id: 'Metode bantu visual jari untuk melatih urutan pola kalimat, tenses, dan pelafalan.',
-      en: 'A visual finger-guided technique for practicing sentence order, tenses, and pronunciation.',
-    },
-  },
-]
-
-const STUDY_TIME_BLUEPRINTS: { value: StudyTimeOption['value']; label: Localized<string> }[] = [
-  {
-    value: 'flexible',
-    label: {
-      id: 'Fleksibel (ikuti jadwal dari admin)',
-      en: 'Flexible (follow admin schedule)',
-    },
-  },
-  {
-    value: 'morning',
-    label: {
-      id: 'Pagi',
-      en: 'Morning',
-    },
-  },
-  {
-    value: 'afternoon',
-    label: {
-      id: 'Siang / Sore',
-      en: 'Afternoon',
-    },
-  },
-  {
-    value: 'evening',
-    label: {
-      id: 'Malam',
-      en: 'Evening',
-    },
-  },
-  {
-    value: 'weekend',
-    label: {
-      id: 'Akhir Pekan',
-      en: 'Weekend',
-    },
-  },
-]
-
-export function getOfficialPackages(lang: Lang): OfficialPackage[] {
-  return PACKAGE_BLUEPRINTS.map((blueprint) => {
+export function getPricedPackages(lang: Lang): PricedPackage[] {
+  return PRICED_PACKAGE_BLUEPRINTS.map((blueprint) => {
     const rate = OFFICIAL_PACKAGE_RATES[blueprint.id]
     const copy = blueprint.text[lang]
     return {
       id: rate.id,
       track: rate.track,
+      kind: 'priced',
       name: copy.name,
       durationLabel: copy.durationLabel,
       durationShortLabel: copy.durationShortLabel,
@@ -378,32 +406,60 @@ export function getOfficialPackages(lang: Lang): OfficialPackage[] {
   })
 }
 
-export function getOtherPrograms(lang: Lang): OtherProgram[] {
-  return OTHER_PROGRAM_BLUEPRINTS.map((blueprint) => {
+export function getInquiryPackages(lang: Lang): InquiryPackage[] {
+  return INQUIRY_PACKAGE_BLUEPRINTS.map((blueprint) => {
     const copy = blueprint.text[lang]
     return {
       id: blueprint.id,
-      track: 'other',
-      name: blueprint.name,
-      tagline: copy.tagline,
-      description: copy.description,
-      priceLabel: copy.priceLabel,
-      highlights: copy.highlights,
+      track: blueprint.track,
+      kind: 'inquiry',
+      ...copy,
     }
   })
 }
 
-export function getCoreMaterials(lang: Lang): CoreMaterial[] {
-  return CORE_MATERIAL_BLUEPRINTS.map((item) => ({
-    number: item.number,
-    name: item.name,
-    description: item.description[lang],
-  }))
+export function getGeneralClassPrograms(lang: Lang): GeneralClassProgram[] {
+  return GENERAL_CLASS_BLUEPRINTS.map((blueprint) => {
+    const copy = blueprint.text[lang]
+    return {
+      id: blueprint.id,
+      track: 'general-class',
+      fullSpan: blueprint.fullSpan,
+      ...copy,
+    }
+  })
 }
 
-export function getStudyTimeOptions(lang: Lang): StudyTimeOption[] {
-  return STUDY_TIME_BLUEPRINTS.map((item) => ({
-    value: item.value,
-    label: item.label[lang],
+export function getGeneralStudySlots(lang: Lang): StudySlotOption[] {
+  return REAL_STUDY_SLOTS.map((slot) => {
+    const periodLabel = slot.periodLabel[lang]
+    return {
+      value: slot.value,
+      timeLabel: slot.timeLabel,
+      periodLabel,
+      fullLabel: `${slot.timeLabel} (${periodLabel})`,
+      isKidsSpecial: slot.isKidsSpecial,
+    }
+  })
+}
+
+export function getBookingStudySlotOptions(lang: Lang): StudySlotOption[] {
+  const realSlots = getGeneralStudySlots(lang)
+  return [
+    {
+      value: 'flexible',
+      timeLabel: FLEXIBLE_SLOT_LABEL[lang],
+      periodLabel: FLEXIBLE_SLOT_LABEL[lang],
+      fullLabel: FLEXIBLE_SLOT_LABEL[lang],
+    },
+    ...realSlots,
+  ]
+}
+
+export function getCoreTopics(lang: Lang): CoreTopicItem[] {
+  return GENERAL_CLASS_BLUEPRINTS.map((item, idx) => ({
+    number: String(idx + 1).padStart(2, '0'),
+    name: item.text[lang].name,
+    description: item.text[lang].description,
   }))
 }

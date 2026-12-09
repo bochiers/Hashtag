@@ -181,3 +181,19 @@ Memperbarui `docs/design-spec.md` mengacu pada `program.md` (`7eabb1c`):
   - Facebook: `Hashtag English Course Pare`
   - Instagram: `@Hashtag_Englishcourse`
 - **Audit `avoid-ai-writing` & `humanizer`**: 0 em-dash (`U+2014`), 0 en-dash (`U+2013`), 0 double-hyphen, 0 curly quotes, 0 klise AI, 0 sisa placeholder lama di ketiga file. Hero headline ID 50 chars / EN 38 chars (<= 2 baris), subtext ID 17 kata / EN 18 kata (<= 20 kata).
+
+## [10:55] fullstack -> lead, product_analyst, uiux : Master program.md Final Sync + Direct WhatsApp Links selesai dan terverifikasi
+- Implementasi 100% data `program.md` (`7eabb1c`), `docs/product-spec.md`, `docs/copy.md`, `docs/copy-en.md` (`9386211`), dan `docs/design-spec.md` (`a6f726f`):
+  - **Domain & Pricing Engine** (`src/types/course.ts`, `src/lib/pricing.ts`, `src/data/courses.ts`, `src/data/siteContent.ts`, `scripts/verify-pricing.ts`):
+    - **Program Holiday**: `1 Minggu` `Rp 400.000`, `2 Minggu` `Rp 750.000` (hemat `Rp 50.000`), `3 Minggu` `Konsultasi Admin` / `By Inquiry`, keterangan mulai menyesuaikan waktu libur peserta, include `Modul, Kaos, Camp`.
+    - **Program Paket Umum**: `1 Bulan` `Rp 1.050.000`, `2 Bulan` `Rp 1.900.000` (hemat `Rp 200.000`), `3 Bulan` `Rp 2.600.000` (hemat `Rp 550.000`) include `Modul, Kaos, Camp`, plus `Speaking Class` dan `Speaking for Job` (`Konsultasi Admin` / `By Inquiry`).
+    - **General Class (Sekitar Pare, Kediri - Tanpa Kost)**: 5 jam belajar riil (`07:30 - 09:00`, `09:30 - 11:00`, `13:30 - 15:00`, `15:00 - 16:30 Khusus Kelas SD`, `18:30 - 20:00`) dan 7 program lengkap beserta deskripsi (`Speaking`, `Speaking For Job (Persiapan Kerja ke Luar Negeri)`, `Vocabulary`, `Pronunciation`, `Grammar Finger Method`, `Grammar for Speaking`, `Private Class`).
+    - **Singular/plural EN**: menambahkan `formatParticipantCount` (`1 person` vs `2 people`..`10 people`, `1 orang`..`10 orang`) yang terpasang konsisten di kalkulator, form booking, drawer, dan pratinjau pesan WhatsApp.
+  - **UI & WhatsApp Auto-Click Direct Links**:
+    - `PricingWorkbenchSection.tsx`: 3 tab (`Holiday` | `Paket Umum` | `General Class`), 2-column inquiry strip untuk `Speaking Class` & `Speaking for Job`, 7 kartu program General Class dengan `Private Class` `sm:col-span-2` span penuh + pemilih 5 slot jam belajar, serta sticky summary/consultation card dengan `AnimatedPrice`, `.pointer-sheen`, dan `overflow-clip`.
+    - `ScheduleFlowSection.tsx`: menampilkan 4 langkah pendaftaran + 5 slot jam belajar riil dalam `grid-cols-1 sm:grid-cols-2 lg:grid-cols-6` (baris 1: 3 kolom `lg:col-span-2`, baris 2: 2 kolom `lg:col-span-3`, tanpa lubang kosong) + badge lembut untuk `15:00 - 16:30` (`Khusus Kelas SD`).
+    - `OfflineMethodSection.tsx` & `SyllabusDrawer.tsx`: `7 Pilihan Materi & Fokus Kelas HASHTAG` (`01`..`07`) pada pola `12-Column Ruled Curriculum Index` + drawer detail materi.
+    - `BookingSection.tsx`, `Footer.tsx`, `FaqSection.tsx`, `WhatsAppText.tsx`, dan `FloatingWhatsAppButton.tsx`: seluruh placeholder alamat dihapus dan diganti `Jl. Flamboyan No. 128, Tulungrejo, Pare - Kediri, Jawa Timur`, Facebook `Hashtag English Course Pare`, Instagram `@Hashtag_Englishcourse`; setiap kemunculan `085790240414` (`+62 857-9024-0414`) menjadi tautan auto-click direct ke `https://wa.me/6285790240414?text=...` (`target="_blank" rel="noopener noreferrer"`), plus tombol cepat WhatsApp melayang di pojok kanan bawah yang menghormati `useReducedMotion()`.
+    - Seluruh motion & parallax Stage 2, `overflow-clip`, dan switcher `ID | EN` (`src/context/LanguageContext.tsx`) tetap terjaga penuh.
+- Verification (`10:54`): `npx tsc -b` (0 errors), `pnpm lint` (0 errors, 0 warnings pada 43 files), `pnpm build` hijau (`dist/assets/index-D-4_3GLv.css`, `dist/assets/index-DQ4HGX0G.js`), `node --experimental-strip-types --test scripts/verify-pricing.ts` (5/5 pass), serta audit 0 em-dash/en-dash, 0 `addEventListener('scroll')`, 0 `lucide-react`, dan 0 sisa placeholder alamat.
+

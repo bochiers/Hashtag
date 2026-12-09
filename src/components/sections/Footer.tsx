@@ -1,11 +1,18 @@
-import { Hash } from '@phosphor-icons/react'
+import { Hash, WhatsappLogo } from '@phosphor-icons/react'
 
 import { useLanguage } from '@/context/language-store'
 import { getSiteContent } from '@/data/siteContent'
+import { buildWhatsAppUrl } from '@/lib/pricing'
 
 export function Footer() {
   const { lang } = useLanguage()
   const { siteInfo, navbar, footer } = getSiteContent(lang)
+
+  const footerWaUrl = buildWhatsAppUrl(
+    lang === 'en'
+      ? `Hello HASHTAG English Course Pare Admin (${siteInfo.phoneLocal}), I would like to ask about programs and class schedules.`
+      : `Halo Admin HASHTAG English Course Pare (${siteInfo.phoneLocal}), saya ingin menanyakan informasi program dan jadwal kelas.`,
+  )
 
   return (
     <footer className="bg-[var(--color-surface-alt)] text-[var(--color-ink)]">
@@ -19,7 +26,9 @@ export function Footer() {
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-accent)] text-[var(--color-accent-ink)]">
                 <Hash size={18} weight="bold" aria-hidden="true" />
               </span>
-              <span>{siteInfo.brandName}</span>
+              <span>
+                {siteInfo.brandName} {siteInfo.brandSubtitle}
+              </span>
             </a>
             <p className="max-w-[44ch] text-sm leading-relaxed text-[var(--color-muted)]">
               {footer.summary}
@@ -50,12 +59,12 @@ export function Footer() {
             <h3 className="text-sm font-semibold text-[var(--color-ink)]">
               {footer.contactHeading}
             </h3>
-            <dl className="space-y-2 text-sm text-[var(--color-muted)]">
+            <dl className="space-y-2.5 text-sm text-[var(--color-muted)]">
               <div>
                 <dt className="text-xs font-medium text-[var(--color-ink)]">
                   {footer.addressLabel}
                 </dt>
-                <dd>{siteInfo.addressPlaceholder}</dd>
+                <dd>{siteInfo.address}</dd>
               </div>
               <div>
                 <dt className="text-xs font-medium text-[var(--color-ink)]">
@@ -63,18 +72,29 @@ export function Footer() {
                 </dt>
                 <dd>
                   <a
-                    href={siteInfo.whatsappUrl}
+                    href={footerWaUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono font-semibold text-[var(--color-accent)] hover:underline"
+                    className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-accent)] underline decoration-[var(--color-accent)]/40 underline-offset-2 hover:decoration-[var(--color-accent)]"
                   >
-                    {siteInfo.whatsappNumber}
+                    <WhatsappLogo size={15} weight="duotone" aria-hidden="true" />
+                    <span>
+                      {siteInfo.phoneLocal} ({siteInfo.whatsappNumber})
+                    </span>
                   </a>
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-[var(--color-ink)]">{footer.hoursLabel}</dt>
-                <dd>{siteInfo.hoursPlaceholder}</dd>
+                <dt className="text-xs font-medium text-[var(--color-ink)]">
+                  {footer.facebookLabel}
+                </dt>
+                <dd>{siteInfo.facebook}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-[var(--color-ink)]">
+                  {footer.instagramLabel}
+                </dt>
+                <dd className="font-mono">{siteInfo.instagram}</dd>
               </div>
             </dl>
           </div>
