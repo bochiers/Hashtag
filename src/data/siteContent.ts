@@ -1,8 +1,5 @@
-import type {
-  EnrollmentIntent,
-  FaqItem,
-  StudentLevel,
-} from '@/types/course'
+import { OFFICIAL_WHATSAPP_BASE_URL, OFFICIAL_WHATSAPP_NUMBER } from '@/lib/pricing'
+import type { EnrollmentIntent, FaqItem } from '@/types/course'
 import type { Lang } from '@/types/i18n'
 
 export interface NavLinkItem {
@@ -10,16 +7,11 @@ export interface NavLinkItem {
   href: string
 }
 
-export interface OfflineAdvantageItem {
-  id: string
-  title: string
-  description: string
-}
-
-export interface LearningStepItem {
-  step: number
-  title: string
-  description: string
+export interface ImageAsset {
+  src: string
+  width: number
+  height: number
+  alt: string
 }
 
 export interface SiteContentBundle {
@@ -27,9 +19,9 @@ export interface SiteContentBundle {
     brandName: string
     brandSubtitle: string
     primaryCtaLabel: string
-    secondaryHeroCtaLabel: string
+    whatsappNumber: string
+    whatsappUrl: string
     addressPlaceholder: string
-    contactPlaceholder: string
     hoursPlaceholder: string
     copyrightText: string
   }
@@ -46,12 +38,7 @@ export interface SiteContentBundle {
     subtext: string
     primaryCta: string
     secondaryCta: string
-    image: {
-      src: string
-      width: number
-      height: number
-      alt: string
-    }
+    image: ImageAsset
   }
   offlineMethod: {
     eyebrow: string
@@ -63,79 +50,81 @@ export interface SiteContentBundle {
       durationValue: string
       durationLabel: string
     }
-    image: {
-      src: string
-      width: number
-      height: number
-      alt: string
-    }
-    items: OfflineAdvantageItem[]
+    image: ImageAsset
+    items: {
+      title: string
+      description: string
+    }[]
+    coreMaterialsTitle: string
+    coreMaterialsSubtitle: string
   }
   pricingSection: {
     title: string
     subtitle: string
-    labels: {
-      program: string
-      format: string
-      duration: string
-      frequency: string
+    trackStepLabel: string
+    durationStepLabel: string
+    participantsStepLabel: string
+    otherProgramsStepLabel: string
+    tracks: {
+      holiday: { shortLabel: string; label: string; badge: string; description: string }
+      monthly: { shortLabel: string; label: string; badge: string; description: string }
+      other: { shortLabel: string; label: string; badge: string; description: string }
     }
+    inclusionLabel: string
+    inclusionItemsText: string
+    participantUnit: string
+    decreaseParticipantsLabel: string
+    increaseParticipantsLabel: string
+    otherPriceLabel: string
+    otherCardCta: string
     summaryLabels: {
       total: string
-      monthly: string
-      perSession: string
-      totalSessions: string
-      discount: string
+      perParticipant: string
+      perWeekLabel: string
+      perMonthLabel: string
+      weekUnit: string
+      monthUnit: string
+      savingsWeekLabel: string
+      savingsMonthLabel: string
+      savePrefix: string
+      noSavingsLabel: string
       included: string
       includedValue: string
-      includedNote: string
-      baselineNote: string
+      sourceNote: string
       selectCta: string
-      syllabusCta: string
-      customFormatLockNote: string
-      cardFromPrefix: string
-      sessionUnit: string
-      sessionsPerMonthUnit: string
-      sessionsWord: string
-      hoursWord: string
-      saveWord: string
+      materialsCta: string
+      whatsappCta: string
+      otherNote: string
+      otherSelectCta: string
     }
   }
-  syllabusDrawer: {
-    titlePrefix: string
-    titleSuffix: string
-    minutesPerSessionText: string
-    baseRateLabel: string
-    sessionUnit: string
-    selectCta: string
-    outcomeTitle: string
-    moduleListTitle: string
-    moduleSessionUnit: string
-    moduleOutcomePrefix: string
+  materialsDrawer: {
+    title: string
+    description: string
     closePanelAriaLabel: string
+    includedHeading: string
+    includedDetail: string
+    materialsHeading: string
+    footerRateLabel: string
+    selectCta: string
+    otherSelectCta: string
   }
   scheduleFlow: {
     title: string
-    steps: LearningStepItem[]
-    weekendSlotTimeLabel: string
     infoPanelTitle: string
+    scheduleNote: string
     locationNote: string
-    image: {
-      src: string
-      width: number
-      height: number
-      alt: string
-    }
+    image: ImageAsset
+    steps: {
+      step: string
+      title: string
+      description: string
+    }[]
   }
   faq: {
     title: string
     subtitle: string
-    image: {
-      src: string
-      width: number
-      height: number
-      alt: string
-    }
+    image: ImageAsset
     items: FaqItem[]
   }
   booking: {
@@ -144,15 +133,18 @@ export interface SiteContentBundle {
     selectedCardTitle: string
     syncBadge: string
     estimateLabel: string
-    sessionUnit: string
-    submitLabel: string
-    copySummaryLabel: string
-    copiedLabel: string
-    resetLabel: string
+    inquiryValueLabel: string
+    participantUnit: string
+    officialWhatsappPrefix: string
     helperText: string
+    submitLabel: string
     successHeadingPrefix: string
     successMessage: string
     previewLabel: string
+    sendWhatsappLabel: string
+    copySummaryLabel: string
+    copiedLabel: string
+    resetLabel: string
     fields: {
       fullNameLabel: string
       fullNamePlaceholder: string
@@ -161,19 +153,16 @@ export interface SiteContentBundle {
       emailLabel: string
       emailPlaceholder: string
       intentLabel: string
-      courseLabel: string
-      formatLabel: string
-      durationLabel: string
-      frequencyLabel: string
-      scheduleLabel: string
-      schedulePlaceholderOption: string
-      weekendSlotTimeLabel: string
-      levelLabel: string
+      programLabel: string
+      holidayGroupLabel: string
+      monthlyGroupLabel: string
+      otherGroupLabel: string
+      participantsLabel: string
+      studyTimeLabel: string
       noteLabel: string
       notePlaceholder: string
     }
     intentOptions: { value: EnrollmentIntent; label: string }[]
-    levelOptions: { value: StudentLevel; label: string }[]
   }
   footer: {
     summary: string
@@ -185,22 +174,21 @@ export interface SiteContentBundle {
   }
 }
 
-const CONTENT_BY_LANG: Record<Lang, SiteContentBundle> = {
+const SITE_CONTENT: Record<Lang, SiteContentBundle> = {
   id: {
     siteInfo: {
       brandName: 'HASHTAG',
       brandSubtitle: 'Kursus Bahasa Inggris Offline',
-      primaryCtaLabel: 'Daftar Trial Offline',
-      secondaryHeroCtaLabel: 'Hitung Biaya Paket',
+      primaryCtaLabel: 'Daftar via WhatsApp',
+      whatsappNumber: OFFICIAL_WHATSAPP_NUMBER,
+      whatsappUrl: OFFICIAL_WHATSAPP_BASE_URL,
       addressPlaceholder: '[Alamat cabang HASHTAG menyusul]',
-      contactPlaceholder: '[Kontak admin menyusul]',
-      hoursPlaceholder: 'Menyesuaikan slot kelas (info detail menyusul)',
-      copyrightText:
-        '© 2026 HASHTAG. Seluruh informasi lokasi dan kontak resmi akan diperbarui di halaman ini.',
+      hoursPlaceholder: 'Menyesuaikan jadwal kelas (konfirmasi via admin)',
+      copyrightText: '© 2026 HASHTAG. Seluruh rincian paket mengikuti brosur resmi HASHTAG.',
     },
     navbar: {
       links: [
-        { label: 'Metode Offline', href: '#metode' },
+        { label: 'Metode & Materi', href: '#metode' },
         { label: 'Paket & Harga', href: '#paket' },
         { label: 'Alur & Jadwal', href: '#jadwal' },
         { label: 'FAQ', href: '#faq' },
@@ -212,28 +200,28 @@ const CONTENT_BY_LANG: Record<Lang, SiteContentBundle> = {
       skipToContentLabel: 'Langsung ke konten utama',
     },
     hero: {
-      headline: 'Belajar bahasa Inggris tatap muka di kelas kecil.',
+      headline: 'Belajar bahasa Inggris offline di kelas dan camp.',
       subtext:
-        'Latih pengucapan dan percakapan langsung bersama pengajar di ruang kelas HASHTAG. Hitung biaya paketmu secara terbuka sebelum mendaftar.',
-      primaryCta: 'Daftar Trial Offline',
+        'Pilih Holiday atau Monthly Program lengkap dengan modul, kaos, dan camp. Cek biaya resmi sebelum daftar via WhatsApp.',
+      primaryCta: 'Daftar via WhatsApp',
       secondaryCta: 'Hitung Biaya Paket',
       image: {
         src: '/images/hero-classroom.webp',
         width: 1200,
         height: 806,
-        alt: 'Suasana diskusi kelompok kecil pada kelas bahasa Inggris offline HASHTAG di ruang kelas yang terang.',
+        alt: 'Suasana diskusi kelompok pada kelas bahasa Inggris offline HASHTAG di ruang kelas yang terang.',
       },
     },
     offlineMethod: {
-      eyebrow: 'KELAS TATAP MUKA',
-      title: 'Alasan belajar di ruang kelas masih sulit digantikan',
+      eyebrow: 'KELAS TATAP MUKA & CAMP',
+      title: 'Alasan belajar di ruang kelas dan camp lebih cepat terasa',
       intro:
-        'Banyak orang sudah menghafal kosakata dari aplikasi, tetapi tetap berhenti di tengah kalimat saat diajak berbicara. Di kelas offline, Anda tidak punya tombol mute untuk bersembunyi dari giliran bicara.',
+        'Banyak orang sudah menghafal kosakata dari aplikasi, tetapi tetap berhenti di tengah kalimat saat diajak berbicara. Di kelas offline dan camp HASHTAG, Anda berlatih langsung bersama pengajar dan teman sekelas tanpa tombol mute.',
       metrics: {
-        capacityValue: 'Maks. 6',
-        capacityLabel: 'peserta per kelas',
-        durationValue: '90 menit',
-        durationLabel: 'durasi per sesi',
+        capacityValue: '9 Materi',
+        capacityLabel: 'materi inti terstruktur',
+        durationValue: 'Modul, Kaos, Camp',
+        durationLabel: 'sudah termasuk di paket utama',
       },
       image: {
         src: '/images/method-discussion.webp',
@@ -243,181 +231,206 @@ const CONTENT_BY_LANG: Record<Lang, SiteContentBundle> = {
       },
       items: [
         {
-          id: 'instant-correction',
-          title: 'Koreksi pelafalan saat itu juga',
+          title: 'Latihan bicara dan praktik langsung',
           description:
-            'Pengajar mendengar langsung cara Anda mengucapkan bunyi yang sering tertukar, lalu membetulkannya di tempat sebelum kebiasaan itu menetap.',
+            'Pengajar mendengar langsung pelafalan dan susunan kalimat Anda di kelas, lalu membetulkannya saat itu juga.',
         },
         {
-          id: 'small-group-turns',
-          title: 'Giliran bicara merata di kelas kecil',
+          title: 'Study Club dan lingkungan camp',
           description:
-            'Kelas reguler dibatasi maksimal 6 orang. Dalam satu sesi 90 menit, setiap peserta tetap kebagian waktu praktik yang cukup.',
+            'Di luar jam materi utama, Anda tetap punya teman berlatih melalui Study Club dan suasana camp di Holiday maupun Monthly Program.',
         },
         {
-          id: 'natural-conversation',
-          title: 'Latihan percakapan tanpa jeda audio',
+          title: 'Grammar For Speaking dan Finger Method',
           description:
-            'Anda berlatih merespons lawan bicara dengan kontak mata, bahasa tubuh, dan tempo obrolan biasa seperti di kantor atau tempat umum.',
+            'Tata bahasa dilatih lewat contoh kalimat lisan dan bantuan visual Finger Method agar pola kalimat lebih mudah diingat.',
         },
         {
-          id: 'printed-module',
-          title: 'Modul cetak dan catatan fisik',
+          title: 'Modul cetak dan fasilitas paket',
           description:
-            'Setiap program dilengkapi buku latihan cetak yang sudah masuk ke dalam biaya paket, jadi Anda bisa mencatat langsung tanpa terdistraksi notifikasi ponsel.',
+            'Holiday Program dan Monthly Program sudah mencakup Modul belajar, Kaos HASHTAG, dan fasilitas Camp tanpa biaya tambahan untuk perlengkapan tersebut.',
         },
       ],
+      coreMaterialsTitle: '9 Materi Inti HASHTAG',
+      coreMaterialsSubtitle:
+        'Materi yang menjadi fokus latihan di kelas reguler untuk membangun kosakata, keberanian bicara, hingga persiapan TOEFL.',
     },
     pricingSection: {
-      title: 'Pilih paket dan hitung biayanya sendiri',
+      title: 'Paket resmi HASHTAG dan kalkulator biaya',
       subtitle:
-        'Biaya kelas menyesuaikan format kelompok, durasi belajar, dan jumlah pertemuan per minggu. Angka yang tampil adalah tarif dasar resmi dan dapat diperbarui melalui konfigurasi admin.',
-      labels: {
-        program: '1. Program Kursus',
-        format: '2. Format Kelas Offline',
-        duration: '3. Durasi Paket',
-        frequency: '4. Jumlah Pertemuan',
+        'Bandingkan Holiday Program (1 atau 2 minggu) dan Monthly Program (1, 2, atau 3 bulan), hitung total biaya sesuai jumlah peserta, atau pilih Program Lainnya untuk konsultasi admin.',
+      trackStepLabel: '1. Pilih Kategori Program',
+      durationStepLabel: '2. Pilih Durasi Paket',
+      participantsStepLabel: '3. Jumlah Peserta',
+      otherProgramsStepLabel: '2. Pilih Program Khusus (4 Pilihan)',
+      tracks: {
+        holiday: {
+          shortLabel: 'Holiday',
+          label: 'Holiday Program',
+          badge: '1 & 2 Minggu · Modul, Kaos, Camp',
+          description:
+            'Program intensif jangka pendek selama masa liburan. Sudah termasuk Modul, Kaos, dan Camp.',
+        },
+        monthly: {
+          shortLabel: 'Monthly',
+          label: 'Monthly Program',
+          badge: '1, 2 & 3 Bulan · Modul, Kaos, Camp',
+          description:
+            'Program belajar bulanan dengan pendampingan materi lebih panjang. Sudah termasuk Modul, Kaos, dan Camp.',
+        },
+        other: {
+          shortLabel: 'Lainnya',
+          label: 'Program Lainnya',
+          badge: '4 Program Khusus · Konsultasi Admin',
+          description:
+            'Keempat program khusus di bawah menyesuaikan target dan jadwal peserta. Rincian biaya dikonsultasikan langsung bersama admin.',
+        },
       },
+      inclusionLabel: 'Sudah termasuk',
+      inclusionItemsText: 'Modul, Kaos, Camp',
+      participantUnit: 'orang',
+      decreaseParticipantsLabel: 'Kurangi jumlah peserta',
+      increaseParticipantsLabel: 'Tambah jumlah peserta',
+      otherPriceLabel: 'Konsultasi Admin',
+      otherCardCta: 'Konsultasi Program Ini',
       summaryLabels: {
-        total: 'Estimasi Total Biaya',
-        monthly: 'Setara per bulan',
-        perSession: 'Tarif per sesi (90 menit)',
-        totalSessions: 'Total pertemuan',
-        discount: 'Potongan durasi',
-        included: 'Kelengkapan',
-        includedValue: 'Modul cetak + Placement test (Rp 0)',
-        includedNote:
-          'Sudah termasuk modul cetak dan placement test awal. Tanpa biaya pendaftaran tambahan.',
-        baselineNote:
-          'Tarif di atas adalah simulasi baseline dan mudah disesuaikan sewaktu-waktu oleh tim HASHTAG.',
+        total: 'Total Biaya Paket',
+        perParticipant: 'Harga per peserta',
+        perWeekLabel: 'Rata-rata per minggu',
+        perMonthLabel: 'Rata-rata per bulan',
+        weekUnit: 'minggu',
+        monthUnit: 'bulan',
+        savingsWeekLabel: 'Hemat dibanding paket 1 minggu',
+        savingsMonthLabel: 'Hemat dibanding paket 1 bulan',
+        savePrefix: 'Hemat',
+        noSavingsLabel: 'Rp 0 (tarif 1 periode)',
+        included: 'Sudah termasuk',
+        includedValue: 'Modul, Kaos, Camp',
+        sourceNote: `Angka sesuai brosur resmi HASHTAG. Konfirmasi jadwal masuk dan kuota kelas lewat WhatsApp ${OFFICIAL_WHATSAPP_NUMBER}.`,
         selectCta: 'Pilih Paket Ini',
-        syllabusCta: 'Lihat Silabus',
-        customFormatLockNote: 'Program ini khusus menggunakan format Private 1-on-1.',
-        cardFromPrefix: 'Mulai',
-        sessionUnit: 'sesi',
-        sessionsPerMonthUnit: 'sesi / bulan',
-        sessionsWord: 'sesi',
-        hoursWord: 'jam',
-        saveWord: 'Hemat',
+        materialsCta: 'Lihat 9 Materi Inti',
+        whatsappCta: `Chat WhatsApp ${OFFICIAL_WHATSAPP_NUMBER}`,
+        otherNote: `Biaya Speaking For Job, English For Kid, Private Class, dan Micro Teaching Class menyesuaikan kebutuhan dan jadwal. Kirim pilihan program Anda ke form di bawah atau hubungi ${OFFICIAL_WHATSAPP_NUMBER}.`,
+        otherSelectCta: 'Konsultasi Paket Ini',
       },
     },
-    syllabusDrawer: {
-      titlePrefix: 'Silabus ',
-      titleSuffix: '',
-      minutesPerSessionText: 'menit per sesi tatap muka',
-      baseRateLabel: 'Tarif dasar Small Group',
-      sessionUnit: 'sesi',
+    materialsDrawer: {
+      title: '9 Materi Inti & Fasilitas Paket',
+      description:
+        'Cakupan materi kelas reguler HASHTAG beserta kelengkapan resmi sesuai brosur.',
+      closePanelAriaLabel: 'Tutup panel materi',
+      includedHeading: 'Fasilitas Paket Utama (Holiday & Monthly)',
+      includedDetail:
+        'Sudah termasuk Modul belajar, Kaos HASHTAG, dan fasilitas Camp tanpa biaya perlengkapan terpisah.',
+      materialsHeading: 'Daftar 9 Materi Inti',
+      footerRateLabel: 'Pilihan aktif saat ini',
       selectCta: 'Pilih Paket Ini',
-      outcomeTitle: 'Target Output Belajar',
-      moduleListTitle: 'Susunan Modul Ringkas',
-      moduleSessionUnit: 'sesi',
-      moduleOutcomePrefix: 'Fokus hasil:',
-      closePanelAriaLabel: 'Tutup panel silabus',
+      otherSelectCta: 'Konsultasi Program Ini',
     },
     scheduleFlow: {
-      title: 'Dari tes level sampai duduk di kelas',
-      steps: [
-        {
-          step: 1,
-          title: 'Kirim minat trial offline',
-          description:
-            'Isi formulir singkat di bawah dengan program dan waktu belajar yang Anda inginkan.',
-        },
-        {
-          step: 2,
-          title: 'Placement test 15 menit',
-          description:
-            'Pengajar mengajak Anda mengobrol singkat dan mengerjakan soal ringan agar Anda masuk ke kelompok dengan kemampuan setara.',
-        },
-        {
-          step: 3,
-          title: 'Pilih slot jadwal tetap',
-          description: 'Cocokkan jadwal masuk kelas dengan jam kuliah atau jam kerja Anda.',
-        },
-        {
-          step: 4,
-          title: 'Mulai sesi kelas pertama',
-          description:
-            'Datang ke ruang kelas HASHTAG, terima modul cetak, dan mulai berlatih bersama kelompok kecil.',
-        },
-      ],
-      weekendSlotTimeLabel: '10.00 - 11.30 / 13.30 - 15.00',
-      infoPanelTitle: 'Informasi Ruang Kelas Offline',
+      title: 'Dari pilih paket sampai mulai kelas',
+      infoPanelTitle: 'Informasi Kelas & Pendaftaran',
+      scheduleNote: `Jadwal kelas dan gelombang masuk mengikuti konfirmasi admin di ${OFFICIAL_WHATSAPP_NUMBER}.`,
       locationNote:
-        'Ketersediaan kursi per gelombang dan denah ruang kelas mengikuti jadwal pembukaan cabang. [Alamat cabang HASHTAG menyusul].',
+        'Lokasi detail ruang kelas dan camp akan diinformasikan saat konfirmasi pendaftaran. [Alamat cabang HASHTAG menyusul].',
       image: {
         src: '/images/schedule-classroom.webp',
         width: 1000,
         height: 671,
-        alt: 'Ruang kelas tatap muka yang tertata rapi dengan pencahayaan alami untuk kelompok kecil.',
+        alt: 'Ruang kelas tatap muka yang tertata rapi dengan pencahayaan alami.',
       },
+      steps: [
+        {
+          step: '01',
+          title: 'Pilih paket atau program khusus',
+          description:
+            'Tentukan Holiday Program, Monthly Program, atau salah satu dari 4 Program Lainnya di kalkulator.',
+        },
+        {
+          step: '02',
+          title: 'Isi form atau hubungi WhatsApp resmi',
+          description: `Kirim data diri dan pilihan paket Anda ke Contact Person resmi HASHTAG di ${OFFICIAL_WHATSAPP_NUMBER}.`,
+        },
+        {
+          step: '03',
+          title: 'Konfirmasi jadwal dan penempatan',
+          description:
+            'Tim admin menginformasikan gelombang masuk, jam kelas yang tersedia, dan lokasi cabang.',
+        },
+        {
+          step: '04',
+          title: 'Ambil Modul, Kaos, dan mulai belajar',
+          description:
+            'Datang ke kelas offline HASHTAG, terima modul dan kaos untuk paket Holiday/Monthly, lalu mulai latihan bersama.',
+        },
+      ],
     },
     faq: {
       title: 'Pertanyaan yang sering ditanyakan',
       subtitle:
-        'Informasi singkat seputar penempatan level, jumlah peserta per kelas, jadwal pengganti, dan kelengkapan paket.',
+        'Informasi ringkas mengenai isi paket Holiday dan Monthly, 9 Materi Inti, Program Lainnya, dan kontak resmi admin.',
       image: {
         src: '/images/faq-workbook.webp',
         width: 800,
         height: 800,
-        alt: 'Buku modul cetak dan catatan belajar peserta di ruang kelas HASHTAG.',
+        alt: 'Modul belajar dan catatan peserta di ruang kelas HASHTAG.',
       },
       items: [
         {
-          id: 'faq-beginner',
-          question: 'Bagaimana kalau saya merasa kemampuan bahasa Inggris saya masih dari awal sekali?',
+          id: 'faq-included',
+          question: 'Apa saja yang sudah termasuk di biaya Holiday Program dan Monthly Program?',
           answer:
-            'Setiap calon peserta mengikuti placement test singkat sebelum kelas dimulai. Tes ini bukan ujian kelulusan, melainkan cara kami mengelompokkan Anda bersama teman yang berada di titik awal serupa agar suasana kelas tetap nyaman.',
-        },
-        {
-          id: 'faq-class-size',
-          question: 'Berapa jumlah maksimal peserta dalam satu kelas offline?',
-          answer:
-            'Untuk kelas reguler Small Group, satu kelas diisi maksimal 6 orang. Jika Anda ingin lebih sedikit lagi, tersedia pilihan Semi-Private (2 sampai 3 orang) atau Private 1-on-1.',
-        },
-        {
-          id: 'faq-makeup',
-          question: 'Bagaimana jika saya berhalangan hadir karena lembur atau jadwal kuliah mendadak?',
-          answer:
-            'Jika Anda memberi tahu minimal H-1 sebelum kelas dimulai, Anda bisa menjadwalkan sesi pengganti pada slot lain di minggu yang sama sesuai ketersediaan kelas. Untuk peserta Private 1-on-1, jadwal dapat digeser langsung bersama pengajar.',
+            'Biaya Holiday Program (1 dan 2 minggu) maupun Monthly Program (1, 2, dan 3 bulan) sudah mencakup Modul belajar, Kaos HASHTAG, dan fasilitas Camp.',
         },
         {
           id: 'faq-materials',
-          question: 'Apakah biaya di kalkulator sudah mencakup buku dan placement test?',
+          question: 'Materi apa saja yang dipelajari selama program berlangsung?',
           answer:
-            'Ya. Modul cetak untuk kelas offline dan sesi placement test awal sudah termasuk di dalam estimasi biaya paket. Tidak ada biaya pendaftaran tersembunyi di belakang.',
+            'Anda akan berlatih 9 materi inti HASHTAG: Vocabulary, Memorizing, Speaking, Practicing, Study Club, Grammar For Speaking, Writing, TOEFL, dan Finger Method.',
         },
         {
-          id: 'faq-payment',
-          question: 'Apakah biaya kursus bisa dibayar per termin untuk paket 3 atau 6 bulan?',
+          id: 'faq-savings',
+          question: 'Seberapa besar selisih hemat jika memilih paket 2 minggu atau 2-3 bulan?',
           answer:
-            'Rincian skema pembayaran per periode atau termin untuk paket jangka 3 dan 6 bulan akan dikonfirmasi langsung oleh tim admin sebelum kelas dimulai.',
+            'Holiday 2 Minggu (Rp 750.000) lebih hemat Rp 50.000 dibanding dua kali paket 1 Minggu. Monthly 2 Bulan (Rp 1.900.000) hemat Rp 200.000, sedangkan Monthly 3 Bulan (Rp 2.600.000) hemat Rp 550.000 dibanding memperpanjang per bulan.',
         },
         {
-          id: 'faq-location',
-          question: 'Di mana alamat cabang HASHTAG dan nomor WhatsApp yang bisa dihubungi?',
+          id: 'faq-other-programs',
+          question:
+            'Berapa biaya untuk Speaking For Job, English For Kid, Private Class, atau Micro Teaching Class?',
+          answer: `Biaya keempat program di kategori Program Lainnya tidak dipukul rata karena menyesuaikan kebutuhan dan jadwal peserta. Anda bisa menanyakan rincian tarif langsung lewat WhatsApp ${OFFICIAL_WHATSAPP_NUMBER}.`,
+        },
+        {
+          id: 'faq-participants',
+          question: 'Bisakah mendaftar untuk rombongan atau lebih dari satu peserta?',
           answer:
-            'Saat ini lokasi ruang kelas fisik dan nomor resmi admin sedang dalam tahap finalisasi ([Alamat cabang HASHTAG menyusul] dan [Kontak admin menyusul]). Anda tetap dapat menyusun simulasi paket dan menyimpan pengajuan trial offline lewat formulir di halaman ini.',
+            'Bisa. Gunakan opsi Jumlah Peserta di kalkulator untuk melihat perkalian total biaya, lalu kirimkan jumlah peserta yang ingin didaftarkan melalui form atau WhatsApp admin.',
+        },
+        {
+          id: 'faq-location-contact',
+          question: 'Di mana alamat cabang HASHTAG dan nomor resmi yang bisa dihubungi?',
+          answer: `Anda dapat menghubungi Contact Person resmi HASHTAG lewat telepon atau WhatsApp di ${OFFICIAL_WHATSAPP_NUMBER}. Untuk alamat detail ruang kelas dan camp saat ini masih diperbarui ([Alamat cabang HASHTAG menyusul]) dan akan dibagikan admin saat konfirmasi.`,
         },
       ],
     },
     booking: {
-      title: 'Jadwalkan sesi trial dan cek level offline',
-      intro:
-        'Simpan pilihan paket dan jadwal Anda lebih dulu. Begitu kontak resmi aktif, tim kami akan mengonfirmasi slot kelas dan lokasi pertemuan.',
-      selectedCardTitle: 'Ringkasan Paket Pilihan',
+      title: 'Daftar program atau konsultasi lewat WhatsApp',
+      intro: `Lengkapi data di bawah agar pilihan paket Anda langsung tersusun rapi. Anda dapat membuka chat WhatsApp ke ${OFFICIAL_WHATSAPP_NUMBER} atau menyalin ringkasannya.`,
+      selectedCardTitle: 'Ringkasan Pilihan Anda',
       syncBadge: 'Tersinkron dari kalkulator',
-      estimateLabel: 'Estimasi paket',
-      sessionUnit: 'sesi',
-      submitLabel: 'Simpan Pengajuan Trial',
-      copySummaryLabel: 'Salin Ringkasan Paket',
+      estimateLabel: 'Estimasi biaya',
+      inquiryValueLabel: 'Konsultasi Admin',
+      participantUnit: 'orang',
+      officialWhatsappPrefix: 'Contact Person (WA)',
+      helperText: 'Data juga tersimpan di perangkat ini sebelum Anda lanjut ke WhatsApp.',
+      submitLabel: 'Siapkan Pesan WhatsApp',
+      successHeadingPrefix: 'Ringkasan Pendaftaran Siap',
+      successMessage: `Ringkasan paket Anda sudah tersimpan di peramban ini dan siap dikirim ke Contact Person resmi HASHTAG (${OFFICIAL_WHATSAPP_NUMBER}).`,
+      previewLabel: `Pesan siap kirim ke WhatsApp ${OFFICIAL_WHATSAPP_NUMBER}`,
+      sendWhatsappLabel: 'Kirim via WhatsApp',
+      copySummaryLabel: 'Salin Ringkasan',
       copiedLabel: 'Ringkasan Tersalin',
       resetLabel: 'Ubah atau Buat Pengajuan Baru',
-      helperText: 'Tersimpan di perangkat ini sampai kontak admin resmi aktif.',
-      successHeadingPrefix: 'Pengajuan Trial Tersimpan',
-      successMessage:
-        'Pengajuan trial Anda sudah tercatat di peramban ini. Karena [Kontak admin menyusul], Anda bisa menyalin ringkasan paket di bawah untuk dikirim ke admin saat nomor resmi dibuka.',
-      previewLabel: 'Ringkasan siap kirim ke admin',
       fields: {
         fullNameLabel: 'Nama lengkap',
         fullNamePlaceholder: 'Contoh: Raka Pratama',
@@ -426,37 +439,32 @@ const CONTENT_BY_LANG: Record<Lang, SiteContentBundle> = {
         emailLabel: 'Email aktif (opsional)',
         emailPlaceholder: 'Contoh: nama@email.com',
         intentLabel: 'Tujuan pengajuan',
-        courseLabel: 'Program yang diminati',
-        formatLabel: 'Format kelas',
-        durationLabel: 'Durasi paket',
-        frequencyLabel: 'Jumlah pertemuan',
-        scheduleLabel: 'Pilihan waktu belajar',
-        schedulePlaceholderOption: 'Pilih preferensi waktu belajar',
-        weekendSlotTimeLabel: 'Sabtu, 10.00 - 11.30 / 13.30 - 15.00',
-        levelLabel: 'Perkiraan level saat ini',
+        programLabel: 'Program atau paket pilihan',
+        holidayGroupLabel: 'Holiday Program (Modul, Kaos, Camp)',
+        monthlyGroupLabel: 'Monthly Program (Modul, Kaos, Camp)',
+        otherGroupLabel: 'Program Lainnya (Konsultasi Admin)',
+        participantsLabel: 'Jumlah peserta',
+        studyTimeLabel: 'Preferensi waktu belajar',
         noteLabel: 'Catatan atau target belajar (opsional)',
-        notePlaceholder: 'Misal: persiapan wawancara kerja bulan depan atau mulai dari dasar',
+        notePlaceholder:
+          'Misal: ambil Monthly 2 Bulan untuk 2 orang, atau tanya jadwal Speaking For Job',
       },
       intentOptions: [
-        { value: 'trial-class', label: 'Daftar Trial Class Offline (Gratis)' },
-        { value: 'placement-test', label: 'Jadwalkan Placement Test 15 Menit' },
-        { value: 'consultation', label: 'Konsultasi Pemilihan Program' },
-      ],
-      levelOptions: [
-        { value: 'unknown', label: 'Belum tahu (ikut placement test)' },
-        { value: 'beginner', label: 'Pemula (dasar dari awal)' },
-        { value: 'elementary', label: 'Dasar lanjut (elementary)' },
-        { value: 'intermediate', label: 'Menengah (intermediate)' },
-        { value: 'advanced', label: 'Lanjutan (advanced)' },
+        { value: 'holiday-monthly', label: 'Daftar Holiday / Monthly Program' },
+        {
+          value: 'other-program',
+          label: 'Konsultasi Program Lainnya (Job / Kid / Private / Micro Teaching)',
+        },
+        { value: 'schedule-location', label: 'Tanya Jadwal & Lokasi Cabang' },
       ],
     },
     footer: {
       summary:
-        'HASHTAG adalah tempat kursus bahasa Inggris berbasis kelas tatap muka dengan ukuran kelompok kecil dan perhitungan biaya terbuka.',
+        'HASHTAG adalah tempat kursus bahasa Inggris offline dengan Holiday Program, Monthly Program, Program Lainnya, serta fasilitas Modul, Kaos, dan Camp.',
       navigationHeading: 'Navigasi',
       contactHeading: 'Cabang & Kontak',
       addressLabel: 'Alamat kelas',
-      contactLabel: 'Kontak admin',
+      contactLabel: 'Contact Person (WA)',
       hoursLabel: 'Jam operasional',
     },
   },
@@ -464,19 +472,19 @@ const CONTENT_BY_LANG: Record<Lang, SiteContentBundle> = {
     siteInfo: {
       brandName: 'HASHTAG',
       brandSubtitle: 'Offline English Course',
-      primaryCtaLabel: 'Book an Offline Trial',
-      secondaryHeroCtaLabel: 'Estimate Package Cost',
+      primaryCtaLabel: 'Register on WhatsApp',
+      whatsappNumber: OFFICIAL_WHATSAPP_NUMBER,
+      whatsappUrl: OFFICIAL_WHATSAPP_BASE_URL,
       addressPlaceholder: '[Branch address to be announced]',
-      contactPlaceholder: '[Admin contact to be announced]',
-      hoursPlaceholder: 'Follows the class slots (details to be announced)',
+      hoursPlaceholder: 'Follows class schedule (confirmed by admin)',
       copyrightText:
-        '© 2026 HASHTAG. Official location and contact details will be updated on this page.',
+        '© 2026 HASHTAG. Package details and rates follow the official HASHTAG brochure.',
     },
     navbar: {
       links: [
-        { label: 'Offline Method', href: '#metode' },
+        { label: 'Method & Materials', href: '#metode' },
         { label: 'Packages & Pricing', href: '#paket' },
-        { label: 'Schedule & Flow', href: '#jadwal' },
+        { label: 'Flow & Info', href: '#jadwal' },
         { label: 'FAQ', href: '#faq' },
       ],
       desktopNavAriaLabel: 'Main navigation',
@@ -486,28 +494,28 @@ const CONTENT_BY_LANG: Record<Lang, SiteContentBundle> = {
       skipToContentLabel: 'Skip to main content',
     },
     hero: {
-      headline: 'Learn English face to face, in a small class.',
+      headline: 'Learn English offline in class and camp.',
       subtext:
-        'Practice pronunciation and conversation with a teacher in the HASHTAG classroom. See your package price before you sign up.',
-      primaryCta: 'Book an Offline Trial',
-      secondaryCta: 'Estimate Package Cost',
+        'Pick a Holiday or Monthly Program with module, T-shirt, and camp included. Check official pricing before messaging WhatsApp.',
+      primaryCta: 'Register on WhatsApp',
+      secondaryCta: 'Calculate Package Cost',
       image: {
         src: '/images/hero-classroom.webp',
         width: 1200,
         height: 806,
-        alt: 'A small group practicing English together in a bright HASHTAG classroom.',
+        alt: 'A group of students practicing English together in a bright HASHTAG classroom.',
       },
     },
     offlineMethod: {
-      eyebrow: 'FACE-TO-FACE CLASSES',
-      title: 'Why learning in a classroom is still hard to replace',
+      eyebrow: 'OFFLINE CLASSES & CAMP',
+      title: 'Why learning in class and camp sticks faster',
       intro:
-        'Many people have memorized vocabulary from apps and still stop mid-sentence when someone talks to them. In an offline class there is no mute button to hide behind when it is your turn to speak.',
+        "Many people memorize vocabulary from apps and still freeze mid-sentence when someone talks to them. In HASHTAG's offline classes and camp, you practice directly with teachers and classmates, with no mute button.",
       metrics: {
-        capacityValue: 'Max. 6',
-        capacityLabel: 'students per class',
-        durationValue: '90 min',
-        durationLabel: 'per session',
+        capacityValue: '9 Materials',
+        capacityLabel: 'core subjects covered',
+        durationValue: 'Module, Shirt, Camp',
+        durationLabel: 'included in main packages',
       },
       image: {
         src: '/images/method-discussion.webp',
@@ -517,180 +525,205 @@ const CONTENT_BY_LANG: Record<Lang, SiteContentBundle> = {
       },
       items: [
         {
-          id: 'instant-correction',
-          title: 'Pronunciation corrected on the spot',
+          title: 'Speaking and direct practice',
           description:
-            'Your teacher hears exactly how you say the sounds you tend to mix up, and fixes them right there, before the habit sticks.',
+            'Teachers hear your pronunciation and sentence structure in class and correct mistakes on the spot.',
         },
         {
-          id: 'small-group-turns',
-          title: 'Even speaking turns in a small class',
+          title: 'Study Club and camp environment',
           description:
-            'Regular classes have at most 6 students. In a 90-minute session, everyone still gets enough time to practice.',
+            'Outside main class hours, you keep practicing with peers through Study Club and the camp environment in Holiday and Monthly Programs.',
         },
         {
-          id: 'natural-conversation',
-          title: 'Conversation practice with no audio lag',
+          title: 'Grammar For Speaking and Finger Method',
           description:
-            'You practice answering a real person, with eye contact, body language, and the pace of an ordinary conversation at the office or in public.',
+            'Grammar is practiced through spoken examples and the visual Finger Method so sentence patterns are easier to recall.',
         },
         {
-          id: 'printed-module',
-          title: 'Printed module and paper notes',
+          title: 'Printed module and package gear',
           description:
-            'Every program comes with a printed workbook, already included in the package price, so you can write notes by hand without phone notifications pulling your attention.',
+            'Both Holiday and Monthly Programs include your study Module, HASHTAG T-shirt, and Camp access with no extra gear fee.',
         },
       ],
+      coreMaterialsTitle: '9 Core Materials at HASHTAG',
+      coreMaterialsSubtitle:
+        'Core subjects taught in our regular classes to build vocabulary, speaking habits, and TOEFL readiness.',
     },
     pricingSection: {
-      title: 'Choose a package and work out the price yourself',
+      title: 'Official HASHTAG packages and cost calculator',
       subtitle:
-        'The price depends on class format, course length, and how many sessions you take each week. The figures shown are the official base rates, and the admin team can update them through the configuration.',
-      labels: {
-        program: '1. Course program',
-        format: '2. Offline class format',
-        duration: '3. Package length',
-        frequency: '4. Sessions per week',
+        'Compare Holiday Program (1 or 2 weeks) and Monthly Program (1, 2, or 3 months), calculate the total for your group size, or pick an Other Program for admin consultation.',
+      trackStepLabel: '1. Choose Program Category',
+      durationStepLabel: '2. Choose Package Length',
+      participantsStepLabel: '3. Number of Participants',
+      otherProgramsStepLabel: '2. Choose a Special Program (4 Options)',
+      tracks: {
+        holiday: {
+          shortLabel: 'Holiday',
+          label: 'Holiday Program',
+          badge: '1 & 2 Weeks · Module, T-shirt, Camp',
+          description:
+            'Short intensive program during school or holiday breaks. Module, T-shirt, and Camp are included.',
+        },
+        monthly: {
+          shortLabel: 'Monthly',
+          label: 'Monthly Program',
+          badge: '1, 2 & 3 Months · Module, T-shirt, Camp',
+          description:
+            'Monthly offline study with longer guided practice. Module, T-shirt, and Camp are included.',
+        },
+        other: {
+          shortLabel: 'Other',
+          label: 'Other Programs',
+          badge: '4 Special Programs · By Inquiry',
+          description:
+            "These four specialized classes adapt to each student's goal and schedule. Pricing is confirmed directly with our admin.",
+        },
       },
+      inclusionLabel: 'Included',
+      inclusionItemsText: 'Module, T-shirt, Camp',
+      participantUnit: 'people',
+      decreaseParticipantsLabel: 'Decrease participants',
+      increaseParticipantsLabel: 'Increase participants',
+      otherPriceLabel: 'By Inquiry',
+      otherCardCta: 'Inquire About This Program',
       summaryLabels: {
-        total: 'Estimated total',
-        monthly: 'Monthly equivalent',
-        perSession: 'Rate per session (90 minutes)',
-        totalSessions: 'Total sessions',
-        discount: 'Duration discount',
+        total: 'Total Package Cost',
+        perParticipant: 'Rate per participant',
+        perWeekLabel: 'Average per week',
+        perMonthLabel: 'Average per month',
+        weekUnit: 'week',
+        monthUnit: 'month',
+        savingsWeekLabel: 'Savings vs. 1-week rate',
+        savingsMonthLabel: 'Savings vs. 1-month rate',
+        savePrefix: 'Save',
+        noSavingsLabel: 'Rp 0 (single-period rate)',
         included: 'Included',
-        includedValue: 'Printed module + placement test (Rp 0)',
-        includedNote:
-          'The printed module and the initial placement test are included. No extra registration fee.',
-        baselineNote:
-          'The rates above are baseline estimates. The HASHTAG team can adjust them at any time.',
+        includedValue: 'Module, T-shirt, Camp',
+        sourceNote: `Prices match the official HASHTAG brochure. Confirm class intake dates and seat availability on WhatsApp ${OFFICIAL_WHATSAPP_NUMBER}.`,
         selectCta: 'Choose This Package',
-        syllabusCta: 'View Syllabus',
-        customFormatLockNote: 'This program is available only as Private 1-on-1.',
-        cardFromPrefix: 'From',
-        sessionUnit: 'session',
-        sessionsPerMonthUnit: 'sessions / month',
-        sessionsWord: 'sessions',
-        hoursWord: 'hours',
-        saveWord: 'Save',
+        materialsCta: 'View 9 Core Materials',
+        whatsappCta: `Chat on WhatsApp ${OFFICIAL_WHATSAPP_NUMBER}`,
+        otherNote: `Fees for Speaking For Job, English For Kid, Private Class, and Micro Teaching Class depend on your learning goal and schedule. Send your choice below or message ${OFFICIAL_WHATSAPP_NUMBER}.`,
+        otherSelectCta: 'Inquire on This Program',
       },
     },
-    syllabusDrawer: {
-      titlePrefix: '',
-      titleSuffix: ' Syllabus',
-      minutesPerSessionText: 'minutes per face-to-face session',
-      baseRateLabel: 'Small Group base rate',
-      sessionUnit: 'session',
+    materialsDrawer: {
+      title: '9 Core Materials & Package Inclusions',
+      description:
+        'Core offline subjects at HASHTAG together with the official brochure package inclusions.',
+      closePanelAriaLabel: 'Close materials panel',
+      includedHeading: 'Main Package Inclusions (Holiday & Monthly)',
+      includedDetail:
+        'Study Module, HASHTAG T-shirt, and Camp access are already included with no separate gear fee.',
+      materialsHeading: '9 Core Materials',
+      footerRateLabel: 'Current selection',
       selectCta: 'Choose This Package',
-      outcomeTitle: 'Learning Outcome',
-      moduleListTitle: 'Module Overview',
-      moduleSessionUnit: 'sessions',
-      moduleOutcomePrefix: 'Outcome:',
-      closePanelAriaLabel: 'Close syllabus panel',
+      otherSelectCta: 'Inquire on This Program',
     },
     scheduleFlow: {
-      title: 'From level test to your first class',
-      steps: [
-        {
-          step: 1,
-          title: 'Send your trial request',
-          description: 'Fill in the short form below with the program and study time you want.',
-        },
-        {
-          step: 2,
-          title: '15-minute placement test',
-          description:
-            'A teacher chats with you briefly and gives you a few easy questions, so you join a group at a similar level.',
-        },
-        {
-          step: 3,
-          title: 'Pick a fixed schedule slot',
-          description: 'Match the class time to your lecture or work hours.',
-        },
-        {
-          step: 4,
-          title: 'Start your first class',
-          description:
-            'Come to the HASHTAG classroom, pick up your printed module, and start practicing with a small group.',
-        },
-      ],
-      weekendSlotTimeLabel: '10:00 - 11:30 / 13:30 - 15:00',
-      infoPanelTitle: 'Offline Classroom Information',
+      title: 'From choosing a package to your first class',
+      infoPanelTitle: 'Classroom & Registration Info',
+      scheduleNote: `Class times and intake dates follow admin confirmation on ${OFFICIAL_WHATSAPP_NUMBER}.`,
       locationNote:
-        'Seat availability per intake and the classroom layout follow the branch opening schedule. [Branch address to be announced].',
+        'Exact classroom and camp directions are shared upon registration confirmation. [Branch address to be announced].',
       image: {
         src: '/images/schedule-classroom.webp',
         width: 1000,
         height: 671,
-        alt: 'A tidy face-to-face classroom with natural light for a small group.',
+        alt: 'A tidy face-to-face classroom with natural light.',
       },
+      steps: [
+        {
+          step: '01',
+          title: 'Pick a package or special program',
+          description:
+            'Choose Holiday Program, Monthly Program, or one of the 4 Other Programs in the calculator.',
+        },
+        {
+          step: '02',
+          title: 'Fill the form or message WhatsApp',
+          description: `Send your name and chosen package to HASHTAG's official Contact Person at ${OFFICIAL_WHATSAPP_NUMBER}.`,
+        },
+        {
+          step: '03',
+          title: 'Confirm intake dates and slot',
+          description: 'Our admin confirms available class intakes, daily hours, and branch directions.',
+        },
+        {
+          step: '04',
+          title: 'Pick up your gear and start',
+          description:
+            'Arrive at the HASHTAG classroom, collect your Module and T-shirt for main packages, and start practicing.',
+        },
+      ],
     },
     faq: {
       title: 'Frequently asked questions',
       subtitle:
-        'Short answers on level placement, class size, make-up sessions, and what the package includes.',
+        'Short answers about what Holiday and Monthly packages include, the 9 core materials, Other Programs, and official contact.',
       image: {
         src: '/images/faq-workbook.webp',
         width: 800,
         height: 800,
-        alt: "A printed module and a student's study notes in a HASHTAG classroom.",
+        alt: 'A study module and notes in a HASHTAG classroom.',
       },
       items: [
         {
-          id: 'faq-beginner',
-          question: 'What if my English is still at the very beginning?',
+          id: 'faq-included',
+          question: 'What is included in the Holiday Program and Monthly Program fees?',
           answer:
-            'Every new student takes a short placement test before classes start. It is not a pass-or-fail exam. We use it to place you with people who are starting from a similar point, so the class stays comfortable.',
-        },
-        {
-          id: 'faq-class-size',
-          question: 'How many students are in one offline class?',
-          answer:
-            'Regular Small Group classes have at most 6 students. If you want fewer, choose Semi-Private (2 to 3 students) or Private 1-on-1.',
-        },
-        {
-          id: 'faq-makeup',
-          question: "What if I can't attend because of overtime or a sudden university schedule?",
-          answer:
-            'If you tell us at least one day before class, you can book a make-up session in another slot during the same week, depending on availability. Private 1-on-1 students can move the schedule directly with their teacher.',
+            'Both Holiday Program (1 and 2 weeks) and Monthly Program (1, 2, and 3 months) already include your study Module, HASHTAG T-shirt, and Camp.',
         },
         {
           id: 'faq-materials',
-          question: 'Does the price in the calculator include books and the placement test?',
+          question: 'What subjects are taught at HASHTAG?',
           answer:
-            'Yes. The printed module and the initial placement test are included in the package estimate. There are no hidden registration fees.',
+            'Classes cover 9 core materials: Vocabulary, Memorizing, Speaking, Practicing, Study Club, Grammar For Speaking, Writing, TOEFL, and Finger Method.',
         },
         {
-          id: 'faq-payment',
-          question: 'Can I pay in installments for the 3-month or 6-month package?',
+          id: 'faq-savings',
+          question: 'How much do I save on longer Holiday or Monthly packages?',
           answer:
-            'Our admin team will confirm the payment scheme for 3-month and 6-month packages, including installment options, before classes begin.',
+            'The 2-Week Holiday package (Rp 750.000) saves Rp 50.000 compared to two 1-Week packages. Monthly 2 Months (Rp 1.900.000) saves Rp 200.000, and Monthly 3 Months (Rp 2.600.000) saves Rp 550.000 compared to paying month by month.',
         },
         {
-          id: 'faq-location',
-          question: 'Where is the HASHTAG branch, and which WhatsApp number can I contact?',
+          id: 'faq-other-programs',
+          question:
+            'How much are Speaking For Job, English For Kid, Private Class, or Micro Teaching Class?',
+          answer: `Prices for those four Other Programs are set by inquiry because they depend on your goal and schedule. Message our admin on WhatsApp at ${OFFICIAL_WHATSAPP_NUMBER} for the exact rate.`,
+        },
+        {
+          id: 'faq-participants',
+          question: 'Can I register more than one participant at once?',
           answer:
-            'The classroom address and the official admin number are still being finalized ([Branch address to be announced] and [Admin contact to be announced]). You can still build a package estimate and save your trial request through the form on this page.',
+            'Yes. Adjust the Number of Participants control in the calculator to see the combined total, then submit your group request or send it directly to WhatsApp.',
+        },
+        {
+          id: 'faq-location-contact',
+          question: 'Where is the HASHTAG branch, and how do I contact the admin?',
+          answer: `Reach our official Contact Person by phone or WhatsApp at ${OFFICIAL_WHATSAPP_NUMBER}. The detailed street address is still being updated ([Branch address to be announced]) and will be sent by our admin when confirming your slot.`,
         },
       ],
     },
     booking: {
-      title: 'Book a trial session and a level check',
-      intro:
-        'Save your package and schedule choices first. Once the official contact is live, our team will confirm the class slot and meeting location.',
-      selectedCardTitle: 'Selected package',
+      title: 'Register or ask about a program on WhatsApp',
+      intro: `Fill in your details below so your package summary is ready. Send it straight to ${OFFICIAL_WHATSAPP_NUMBER} on WhatsApp or copy the text.`,
+      selectedCardTitle: 'Your selected option',
       syncBadge: 'Synced from calculator',
-      estimateLabel: 'Package estimate',
-      sessionUnit: 'sessions',
-      submitLabel: 'Save Trial Request',
-      copySummaryLabel: 'Copy Package Summary',
+      estimateLabel: 'Estimated cost',
+      inquiryValueLabel: 'By Inquiry',
+      participantUnit: 'people',
+      officialWhatsappPrefix: 'Contact Person (WA)',
+      helperText: 'A copy is saved on this device before you continue to WhatsApp.',
+      submitLabel: 'Prepare WhatsApp Message',
+      successHeadingPrefix: 'Registration Summary Ready',
+      successMessage: `Your summary is saved in this browser and ready to send to HASHTAG's official Contact Person (${OFFICIAL_WHATSAPP_NUMBER}).`,
+      previewLabel: `Message ready for WhatsApp ${OFFICIAL_WHATSAPP_NUMBER}`,
+      sendWhatsappLabel: 'Send via WhatsApp',
+      copySummaryLabel: 'Copy Summary',
       copiedLabel: 'Summary Copied',
       resetLabel: 'Edit or Start a New Request',
-      helperText: 'Stored on this device until the official admin contact is live.',
-      successHeadingPrefix: 'Trial Request Saved',
-      successMessage:
-        'Your trial request is saved in this browser. Because [Admin contact to be announced], you can copy the package summary below and send it to the admin once the official number opens.',
-      previewLabel: 'Summary ready to send to admin',
       fields: {
         fullNameLabel: 'Full name',
         fullNamePlaceholder: 'Example: Raka Pratama',
@@ -699,52 +732,37 @@ const CONTENT_BY_LANG: Record<Lang, SiteContentBundle> = {
         emailLabel: 'Active email (optional)',
         emailPlaceholder: 'Example: name@email.com',
         intentLabel: 'Request type',
-        courseLabel: 'Program you are interested in',
-        formatLabel: 'Class format',
-        durationLabel: 'Package length',
-        frequencyLabel: 'Sessions per week',
-        scheduleLabel: 'Preferred study time',
-        schedulePlaceholderOption: 'Choose your preferred study time',
-        weekendSlotTimeLabel: 'Sat, 10:00 - 11:30 / 13:30 - 15:00',
-        levelLabel: 'Estimated current level',
+        programLabel: 'Selected program or package',
+        holidayGroupLabel: 'Holiday Program (Module, T-shirt, Camp)',
+        monthlyGroupLabel: 'Monthly Program (Module, T-shirt, Camp)',
+        otherGroupLabel: 'Other Programs (By Inquiry)',
+        participantsLabel: 'Number of participants',
+        studyTimeLabel: 'Preferred study time',
         noteLabel: 'Notes or learning goal (optional)',
         notePlaceholder:
-          'For example: preparing for a job interview next month, or starting from the basics',
+          'For example: Monthly 2 Months for 2 people, or asking about Speaking For Job schedule',
       },
       intentOptions: [
-        { value: 'trial-class', label: 'Book an Offline Trial Class (Free)' },
-        { value: 'placement-test', label: 'Schedule a 15-Minute Placement Test' },
-        { value: 'consultation', label: 'Program Selection Consultation' },
-      ],
-      levelOptions: [
-        { value: 'unknown', label: 'Not sure yet (take the placement test)' },
-        { value: 'beginner', label: 'Beginner (starting from zero)' },
-        { value: 'elementary', label: 'Upper beginner (elementary)' },
-        { value: 'intermediate', label: 'Intermediate' },
-        { value: 'advanced', label: 'Advanced' },
+        { value: 'holiday-monthly', label: 'Register for Holiday / Monthly Program' },
+        {
+          value: 'other-program',
+          label: 'Inquire about Other Programs (Job / Kid / Private / Micro Teaching)',
+        },
+        { value: 'schedule-location', label: 'Ask about Class Schedule & Branch Location' },
       ],
     },
     footer: {
       summary:
-        'HASHTAG is an English course built around face-to-face classes, small groups, and open pricing.',
+        'HASHTAG is an offline English course offering Holiday Programs, Monthly Programs, and specialized classes, with Module, T-shirt, and Camp included on main packages.',
       navigationHeading: 'Navigation',
       contactHeading: 'Branch & Contact',
       addressLabel: 'Classroom address',
-      contactLabel: 'Admin contact',
+      contactLabel: 'Contact Person (WA)',
       hoursLabel: 'Opening hours',
     },
   },
 }
 
 export function getSiteContent(lang: Lang): SiteContentBundle {
-  return CONTENT_BY_LANG[lang]
+  return SITE_CONTENT[lang]
 }
-
-export const SITE_INFO = CONTENT_BY_LANG.id.siteInfo
-export const NAV_LINKS = CONTENT_BY_LANG.id.navbar.links
-export const HERO_CONTENT = CONTENT_BY_LANG.id.hero
-export const OFFLINE_METHOD_CONTENT = CONTENT_BY_LANG.id.offlineMethod
-export const PRICING_SECTION_CONTENT = CONTENT_BY_LANG.id.pricingSection
-export const SCHEDULE_FLOW_CONTENT = CONTENT_BY_LANG.id.scheduleFlow
-export const FAQ_SECTION_CONTENT = CONTENT_BY_LANG.id.faq
-export const BOOKING_SECTION_CONTENT = CONTENT_BY_LANG.id.booking

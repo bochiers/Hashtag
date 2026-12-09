@@ -52,12 +52,25 @@ export function Footer() {
             </h3>
             <dl className="space-y-2 text-sm text-[var(--color-muted)]">
               <div>
-                <dt className="text-xs font-medium text-[var(--color-ink)]">{footer.addressLabel}</dt>
+                <dt className="text-xs font-medium text-[var(--color-ink)]">
+                  {footer.addressLabel}
+                </dt>
                 <dd>{siteInfo.addressPlaceholder}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-[var(--color-ink)]">{footer.contactLabel}</dt>
-                <dd>{siteInfo.contactPlaceholder}</dd>
+                <dt className="text-xs font-medium text-[var(--color-ink)]">
+                  {footer.contactLabel}
+                </dt>
+                <dd>
+                  <a
+                    href={siteInfo.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-mono font-semibold text-[var(--color-accent)] hover:underline"
+                  >
+                    {siteInfo.whatsappNumber}
+                  </a>
+                </dd>
               </div>
               <div>
                 <dt className="text-xs font-medium text-[var(--color-ink)]">{footer.hoursLabel}</dt>

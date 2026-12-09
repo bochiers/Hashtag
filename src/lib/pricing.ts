@@ -1,280 +1,143 @@
 import type {
-  ClassFormat,
-  DurationMonths,
+  DurationUnit,
+  OtherProgramId,
+  PackageId,
   PriceBreakdown,
-  PricingConfig,
-  PricingParams,
-  SessionsPerWeek,
+  ProgramOptionId,
 } from '@/types/course'
-import type { Lang } from '@/types/i18n'
 
-/**
- * Konfigurasi baseline harga dinamis HASHTAG.
- * Sinkron dengan docs/product-spec.md Section 3:
- * - Small Group: 1.0x
- * - Semi-Private: 1.5x
- * - Private 1-on-1: 2.2x
- * - Diskon durasi: 1 bulan 0%, 3 bulan 10%, 6 bulan 15%
- * - Asumsi: 4 minggu efektif per bulan, pembulatan Rp 500
- */
-export const DEFAULT_PRICING_CONFIG: PricingConfig = {
-  formatMultiplier: {
-    group: 1.0,
-    'semi-private': 1.5,
-    private: 2.2,
-  },
-  durationDiscountRate: {
-    1: 0,
-    3: 0.1,
-    6: 0.15,
-  },
-  weeksPerMonth: 4,
-  roundingStep: 500,
-}
+export const OFFICIAL_WHATSAPP_NUMBER = '+62 857-9024-0414'
+export const OFFICIAL_WHATSAPP_WA_ID = '6285790240414'
+export const OFFICIAL_WHATSAPP_BASE_URL = `https://wa.me/${OFFICIAL_WHATSAPP_WA_ID}`
 
-export interface ClassFormatMeta {
-  label: string
-  capacityLabel: string
-  summary: string
-}
+export const MIN_PARTICIPANTS = 1
+export const MAX_PARTICIPANTS = 10
 
-export interface DurationMeta {
-  label: string
-  shortLabel: string
-  note: string
-}
-
-export interface SessionsPerWeekMeta {
-  label: string
-  shortLabel: string
-  detail: string
-}
-
-const CLASS_FORMAT_META_BY_LANG: Record<Lang, Record<ClassFormat, ClassFormatMeta>> = {
-  id: {
-    group: {
-      label: 'Small Group',
-      capacityLabel: 'Maks. 6 orang',
-      summary: 'Belajar bersama teman selevel dengan porsi latihan bicara seimbang.',
-    },
-    'semi-private': {
-      label: 'Semi-Private',
-      capacityLabel: '2-3 orang',
-      summary: 'Cocok untuk mendaftar bersama rekan kerja, pasangan, atau sahabat.',
-    },
-    private: {
-      label: 'Private 1-on-1',
-      capacityLabel: '1 orang',
-      summary: 'Satu pengajar khusus untuk satu peserta dengan jadwal lebih luwes.',
-    },
-  },
-  en: {
-    group: {
-      label: 'Small Group',
-      capacityLabel: 'Max. 6 people',
-      summary: 'Learn with classmates at your level, with an even share of speaking practice.',
-    },
-    'semi-private': {
-      label: 'Semi-Private',
-      capacityLabel: '2-3 people',
-      summary: 'A good fit if you sign up with a coworker, partner, or close friend.',
-    },
-    private: {
-      label: 'Private 1-on-1',
-      capacityLabel: '1 person',
-      summary: 'One teacher dedicated to one student, with a more flexible schedule.',
-    },
-  },
-}
-
-const DURATION_META_BY_LANG: Record<Lang, Record<DurationMonths, DurationMeta>> = {
-  id: {
-    1: { label: '1 Bulan', shortLabel: '1 bln', note: 'Tanpa ikatan panjang' },
-    3: { label: '3 Bulan', shortLabel: '3 bln', note: 'Hemat 10%' },
-    6: { label: '6 Bulan', shortLabel: '6 bln', note: 'Hemat 15%' },
-  },
-  en: {
-    1: { label: '1 Month', shortLabel: '1 mo', note: 'No long commitment' },
-    3: { label: '3 Months', shortLabel: '3 mo', note: 'Save 10%' },
-    6: { label: '6 Months', shortLabel: '6 mo', note: 'Save 15%' },
-  },
-}
-
-const SESSIONS_PER_WEEK_META_BY_LANG: Record<Lang, Record<SessionsPerWeek, SessionsPerWeekMeta>> = {
-  id: {
-    2: {
-      label: '2x / minggu',
-      shortLabel: '2x/mgg',
-      detail: '8 sesi per bulan (90 menit per sesi)',
-    },
-    3: {
-      label: '3x / minggu',
-      shortLabel: '3x/mgg',
-      detail: '12 sesi per bulan (90 menit per sesi)',
-    },
-  },
-  en: {
-    2: {
-      label: '2x / week',
-      shortLabel: '2x/wk',
-      detail: '8 sessions per month (90 minutes each)',
-    },
-    3: {
-      label: '3x / week',
-      shortLabel: '3x/wk',
-      detail: '12 sessions per month (90 minutes each)',
-    },
-  },
-}
-
-export const CLASS_FORMAT_META = CLASS_FORMAT_META_BY_LANG.id
-export const DURATION_META = DURATION_META_BY_LANG.id
-export const SESSIONS_PER_WEEK_META = SESSIONS_PER_WEEK_META_BY_LANG.id
-
-export function getClassFormatMeta(lang: Lang): Record<ClassFormat, ClassFormatMeta> {
-  return CLASS_FORMAT_META_BY_LANG[lang]
-}
-
-export function getDurationMeta(lang: Lang): Record<DurationMonths, DurationMeta> {
-  return DURATION_META_BY_LANG[lang]
-}
-
-export function getSessionsPerWeekMeta(lang: Lang): Record<SessionsPerWeek, SessionsPerWeekMeta> {
-  return SESSIONS_PER_WEEK_META_BY_LANG[lang]
+export interface PackageRateConfig {
+  id: PackageId
+  track: 'holiday' | 'monthly'
+  unitCount: number
+  unitType: DurationUnit
+  officialPrice: number
+  baselineSingleUnitPrice: number
 }
 
 /**
- * Memformat jam slot HH:mm sesuai konvensi lokal:
- * - ID memakai titik (09.00)
- * - EN memakai titik dua (09:00)
+ * Harga resmi dari brosur HASHTAG (per 1 peserta, sudah termasuk Modul, Kaos, Camp).
  */
-export function formatTimeByLang(hhmm: string, lang: Lang): string {
-  return lang === 'id' ? hhmm.replace(':', '.') : hhmm.replace('.', ':')
+export const OFFICIAL_PACKAGE_RATES: Record<PackageId, PackageRateConfig> = {
+  'holiday-1w': {
+    id: 'holiday-1w',
+    track: 'holiday',
+    unitCount: 1,
+    unitType: 'week',
+    officialPrice: 400_000,
+    baselineSingleUnitPrice: 400_000,
+  },
+  'holiday-2w': {
+    id: 'holiday-2w',
+    track: 'holiday',
+    unitCount: 2,
+    unitType: 'week',
+    officialPrice: 750_000,
+    baselineSingleUnitPrice: 400_000,
+  },
+  'monthly-1m': {
+    id: 'monthly-1m',
+    track: 'monthly',
+    unitCount: 1,
+    unitType: 'month',
+    officialPrice: 1_050_000,
+    baselineSingleUnitPrice: 1_050_000,
+  },
+  'monthly-2m': {
+    id: 'monthly-2m',
+    track: 'monthly',
+    unitCount: 2,
+    unitType: 'month',
+    officialPrice: 1_900_000,
+    baselineSingleUnitPrice: 1_050_000,
+  },
+  'monthly-3m': {
+    id: 'monthly-3m',
+    track: 'monthly',
+    unitCount: 3,
+    unitType: 'month',
+    officialPrice: 2_600_000,
+    baselineSingleUnitPrice: 1_050_000,
+  },
 }
 
-export function formatSlotTimeRange(startTime: string, endTime: string, lang: Lang): string {
-  return `${formatTimeByLang(startTime, lang)} - ${formatTimeByLang(endTime, lang)}`
+const PACKAGE_ID_SET = new Set<string>(Object.keys(OFFICIAL_PACKAGE_RATES))
+
+const OTHER_PROGRAM_ID_SET = new Set<OtherProgramId>([
+  'speaking-for-job',
+  'english-for-kid',
+  'private-class',
+  'micro-teaching',
+])
+
+export function isOfficialPackageId(id: string): id is PackageId {
+  return PACKAGE_ID_SET.has(id)
 }
 
-const rupiahFormatter = new Intl.NumberFormat('id-ID', {
-  style: 'currency',
-  currency: 'IDR',
-  maximumFractionDigits: 0,
-})
+export function isOtherProgramId(id: string): id is OtherProgramId {
+  return OTHER_PROGRAM_ID_SET.has(id as OtherProgramId)
+}
 
-const compactRupiahFormatter = new Intl.NumberFormat('id-ID', {
-  maximumFractionDigits: 1,
-})
+export function isValidProgramOptionId(id: string): id is ProgramOptionId {
+  return isOfficialPackageId(id) || isOtherProgramId(id)
+}
 
-/**
- * Format angka Rupiah dengan Intl.NumberFormat('id-ID') di kedua bahasa
- * agar konsisten dengan kuotasi admin HASHTAG.
- */
-export function formatRupiah(amount: number, options?: { compact?: boolean }): string {
-  const safeAmount = Number.isFinite(amount) ? Math.max(0, Math.round(amount)) : 0
-
-  if (options?.compact) {
-    if (safeAmount >= 1_000_000) {
-      return `Rp${compactRupiahFormatter.format(safeAmount / 1_000_000)} jt`
-    }
-    if (safeAmount >= 1_000) {
-      return `Rp${compactRupiahFormatter.format(safeAmount / 1_000)} rb`
-    }
+export function clampParticipants(value: number): number {
+  if (!Number.isFinite(value)) {
+    return MIN_PARTICIPANTS
   }
-
-  return rupiahFormatter.format(safeAmount).replace(/\u00a0/g, ' ')
-}
-
-export function formatDiscountPercent(rate: number): string {
-  if (!Number.isFinite(rate) || rate <= 0) return '0%'
-  return `${Math.round(rate * 100)}%`
-}
-
-export function roundToStep(amount: number, step: number): number {
-  if (!Number.isFinite(amount) || amount <= 0) return 0
-  if (!Number.isFinite(step) || step <= 1) return Math.round(amount)
-  return Math.round(amount / step) * step
-}
-
-export function calculateTotalSessions(
-  params: Pick<PricingParams, 'durationMonths' | 'sessionsPerWeek'>,
-  weeksPerMonth: number = DEFAULT_PRICING_CONFIG.weeksPerMonth,
-): number {
-  const safeMonths = Math.max(1, params.durationMonths)
-  const safeWeekly = Math.max(1, params.sessionsPerWeek)
-  const safeWeeks = Math.max(1, weeksPerMonth)
-  return safeMonths * safeWeekly * safeWeeks
+  const rounded = Math.round(value)
+  return Math.max(MIN_PARTICIPANTS, Math.min(MAX_PARTICIPANTS, rounded))
 }
 
 /**
- * Pure calculation engine untuk harga kursus offline HASHTAG.
- * Urutan hitung:
- * 1. pricePerSession = roundToStep(basePricePerSession * formatMultiplier, roundingStep)
- * 2. subtotal = pricePerSession * totalSessions
- * 3. discountAmount = roundToStep(subtotal * discountRate, roundingStep)
- * 4. total = Math.max(0, subtotal - discountAmount)
+ * Menghitung total biaya, penghematan dibanding paket 1 unit, serta rata-rata per minggu/bulan.
  */
-export function calculatePrice(
-  basePricePerSession: number,
-  params: PricingParams,
-  config: PricingConfig = DEFAULT_PRICING_CONFIG,
+export function calculatePackageBreakdown(
+  packageId: PackageId,
+  participants = 1,
 ): PriceBreakdown {
-  const safeBase = Number.isFinite(basePricePerSession) ? Math.max(0, basePricePerSession) : 0
-  const formatMultiplier = config.formatMultiplier[params.classFormat] ?? 1
-  const discountRate = config.durationDiscountRate[params.durationMonths] ?? 0
-  const totalSessions = calculateTotalSessions(params, config.weeksPerMonth)
-
-  const pricePerSession = roundToStep(safeBase * formatMultiplier, config.roundingStep)
-  const subtotal = pricePerSession * totalSessions
-  const discountAmount = roundToStep(subtotal * discountRate, config.roundingStep)
-  const total = Math.max(0, subtotal - discountAmount)
-  const effectivePricePerSession =
-    totalSessions > 0 ? Math.round(total / totalSessions) : pricePerSession
-  const monthlyEquivalent =
-    params.durationMonths > 0 ? Math.round(total / params.durationMonths) : total
+  const rate = OFFICIAL_PACKAGE_RATES[packageId]
+  const safeParticipants = clampParticipants(participants)
+  const unitPrice = rate.officialPrice
+  const totalPrice = unitPrice * safeParticipants
+  const baselineUnitTotal = rate.baselineSingleUnitPrice * rate.unitCount
+  const savingsPerPerson = Math.max(0, baselineUnitTotal - unitPrice)
+  const totalSavings = savingsPerPerson * safeParticipants
+  const equivalentPerUnit = Math.round(unitPrice / rate.unitCount)
 
   return {
-    params,
-    totalSessions,
-    basePricePerSession: safeBase,
-    formatMultiplier,
-    pricePerSession,
-    subtotal,
-    discountRate,
-    discountAmount,
-    total,
-    effectivePricePerSession,
-    monthlyEquivalent,
+    packageId: rate.id,
+    track: rate.track,
+    participants: safeParticipants,
+    unitPrice,
+    totalPrice,
+    baselineUnitTotal,
+    savingsPerPerson,
+    totalSavings,
+    equivalentPerUnit,
+    unitType: rate.unitType,
   }
 }
 
 /**
- * Menjaga parameter tetap valid saat user berpindah antar paket
- * yang memiliki batasan format/durasi/intensitas berbeda.
+ * Nominal Rupiah tetap menggunakan pemisah ribuan titik (`id-ID`) di ID dan EN
+ * agar persis sama dengan nominal resmi brosur dan penawaran admin WhatsApp.
  */
-export function clampPricingParams(
-  current: PricingParams,
-  constraints: {
-    allowedFormats: readonly ClassFormat[]
-    allowedDurations: readonly DurationMonths[]
-    allowedSessionsPerWeek: readonly SessionsPerWeek[]
-  },
-): PricingParams {
-  const classFormat = constraints.allowedFormats.includes(current.classFormat)
-    ? current.classFormat
-    : (constraints.allowedFormats[0] ?? 'group')
+export function formatRupiah(amount: number): string {
+  const formatted = new Intl.NumberFormat('id-ID', {
+    maximumFractionDigits: 0,
+  }).format(Math.round(amount))
+  return `Rp ${formatted}`
+}
 
-  const durationMonths = constraints.allowedDurations.includes(current.durationMonths)
-    ? current.durationMonths
-    : (constraints.allowedDurations[0] ?? 1)
-
-  const sessionsPerWeek = constraints.allowedSessionsPerWeek.includes(current.sessionsPerWeek)
-    ? current.sessionsPerWeek
-    : (constraints.allowedSessionsPerWeek[0] ?? 2)
-
-  return {
-    classFormat,
-    durationMonths,
-    sessionsPerWeek,
-  }
+export function buildWhatsAppUrl(message: string): string {
+  return `${OFFICIAL_WHATSAPP_BASE_URL}?text=${encodeURIComponent(message)}`
 }

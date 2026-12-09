@@ -15,88 +15,77 @@ import {
 } from '@/components/sections'
 import { LanguageProvider } from '@/context/LanguageContext'
 import { useLanguage } from '@/context/language-store'
-import { getCourses, getScheduleSlots } from '@/data/courses'
+import { getOfficialPackages, getOtherPrograms } from '@/data/courses'
 import { getSiteContent } from '@/data/siteContent'
 import { useBookingForm } from '@/hooks/useBookingForm'
-import { calculatePrice, clampPricingParams } from '@/lib/pricing'
-import type { Course, CourseId, PricingParams } from '@/types/course'
+import { calculatePackageBreakdown, isOfficialPackageId } from '@/lib/pricing'
+import type {
+  OtherProgramId,
+  PackageId,
+  ProgramOptionId,
+  ProgramTrack,
+} from '@/types/course'
 
 function HashtagLandingPage() {
   const { lang } = useLanguage()
-  const courses = useMemo(() => getCourses(lang), [lang])
-  const scheduleSlots = useMemo(() => getScheduleSlots(lang), [lang])
+  const officialPackages = useMemo(() => getOfficialPackages(lang), [lang])
+  const otherPrograms = useMemo(() => getOtherPrograms(lang), [lang])
   const { navbar } = getSiteContent(lang)
 
-  const initialCourse = courses[1] ?? courses[0]
-
-  const [selectedCourseId, setSelectedCourseId] = useState<CourseId>(initialCourse.id)
-  const [pricingParams, setPricingParams] = useState<PricingParams>(initialCourse.defaultParams)
-  const [syllabusCourseId, setSyllabusCourseId] = useState<CourseId | null>(null)
+  const [selectedTrack, setSelectedTrack] = useState<ProgramTrack>('monthly')
+  const [selectedPackageId, setSelectedPackageId] = useState<PackageId>('monthly-1m')
+  const [selectedOtherId, setSelectedOtherId] = useState<OtherProgramId>('speaking-for-job')
+  const [participants, setParticipants] = useState<number>(1)
+  const [materialsDrawerOpen, setMaterialsDrawerOpen] = useState(false)
   const [hasAppliedFromCalculator, setHasAppliedFromCalculator] = useState(false)
 
-  const syllabusCourse = useMemo(
-    () => (syllabusCourseId ? courses.find((c) => c.id === syllabusCourseId) ?? null : null),
-    [courses, syllabusCourseId],
-  )
+  const resolveProgramSummary = useCallback(
+    (programId: ProgramOptionId, count: number) => {
+      if (isOfficialPackageId(programId)) {
+        const pkg = officialPackages.find((item) => item.id === programId)
+        if (!pkg) return null
+        const breakdown = calculatePackageBreakdown(pkg.id, count)
+        return {
+          programName: `${pkg.name} (${pkg.includedItems.join(', ')})`,
+          quotedTotal: breakdown.totalPrice,
+        }
+      }
 
-  const resolveCourseSummary = useCallback(
-    (courseId: CourseId, pricing: PricingParams, scheduleSlotId: string) => {
-      const course = courses.find((item) => item.id === courseId)
-      if (!course) return null
-      const breakdown = calculatePrice(course.basePricePerSession, pricing)
-      const matchedSlot = scheduleSlots.find((slot) => slot.id === scheduleSlotId)
+      const other = otherPrograms.find((item) => item.id === programId)
+      if (!other) return null
       return {
-        courseName: course.name,
-        quotedTotal: breakdown.total,
-        scheduleSlotLabel: matchedSlot?.label,
+        programName: other.name,
+        quotedTotal: null,
       }
     },
-    [courses, scheduleSlots],
+    [officialPackages, otherPrograms],
   )
 
   const booking = useBookingForm({
     lang,
-    initialCourseId: initialCourse.id,
-    initialPricing: initialCourse.defaultParams,
-    resolveCourseSummary,
+    initialProgramId: 'monthly-1m',
+    initialParticipants: 1,
+    resolveProgramSummary,
   })
 
-  const handleSelectCourseId = useCallback(
-    (nextCourseId: CourseId) => {
-      const nextCourse = courses.find((course) => course.id === nextCourseId) ?? courses[0]
-      setSelectedCourseId(nextCourse.id)
-      setPricingParams((prev) =>
-        clampPricingParams(prev, {
-          allowedFormats: nextCourse.allowedFormats,
-          allowedDurations: nextCourse.allowedDurations,
-          allowedSessionsPerWeek: nextCourse.allowedSessionsPerWeek,
-        }),
-      )
+  const handleSelectTrack = useCallback(
+    (track: ProgramTrack) => {
+      setSelectedTrack(track)
+      if (track === 'holiday' && !selectedPackageId.startsWith('holiday-')) {
+        setSelectedPackageId('holiday-2w')
+      } else if (track === 'monthly' && !selectedPackageId.startsWith('monthly-')) {
+        setSelectedPackageId('monthly-1m')
+      }
     },
-    [courses],
-  )
-
-  const handleChangeParams = useCallback(
-    (next: PricingParams) => {
-      const activeCourse = courses.find((course) => course.id === selectedCourseId) ?? courses[0]
-      setPricingParams(
-        clampPricingParams(next, {
-          allowedFormats: activeCourse.allowedFormats,
-          allowedDurations: activeCourse.allowedDurations,
-          allowedSessionsPerWeek: activeCourse.allowedSessionsPerWeek,
-        }),
-      )
-    },
-    [courses, selectedCourseId],
+    [selectedPackageId],
   )
 
   const handleApplyToBooking = useCallback(
-    (course: Course, params: PricingParams) => {
-      booking.applyCourseSelection({
-        courseId: course.id,
-        classFormat: params.classFormat,
-        durationMonths: params.durationMonths,
-        sessionsPerWeek: params.sessionsPerWeek,
+    (programId: ProgramOptionId, count: number, track: ProgramTrack) => {
+      booking.applyProgramSelection({
+        programId,
+        participants: count,
+        intent: track === 'other' ? 'other-program' : 'holiday-monthly',
       })
       setHasAppliedFromCalculator(true)
 
@@ -106,25 +95,15 @@ function HashtagLandingPage() {
     [booking],
   )
 
-  const handleSelectFromDrawer = useCallback(
-    (course: Course) => {
-      setSelectedCourseId(course.id)
-      const clamped = clampPricingParams(pricingParams, {
-        allowedFormats: course.allowedFormats,
-        allowedDurations: course.allowedDurations,
-        allowedSessionsPerWeek: course.allowedSessionsPerWeek,
-      })
-      setPricingParams(clamped)
-      booking.applyCourseSelection({
-        courseId: course.id,
-        classFormat: clamped.classFormat,
-        durationMonths: clamped.durationMonths,
-        sessionsPerWeek: clamped.sessionsPerWeek,
-      })
-      setHasAppliedFromCalculator(true)
-    },
-    [booking, pricingParams],
-  )
+  const activePackage =
+    officialPackages.find((pkg) => pkg.id === selectedPackageId) ?? officialPackages[0]
+  const activeOther =
+    otherPrograms.find((item) => item.id === selectedOtherId) ?? otherPrograms[0]
+
+  const drawerActiveLabel =
+    selectedTrack === 'other' ? activeOther.name : activePackage.name
+  const drawerActivePrice =
+    selectedTrack === 'other' ? null : activePackage.officialPrice
 
   return (
     <MotionConfig reducedMotion="user">
@@ -143,11 +122,15 @@ function HashtagLandingPage() {
           <HeroSection />
           <OfflineMethodSection />
           <PricingWorkbenchSection
-            selectedCourseId={selectedCourseId}
-            pricingParams={pricingParams}
-            onSelectCourseId={handleSelectCourseId}
-            onChangeParams={handleChangeParams}
-            onOpenSyllabus={(course) => setSyllabusCourseId(course.id)}
+            selectedTrack={selectedTrack}
+            selectedPackageId={selectedPackageId}
+            selectedOtherId={selectedOtherId}
+            participants={participants}
+            onSelectTrack={handleSelectTrack}
+            onSelectPackageId={setSelectedPackageId}
+            onSelectOtherId={setSelectedOtherId}
+            onChangeParticipants={setParticipants}
+            onOpenMaterialsDrawer={() => setMaterialsDrawerOpen(true)}
             onApplyToBooking={handleApplyToBooking}
           />
           <ScheduleFlowSection />
@@ -161,10 +144,18 @@ function HashtagLandingPage() {
         <Footer />
 
         <SyllabusDrawer
-          course={syllabusCourse}
-          open={Boolean(syllabusCourse)}
-          onClose={() => setSyllabusCourseId(null)}
-          onSelectCourse={handleSelectFromDrawer}
+          open={materialsDrawerOpen}
+          activeLabel={drawerActiveLabel}
+          activePrice={drawerActivePrice}
+          isOtherProgram={selectedTrack === 'other'}
+          onClose={() => setMaterialsDrawerOpen(false)}
+          onSelectActive={() =>
+            handleApplyToBooking(
+              selectedTrack === 'other' ? activeOther.id : activePackage.id,
+              participants,
+              selectedTrack,
+            )
+          }
         />
       </div>
     </MotionConfig>

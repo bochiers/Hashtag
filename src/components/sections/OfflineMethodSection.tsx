@@ -4,6 +4,7 @@ import { ChatsCircle, Notebook } from '@phosphor-icons/react'
 
 import { ParallaxLayer } from '@/components/motion'
 import { useLanguage } from '@/context/language-store'
+import { getCoreMaterials } from '@/data/courses'
 import { getSiteContent } from '@/data/siteContent'
 import { usePointerSheen } from '@/hooks/usePointerSheen'
 import { cn } from '@/lib/utils'
@@ -13,6 +14,7 @@ const EASE_OUT = [0.23, 1, 0.32, 1] as const
 export function OfflineMethodSection() {
   const { lang } = useLanguage()
   const { offlineMethod } = getSiteContent(lang)
+  const coreMaterials = getCoreMaterials(lang)
   const reduceMotion = useReducedMotion()
   const sheen = usePointerSheen()
   const photoFrameRef = useRef<HTMLDivElement>(null)
@@ -101,7 +103,7 @@ export function OfflineMethodSection() {
                 className="relative flex flex-wrap items-baseline gap-x-6 gap-y-2 border-b border-[var(--color-accent)]/15 pb-5"
               >
                 <div>
-                  <p className="font-mono text-2xl font-medium tabular-nums text-[var(--color-accent)] sm:text-3xl">
+                  <p className="font-mono text-xl font-medium tabular-nums text-[var(--color-accent)] sm:text-2xl">
                     {offlineMethod.metrics.capacityValue}
                   </p>
                   <p className="text-xs font-medium text-[var(--color-muted)]">
@@ -109,7 +111,7 @@ export function OfflineMethodSection() {
                   </p>
                 </div>
                 <div>
-                  <p className="font-mono text-2xl font-medium tabular-nums text-[var(--color-accent)] sm:text-3xl">
+                  <p className="font-mono text-xl font-medium tabular-nums text-[var(--color-accent)] sm:text-2xl">
                     {offlineMethod.metrics.durationValue}
                   </p>
                   <p className="text-xs font-medium text-[var(--color-muted)]">
@@ -172,6 +174,34 @@ export function OfflineMethodSection() {
               </p>
             </div>
           </motion.article>
+        </div>
+
+        {/* 12-Column Ruled Curriculum Index (Section 5.8B): 0 card clutter, zero text parallax. */}
+        <div className="border-t border-[var(--color-border)] pt-10 mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+          <div className="lg:col-span-4 space-y-2.5">
+            <h3 className="text-xl font-semibold leading-snug tracking-[-0.015em] text-[var(--color-ink)]">
+              {offlineMethod.coreMaterialsTitle}
+            </h3>
+            <p className="max-w-[38ch] text-sm leading-relaxed text-[var(--color-muted)]">
+              {offlineMethod.coreMaterialsSubtitle}
+            </p>
+          </div>
+
+          <ol className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8">
+            {coreMaterials.map((material) => (
+              <li
+                key={material.number}
+                className="flex items-baseline gap-2.5 border-b border-[var(--color-border)] py-3.5"
+              >
+                <span className="w-6 shrink-0 font-mono text-xs font-medium tabular-nums text-[var(--color-accent)]">
+                  {material.number}
+                </span>
+                <span className="text-sm md:text-base font-medium text-[var(--color-ink)]">
+                  {material.name}
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>

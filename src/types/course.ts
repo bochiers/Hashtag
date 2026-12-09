@@ -1,116 +1,78 @@
 /**
- * Domain types untuk kursus HASHTAG (kelas offline, harga dinamis).
+ * Domain types untuk program resmi HASHTAG (Brochure Sync V2).
  * Murni tipe: tidak ada runtime code (aman untuk `erasableSyntaxOnly`).
  */
 
-/** Format kelas tatap muka. Berpengaruh langsung ke harga per sesi. */
-export type ClassFormat = 'group' | 'semi-private' | 'private'
+export type ProgramTrack = 'holiday' | 'monthly' | 'other'
 
-/** Durasi paket dalam bulan. Paket lebih panjang mendapat diskon. */
-export type DurationMonths = 1 | 3 | 6
+export type PackageId =
+  | 'holiday-1w'
+  | 'holiday-2w'
+  | 'monthly-1m'
+  | 'monthly-2m'
+  | 'monthly-3m'
 
-/** Frekuensi pertemuan per minggu. */
-export type SessionsPerWeek = 2 | 3
+export type OtherProgramId =
+  | 'speaking-for-job'
+  | 'english-for-kid'
+  | 'private-class'
+  | 'micro-teaching'
 
-/** ID paket bersifat string agar data di `src/data/courses.ts` mudah ditambah. */
-export type CourseId = string
+export type ProgramOptionId = PackageId | OtherProgramId
 
-export type CourseLevel =
-  | 'beginner'
-  | 'elementary'
-  | 'intermediate'
-  | 'upper-intermediate'
-  | 'advanced'
-  | 'all-levels'
+export type DurationUnit = 'week' | 'month'
 
-/** Level yang diisi calon murid di form; `unknown` = belum tahu, ikut placement test. */
-export type StudentLevel = 'unknown' | 'beginner' | 'elementary' | 'intermediate' | 'advanced'
+export type EnrollmentIntent = 'holiday-monthly' | 'other-program' | 'schedule-location'
 
-export type EnrollmentIntent = 'trial-class' | 'placement-test' | 'consultation'
+export type StudyTimePreference = 'flexible' | 'morning' | 'afternoon' | 'evening' | 'weekend'
 
-/** Parameter dinamis yang memengaruhi harga. */
-export interface PricingParams {
-  classFormat: ClassFormat
-  durationMonths: DurationMonths
-  sessionsPerWeek: SessionsPerWeek
+export interface OfficialPackage {
+  id: PackageId
+  track: 'holiday' | 'monthly'
+  name: string
+  durationLabel: string
+  durationShortLabel: string
+  unitCount: number
+  unitType: DurationUnit
+  officialPrice: number
+  baselineSingleUnitPrice: number
+  includedItems: string[]
+  tagline: string
+  description: string
 }
 
-/**
- * Konfigurasi harga terpusat. Semua angka bisa diubah tanpa menyentuh logika.
- * Seluruh nilai uang dalam Rupiah (integer).
- */
-export interface PricingConfig {
-  /** Pengali harga per sesi berdasarkan format kelas. */
-  formatMultiplier: Record<ClassFormat, number>
-  /** Diskon (0 sampai 1) berdasarkan durasi paket. */
-  durationDiscountRate: Record<DurationMonths, number>
-  /** Jumlah minggu per bulan yang dihitung untuk total sesi. */
-  weeksPerMonth: number
-  /** Pembulatan ke kelipatan ini (Rp). Contoh 1000. */
-  roundingStep: number
-}
-
-/** Hasil kalkulasi harga, siap ditampilkan ke UI. */
-export interface PriceBreakdown {
-  params: PricingParams
-  totalSessions: number
-  /** Harga dasar per sesi paket (sebelum pengali format). */
-  basePricePerSession: number
-  formatMultiplier: number
-  /** Harga per sesi setelah pengali format, sebelum diskon. */
-  pricePerSession: number
-  subtotal: number
-  discountRate: number
-  discountAmount: number
-  total: number
-  /** Harga per sesi efektif setelah diskon. */
-  effectivePricePerSession: number
-  /** Total dibagi jumlah bulan, untuk perbandingan antar durasi. */
-  monthlyEquivalent: number
-}
-
-export interface SyllabusModule {
-  id: string
-  title: string
-  /** Jumlah sesi pada modul ini (dihitung dari jadwal 1 bulan, 2x seminggu). */
-  sessions: number
-  focus: string[]
-  outcome: string
-}
-
-export interface ScheduleSlot {
-  id: string
-  /** 0 = Minggu ... 6 = Sabtu */
-  days: number[]
-  daySummary: string
-  /** Format 24 jam "HH.mm - HH.mm" */
-  startTime: string
-  endTime: string
-  label: string
-  audience: string
-  /** Format kelas yang tersedia pada slot ini. */
-  formats: ClassFormat[]
-}
-
-export interface Course {
-  id: CourseId
+export interface OtherProgram {
+  id: OtherProgramId
+  track: 'other'
   name: string
   tagline: string
   description: string
-  level: CourseLevel
-  levelLabel: string
-  /** Harga dasar per sesi (Rp) untuk format Small Group, sebelum pengali & diskon. */
-  basePricePerSession: number
-  sessionDurationMinutes: number
-  allowedFormats: ClassFormat[]
-  allowedDurations: DurationMonths[]
-  allowedSessionsPerWeek: SessionsPerWeek[]
-  /** Pilihan awal di kalkulator. */
-  defaultParams: PricingParams
-  skills: string[]
-  outcomes: string[]
-  syllabus: SyllabusModule[]
-  scheduleSlotIds: string[]
+  priceLabel: string
+  highlights: string[]
+}
+
+export interface CoreMaterial {
+  number: string
+  name: string
+  description: string
+}
+
+export interface StudyTimeOption {
+  value: StudyTimePreference
+  label: string
+}
+
+export interface PriceBreakdown {
+  packageId: PackageId
+  track: 'holiday' | 'monthly'
+  participants: number
+  unitPrice: number
+  totalPrice: number
+  baselineUnitTotal: number
+  savingsPerPerson: number
+  totalSavings: number
+  equivalentPerUnit: number
+  unitType: DurationUnit
 }
 
 export interface FaqItem {
@@ -119,18 +81,14 @@ export interface FaqItem {
   answer: string
 }
 
-/** Nilai mentah form pendaftaran (semua string agar mudah dikontrol input). */
 export interface BookingFormValues {
   fullName: string
   phone: string
   email: string
   intent: EnrollmentIntent
-  courseId: CourseId
-  classFormat: ClassFormat
-  durationMonths: DurationMonths
-  sessionsPerWeek: SessionsPerWeek
-  scheduleSlotId: string
-  studentLevel: StudentLevel
+  programId: ProgramOptionId
+  participants: number
+  studyTime: StudyTimePreference
   note: string
 }
 
@@ -140,7 +98,6 @@ export type BookingFormErrors = Partial<Record<BookingFieldName, string>>
 
 export type BookingStatus = 'idle' | 'submitting' | 'success' | 'error'
 
-/** Payload final yang dikirim (atau disimpan lokal) setelah validasi lolos. */
 export interface BookingPayload {
   id: string
   submittedAt: string
@@ -148,11 +105,9 @@ export interface BookingPayload {
   phone: string
   email: string | null
   intent: EnrollmentIntent
-  courseId: CourseId
-  pricing: PricingParams
-  scheduleSlotId: string | null
-  studentLevel: StudentLevel
+  programId: ProgramOptionId
+  participants: number
+  studyTime: StudyTimePreference
   note: string | null
-  /** Total harga saat submit (Rp), null jika belum dihitung. */
   quotedTotal: number | null
 }

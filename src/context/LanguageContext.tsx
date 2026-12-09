@@ -5,26 +5,27 @@ import type { Lang } from '@/types/i18n'
 
 const STORAGE_KEY = 'hashtag.lang'
 
-const PAGE_META: Record<Lang, { title: string; description: string }> = {
-  id: {
-    title: 'HASHTAG - Kursus Bahasa Inggris Offline',
-    description:
-      'HASHTAG adalah kursus bahasa Inggris offline tatap muka di kelas kecil dengan kalkulator harga paket dinamis dan transparan.',
-  },
-  en: {
-    title: 'HASHTAG | Offline English Course',
-    description:
-      'Face-to-face English classes in small groups. Choose a program, class format, and schedule, and see the full price before you register.',
-  },
+const PAGE_TITLES: Record<Lang, string> = {
+  id: 'HASHTAG - Kursus Bahasa Inggris Offline',
+  en: 'HASHTAG | Offline English Course',
+}
+
+const META_DESCRIPTIONS: Record<Lang, string> = {
+  id: 'Kursus bahasa Inggris offline dengan Holiday Program, Monthly Program, 9 Materi Inti, serta fasilitas Modul, Kaos, dan Camp. Konsultasi dan daftar via WhatsApp +62 857-9024-0414.',
+  en: 'Offline English course with Holiday and Monthly Programs, 9 core materials, and Module, T-shirt, and Camp included. Contact +62 857-9024-0414.',
 }
 
 function readInitialLang(): Lang {
-  if (typeof window === 'undefined') return 'id'
+  if (typeof window === 'undefined') {
+    return 'id'
+  }
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY)
-    if (stored === 'id' || stored === 'en') return stored
+    if (stored === 'en' || stored === 'id') {
+      return stored
+    }
   } catch {
-    // Abaikan error storage (misal private browsing ketat)
+    // Abaikan error storage (misal mode privat yang memblokir localStorage).
   }
   return 'id'
 }
@@ -33,24 +34,23 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(readInitialLang)
 
   useEffect(() => {
-    const meta = PAGE_META[lang]
     document.documentElement.lang = lang
-    document.title = meta.title
+    document.title = PAGE_TITLES[lang]
 
-    const descriptionTag = document.querySelector('meta[name="description"]')
-    if (descriptionTag) {
-      descriptionTag.setAttribute('content', meta.description)
+    const metaDesc = document.querySelector('meta[name="description"]')
+    if (metaDesc) {
+      metaDesc.setAttribute('content', META_DESCRIPTIONS[lang])
     }
 
     try {
       window.localStorage.setItem(STORAGE_KEY, lang)
     } catch {
-      // Abaikan error storage
+      // Abaikan error storage.
     }
   }, [lang])
 
-  const setLang = useCallback((next: Lang) => {
-    setLangState((prev) => (prev === next ? prev : next))
+  const setLang = useCallback((nextLang: Lang) => {
+    setLangState(nextLang)
   }, [])
 
   const toggleLang = useCallback(() => {

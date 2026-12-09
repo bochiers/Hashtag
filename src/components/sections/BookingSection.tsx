@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { Check, CheckCircle, Copy, MapPin, Phone } from '@phosphor-icons/react'
+import { Check, CheckCircle, Copy, MapPin, WhatsappLogo } from '@phosphor-icons/react'
 
 import { AnimatedPrice, MagneticButton, ParallaxLayer } from '@/components/motion'
 import {
@@ -11,24 +11,25 @@ import {
   TextareaField,
 } from '@/components/ui'
 import { useLanguage } from '@/context/language-store'
-import { getCourses, getScheduleSlots } from '@/data/courses'
+import {
+  getOfficialPackages,
+  getOtherPrograms,
+  getStudyTimeOptions,
+} from '@/data/courses'
 import { getSiteContent } from '@/data/siteContent'
 import type { useBookingForm } from '@/hooks/useBookingForm'
 import { usePointerSheen } from '@/hooks/usePointerSheen'
 import {
-  calculatePrice,
-  getClassFormatMeta,
-  getDurationMeta,
-  getSessionsPerWeekMeta,
+  MAX_PARTICIPANTS,
+  MIN_PARTICIPANTS,
+  calculatePackageBreakdown,
+  isOfficialPackageId,
 } from '@/lib/pricing'
 import { cn } from '@/lib/utils'
 import type {
-  ClassFormat,
-  CourseId,
-  DurationMonths,
   EnrollmentIntent,
-  SessionsPerWeek,
-  StudentLevel,
+  ProgramOptionId,
+  StudyTimePreference,
 } from '@/types/course'
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
@@ -41,24 +42,25 @@ export interface BookingSectionProps {
 export function BookingSection({ booking, hasAppliedFromCalculator }: BookingSectionProps) {
   const { lang } = useLanguage()
   const { booking: bookingContent, siteInfo } = getSiteContent(lang)
-  const courses = getCourses(lang)
-  const scheduleSlots = getScheduleSlots(lang)
-  const classFormatMeta = getClassFormatMeta(lang)
-  const durationMeta = getDurationMeta(lang)
-  const sessionsPerWeekMeta = getSessionsPerWeekMeta(lang)
+  const officialPackages = getOfficialPackages(lang)
+  const otherPrograms = getOtherPrograms(lang)
+  const studyTimeOptions = getStudyTimeOptions(lang)
+
   const reduceMotion = useReducedMotion()
   const sheen = usePointerSheen()
   const bannerWrapRef = useRef<HTMLDivElement>(null)
   const [copied, setCopied] = useState(false)
 
-  const selectedCourse =
-    courses.find((item) => item.id === booking.values.courseId) ?? courses[0]
+  const selectedPackage = isOfficialPackageId(booking.values.programId)
+    ? officialPackages.find((item) => item.id === booking.values.programId) ?? officialPackages[0]
+    : null
+  const selectedOther = !selectedPackage
+    ? otherPrograms.find((item) => item.id === booking.values.programId) ?? otherPrograms[0]
+    : null
 
-  const breakdown = calculatePrice(selectedCourse.basePricePerSession, {
-    classFormat: booking.values.classFormat,
-    durationMonths: booking.values.durationMonths,
-    sessionsPerWeek: booking.values.sessionsPerWeek,
-  })
+  const breakdown = selectedPackage
+    ? calculatePackageBreakdown(selectedPackage.id, booking.values.participants)
+    : null
 
   const handleCopySummary = async () => {
     try {
@@ -70,44 +72,19 @@ export function BookingSection({ booking, hasAppliedFromCalculator }: BookingSec
     }
   }
 
-  const courseOptions = courses.map((course) => ({
-    value: course.id,
-    label: `${course.name} (${course.levelLabel})`,
-  }))
+  const holidayPackages = officialPackages.filter((pkg) => pkg.track === 'holiday')
+  const monthlyPackages = officialPackages.filter((pkg) => pkg.track === 'monthly')
 
-  const formatOptions = selectedCourse.allowedFormats.map((format) => ({
-    value: format,
-    label: `${classFormatMeta[format].label} (${classFormatMeta[format].capacityLabel})`,
-  }))
-
-  const durationOptions = selectedCourse.allowedDurations.map((months) => ({
-    value: String(months),
-    label: `${durationMeta[months].label} (${durationMeta[months].note})`,
-  }))
-
-  const frequencyOptions = selectedCourse.allowedSessionsPerWeek.map((freq) => ({
-    value: String(freq),
-    label: sessionsPerWeekMeta[freq].label,
-  }))
-
-  const scheduleOptions = [
-    { value: '', label: bookingContent.fields.schedulePlaceholderOption },
-    ...scheduleSlots.map((slot) => ({
-      value: slot.id,
-      label:
-        slot.id === 'slot-akhir-pekan'
-          ? `${slot.label} (${bookingContent.fields.weekendSlotTimeLabel})`
-          : `${slot.label} (${slot.startTime} - ${slot.endTime})`,
-    })),
-  ]
-
-  const handleCourseSelectChange = (nextCourseId: CourseId) => {
-    const nextCourse = courses.find((c) => c.id === nextCourseId) ?? courses[0]
-    booking.setField('courseId', nextCourseId)
-    if (!nextCourse.allowedFormats.includes(booking.values.classFormat)) {
-      booking.setField('classFormat', nextCourse.allowedFormats[0] ?? 'private')
-    }
-  }
+  const participantOptions = Array.from(
+    { length: MAX_PARTICIPANTS - MIN_PARTICIPANTS + 1 },
+    (_, index) => {
+      const count = MIN_PARTICIPANTS + index
+      return {
+        value: String(count),
+        label: `${count} ${bookingContent.participantUnit}`,
+      }
+    },
+  )
 
   return (
     <section
@@ -163,13 +140,12 @@ export function BookingSection({ booking, hasAppliedFromCalculator }: BookingSec
 
                 <div>
                   <p className="text-base font-semibold text-[var(--color-ink)]">
-                    {selectedCourse.name}
+                    {selectedPackage ? selectedPackage.name : selectedOther?.name}
                   </p>
                   <p className="text-xs text-[var(--color-muted)] mt-0.5">
-                    {classFormatMeta[booking.values.classFormat].label} ·{' '}
-                    {durationMeta[booking.values.durationMonths].label} ·{' '}
-                    {sessionsPerWeekMeta[booking.values.sessionsPerWeek].label} (
-                    {breakdown.totalSessions} {bookingContent.sessionUnit})
+                    {selectedPackage
+                      ? `${selectedPackage.includedItems.join(', ')} · ${booking.values.participants} ${bookingContent.participantUnit}`
+                      : `${selectedOther?.priceLabel ?? bookingContent.inquiryValueLabel} · ${booking.values.participants} ${bookingContent.participantUnit}`}
                   </p>
                 </div>
 
@@ -177,10 +153,16 @@ export function BookingSection({ booking, hasAppliedFromCalculator }: BookingSec
                   <span className="text-xs text-[var(--color-muted)]">
                     {bookingContent.estimateLabel}
                   </span>
-                  <AnimatedPrice
-                    value={breakdown.total}
-                    className="font-mono text-lg font-semibold text-[var(--color-accent)]"
-                  />
+                  {breakdown ? (
+                    <AnimatedPrice
+                      value={breakdown.totalPrice}
+                      className="font-mono text-lg font-semibold text-[var(--color-accent)]"
+                    />
+                  ) : (
+                    <span className="font-mono text-sm font-semibold text-[var(--color-accent)]">
+                      {bookingContent.inquiryValueLabel}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -196,13 +178,25 @@ export function BookingSection({ booking, hasAppliedFromCalculator }: BookingSec
                 <span>{siteInfo.addressPlaceholder}</span>
               </div>
               <div className="flex items-start gap-2.5">
-                <Phone
+                <WhatsappLogo
                   size={18}
                   weight="duotone"
                   aria-hidden="true"
                   className="mt-0.5 shrink-0 text-[var(--color-accent)]"
                 />
-                <span>{siteInfo.contactPlaceholder}</span>
+                <div>
+                  <span className="text-xs font-medium text-[var(--color-ink)] block">
+                    {bookingContent.officialWhatsappPrefix}
+                  </span>
+                  <a
+                    href={siteInfo.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-mono text-sm font-semibold text-[var(--color-accent)] hover:underline"
+                  >
+                    {siteInfo.whatsappNumber}
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -247,8 +241,18 @@ export function BookingSection({ booking, hasAppliedFromCalculator }: BookingSec
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3">
+                      <a
+                        href={booking.whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--color-accent)] px-5 text-sm font-medium text-[var(--color-accent-ink)] shadow-[var(--shadow-calm)] hover:bg-[var(--color-accent-hover)] transition-colors whitespace-nowrap"
+                      >
+                        <WhatsappLogo size={18} weight="bold" aria-hidden="true" />
+                        <span>{bookingContent.sendWhatsappLabel}</span>
+                      </a>
+
                       <Button
-                        variant="primary"
+                        variant="secondary"
                         size="md"
                         className="whitespace-nowrap"
                         onClick={handleCopySummary}
@@ -267,7 +271,7 @@ export function BookingSection({ booking, hasAppliedFromCalculator }: BookingSec
                       </Button>
 
                       <Button
-                        variant="secondary"
+                        variant="ghost"
                         size="md"
                         className="whitespace-nowrap"
                         onClick={booking.reset}
@@ -335,67 +339,73 @@ export function BookingSection({ booking, hasAppliedFromCalculator }: BookingSec
                       />
                     </div>
 
-                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                      <SelectField
-                        label={bookingContent.fields.courseLabel}
-                        required
-                        value={booking.values.courseId}
-                        onChange={(event) => handleCourseSelectChange(event.target.value)}
-                        error={booking.errors.courseId}
-                        options={courseOptions}
-                      />
-
-                      <SelectField
-                        label={bookingContent.fields.formatLabel}
-                        value={booking.values.classFormat}
-                        onChange={(event) =>
-                          booking.setField('classFormat', event.target.value as ClassFormat)
-                        }
-                        options={formatOptions}
-                      />
+                    <div className="flex flex-col gap-2">
+                      <label
+                        htmlFor="booking-program-select"
+                        className="text-sm font-medium text-[var(--color-ink)]"
+                      >
+                        {bookingContent.fields.programLabel}{' '}
+                        <span className="text-[var(--color-accent)]">*</span>
+                      </label>
+                      <select
+                        id="booking-program-select"
+                        value={booking.values.programId}
+                        onChange={(event) => {
+                          const nextId = event.target.value as ProgramOptionId
+                          booking.setField('programId', nextId)
+                          booking.setField(
+                            'intent',
+                            isOfficialPackageId(nextId) ? 'holiday-monthly' : 'other-program',
+                          )
+                        }}
+                        className="h-11 w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3.5 text-sm text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+                      >
+                        <optgroup label={bookingContent.fields.holidayGroupLabel}>
+                          {holidayPackages.map((pkg) => (
+                            <option key={pkg.id} value={pkg.id}>
+                              {pkg.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                        <optgroup label={bookingContent.fields.monthlyGroupLabel}>
+                          {monthlyPackages.map((pkg) => (
+                            <option key={pkg.id} value={pkg.id}>
+                              {pkg.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                        <optgroup label={bookingContent.fields.otherGroupLabel}>
+                          {otherPrograms.map((prog) => (
+                            <option key={prog.id} value={prog.id}>
+                              {prog.name} ({prog.priceLabel})
+                            </option>
+                          ))}
+                        </optgroup>
+                      </select>
+                      {booking.errors.programId ? (
+                        <p className="text-xs font-medium text-[var(--color-danger)]">
+                          {booking.errors.programId}
+                        </p>
+                      ) : null}
                     </div>
 
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                       <SelectField
-                        label={bookingContent.fields.durationLabel}
-                        value={String(booking.values.durationMonths)}
+                        label={bookingContent.fields.participantsLabel}
+                        value={String(booking.values.participants)}
                         onChange={(event) =>
-                          booking.setField(
-                            'durationMonths',
-                            Number(event.target.value) as DurationMonths,
-                          )
+                          booking.setField('participants', Number(event.target.value))
                         }
-                        options={durationOptions}
+                        options={participantOptions}
                       />
 
                       <SelectField
-                        label={bookingContent.fields.frequencyLabel}
-                        value={String(booking.values.sessionsPerWeek)}
+                        label={bookingContent.fields.studyTimeLabel}
+                        value={booking.values.studyTime}
                         onChange={(event) =>
-                          booking.setField(
-                            'sessionsPerWeek',
-                            Number(event.target.value) as SessionsPerWeek,
-                          )
+                          booking.setField('studyTime', event.target.value as StudyTimePreference)
                         }
-                        options={frequencyOptions}
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                      <SelectField
-                        label={bookingContent.fields.scheduleLabel}
-                        value={booking.values.scheduleSlotId}
-                        onChange={(event) => booking.setField('scheduleSlotId', event.target.value)}
-                        options={scheduleOptions}
-                      />
-
-                      <SelectField
-                        label={bookingContent.fields.levelLabel}
-                        value={booking.values.studentLevel}
-                        onChange={(event) =>
-                          booking.setField('studentLevel', event.target.value as StudentLevel)
-                        }
-                        options={bookingContent.levelOptions}
+                        options={studyTimeOptions}
                       />
                     </div>
 
@@ -416,7 +426,9 @@ export function BookingSection({ booking, hasAppliedFromCalculator }: BookingSec
                     ) : null}
 
                     <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
-                      <p className="text-xs text-[var(--color-muted)]">{bookingContent.helperText}</p>
+                      <p className="text-xs text-[var(--color-muted)]">
+                        {bookingContent.helperText}
+                      </p>
                       <MagneticButton>
                         <Button
                           type="submit"

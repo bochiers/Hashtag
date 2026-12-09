@@ -1,10 +1,12 @@
 import { useCallback, useMemo, useState } from 'react'
 
+import { getStudyTimeOptions } from '@/data/courses'
 import {
+  OFFICIAL_WHATSAPP_NUMBER,
+  buildWhatsAppUrl,
+  clampParticipants,
   formatRupiah,
-  getClassFormatMeta,
-  getDurationMeta,
-  getSessionsPerWeekMeta,
+  isValidProgramOptionId,
 } from '@/lib/pricing'
 import type {
   BookingFieldName,
@@ -12,79 +14,28 @@ import type {
   BookingFormValues,
   BookingPayload,
   BookingStatus,
-  ClassFormat,
-  CourseId,
-  DurationMonths,
   EnrollmentIntent,
-  PricingParams,
-  SessionsPerWeek,
-  StudentLevel,
+  ProgramOptionId,
+  StudyTimePreference,
 } from '@/types/course'
 import type { Lang } from '@/types/i18n'
 
-const STORAGE_KEY = 'hashtag_offline_bookings_v1'
+const STORAGE_KEY = 'hashtag.booking.submissions.v2'
 
-export interface ResolvedCourseSummary {
-  courseName: string
+export interface ProgramSummary {
+  programName: string
+  /** Total Rupiah untuk Holiday/Monthly, atau null untuk Other Programs. */
   quotedTotal: number | null
-  scheduleSlotLabel?: string
 }
 
 export interface UseBookingFormOptions {
   lang?: Lang
-  initialCourseId?: CourseId
-  initialPricing?: Partial<PricingParams>
-  initialIntent?: EnrollmentIntent
-  /** Opsional: resolver nama paket, estimasi total harga, & label slot saat submit/preview WA. */
-  resolveCourseSummary?: (
-    courseId: CourseId,
-    pricing: PricingParams,
-    scheduleSlotId: string,
-  ) => ResolvedCourseSummary | null
-}
-
-const DEFAULT_VALUES: BookingFormValues = {
-  fullName: '',
-  phone: '',
-  email: '',
-  intent: 'trial-class',
-  courseId: '',
-  classFormat: 'group',
-  durationMonths: 3,
-  sessionsPerWeek: 2,
-  scheduleSlotId: '',
-  studentLevel: 'unknown',
-  note: '',
-}
-
-const INTENT_PHRASES: Record<Lang, Record<EnrollmentIntent, string>> = {
-  id: {
-    'trial-class': 'daftar trial class offline',
-    'placement-test': 'jadwalkan placement test offline',
-    consultation: 'konsultasi program & level',
-  },
-  en: {
-    'trial-class': 'book an offline trial class',
-    'placement-test': 'schedule an offline placement test',
-    consultation: 'get advice on the right program and level',
-  },
-}
-
-const STUDENT_LEVEL_LABELS: Record<Lang, Record<StudentLevel, string>> = {
-  id: {
-    unknown: 'Belum tahu (ikut placement test)',
-    beginner: 'Pemula (dasar)',
-    elementary: 'Dasar lanjut (elementary)',
-    intermediate: 'Menengah (intermediate)',
-    advanced: 'Lanjutan (advanced)',
-  },
-  en: {
-    unknown: 'Not sure yet (take the placement test)',
-    beginner: 'Beginner (starting from zero)',
-    elementary: 'Upper beginner (elementary)',
-    intermediate: 'Intermediate',
-    advanced: 'Advanced',
-  },
+  initialProgramId: ProgramOptionId
+  initialParticipants?: number
+  resolveProgramSummary: (
+    programId: ProgramOptionId,
+    participants: number,
+  ) => ProgramSummary | null
 }
 
 const VALIDATION_MESSAGES: Record<
@@ -96,9 +47,9 @@ const VALIDATION_MESSAGES: Record<
     phoneRequired: string
     phoneInvalid: string
     emailInvalid: string
-    courseRequired: string
+    programRequired: string
     noteTooLong: string
-    saveFailure: string
+    saveError: string
   }
 > = {
   id: {
@@ -108,9 +59,9 @@ const VALIDATION_MESSAGES: Record<
     phoneRequired: 'Nomor WhatsApp aktif wajib diisi.',
     phoneInvalid: 'Gunakan format nomor HP Indonesia yang valid (contoh: 081234567890).',
     emailInvalid: 'Format email belum valid.',
-    courseRequired: 'Pilih salah satu program kursus terlebih dahulu.',
+    programRequired: 'Pilih salah satu program terlebih dahulu.',
     noteTooLong: 'Catatan maksimal 400 karakter.',
-    saveFailure: 'Gagal menyimpan data pendaftaran di perangkat ini. Silakan coba ulang.',
+    saveError: 'Gagal menyimpan ringkasan di perangkat ini. Silakan coba ulang.',
   },
   en: {
     nameRequired: 'Full name is required.',
@@ -120,49 +71,71 @@ const VALIDATION_MESSAGES: Record<
     phoneInvalid:
       'Use a valid Indonesian mobile number (example: 081234567890). The +62 format also works.',
     emailInvalid: 'This email format looks invalid.',
-    courseRequired: 'Please choose a course program first.',
+    programRequired: 'Please choose a program first.',
     noteTooLong: 'Notes must be 400 characters or fewer.',
-    saveFailure: 'We could not save your request on this device. Please try again.',
+    saveError: 'We could not save your summary on this device. Please try again.',
   },
 }
 
-export function normalizePhoneNumber(raw: string): string {
+const INTENT_WA_PHRASE: Record<Lang, Record<EnrollmentIntent, string>> = {
+  id: {
+    'holiday-monthly': 'mendaftar Holiday / Monthly Program',
+    'other-program': 'berkonsultasi tentang Program Lainnya',
+    'schedule-location': 'menanyakan jadwal masuk dan lokasi cabang HASHTAG',
+  },
+  en: {
+    'holiday-monthly': 'register for a Holiday / Monthly Program',
+    'other-program': 'inquire about Other Programs',
+    'schedule-location': 'ask about class schedules and branch location',
+  },
+}
+
+export function normalizeIndonesianPhone(raw: string): string {
   const digits = raw.replace(/[^\d+]/g, '')
-  if (digits.startsWith('+62')) return `0${digits.slice(3)}`
-  if (digits.startsWith('62') && digits.length >= 10) return `0${digits.slice(2)}`
+  if (digits.startsWith('+62')) {
+    return `0${digits.slice(3)}`
+  }
+  if (digits.startsWith('62') && digits.length >= 10) {
+    return `0${digits.slice(2)}`
+  }
   return digits
+}
+
+export function isValidIndonesianPhone(raw: string): boolean {
+  const normalized = normalizeIndonesianPhone(raw.trim())
+  return /^08\d{7,11}$/.test(normalized)
 }
 
 export function validateBookingForm(
   values: BookingFormValues,
   lang: Lang = 'id',
 ): BookingFormErrors {
-  const errors: BookingFormErrors = {}
   const msg = VALIDATION_MESSAGES[lang]
+  const errors: BookingFormErrors = {}
 
-  const trimmedName = values.fullName.trim()
-  if (!trimmedName) {
+  const name = values.fullName.trim()
+  if (!name) {
     errors.fullName = msg.nameRequired
-  } else if (trimmedName.length < 2) {
+  } else if (name.length < 2) {
     errors.fullName = msg.nameTooShort
-  } else if (trimmedName.length > 80) {
+  } else if (name.length > 80) {
     errors.fullName = msg.nameTooLong
   }
 
-  const normalizedPhone = normalizePhoneNumber(values.phone)
-  if (!values.phone.trim()) {
+  const phone = values.phone.trim()
+  if (!phone) {
     errors.phone = msg.phoneRequired
-  } else if (!/^08\d{7,12}$/.test(normalizedPhone)) {
+  } else if (!isValidIndonesianPhone(phone)) {
     errors.phone = msg.phoneInvalid
   }
 
-  const trimmedEmail = values.email.trim()
-  if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+  const email = values.email.trim()
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
     errors.email = msg.emailInvalid
   }
 
-  if (!values.courseId.trim()) {
-    errors.courseId = msg.courseRequired
+  if (!isValidProgramOptionId(values.programId)) {
+    errors.programId = msg.programRequired
   }
 
   if (values.note.trim().length > 400) {
@@ -172,72 +145,54 @@ export function validateBookingForm(
   return errors
 }
 
+function getStudyTimeLabel(studyTime: StudyTimePreference, lang: Lang): string {
+  const options = getStudyTimeOptions(lang)
+  return options.find((opt) => opt.value === studyTime)?.label ?? options[0].label
+}
+
 export function buildWhatsAppPreviewMessage(
   values: BookingFormValues,
-  summary?: ResolvedCourseSummary | null,
+  summary: ProgramSummary | null,
   lang: Lang = 'id',
 ): string {
-  const formatMeta = getClassFormatMeta(lang)
-  const durationMeta = getDurationMeta(lang)
-  const frequencyMeta = getSessionsPerWeekMeta(lang)
-
-  const courseLabel =
-    summary?.courseName || values.courseId || (lang === 'en' ? 'HASHTAG Program' : 'Program HASHTAG')
-  const formatLabel = formatMeta[values.classFormat]?.label ?? values.classFormat
-  const durationLabel =
-    durationMeta[values.durationMonths]?.label ??
-    `${values.durationMonths} ${lang === 'en' ? 'Months' : 'Bulan'}`
-  const frequencyLabel =
-    frequencyMeta[values.sessionsPerWeek]?.label ??
-    `${values.sessionsPerWeek}x / ${lang === 'en' ? 'week' : 'minggu'}`
-  const intentPhrase = INTENT_PHRASES[lang][values.intent]
-  const levelLabel = STUDENT_LEVEL_LABELS[lang][values.studentLevel]
-  const slotDisplay = summary?.scheduleSlotLabel || values.scheduleSlotId
+  const count = clampParticipants(values.participants)
+  const studyTimeLabel = getStudyTimeLabel(values.studyTime, lang)
 
   if (lang === 'en') {
+    const intentText = INTENT_WA_PHRASE.en[values.intent]
+    const programLine = summary?.programName ?? values.programId
+    const costLine =
+      summary && summary.quotedTotal !== null ? formatRupiah(summary.quotedTotal) : 'By Inquiry'
     const lines = [
-      `Hello HASHTAG Admin, I would like to ${intentPhrase}.`,
+      `Hello HASHTAG Admin (${OFFICIAL_WHATSAPP_NUMBER}), I would like to ${intentText}.`,
       '',
       `Name: ${values.fullName.trim() || '-'}`,
       `WhatsApp: ${values.phone.trim() || '-'}`,
-      `Program: ${courseLabel}`,
-      `Class preference: ${formatLabel}, ${durationLabel}, ${frequencyLabel}`,
-      `Current level: ${levelLabel}`,
+      `Program: ${programLine}`,
+      `Participants: ${count}`,
+      `Estimated cost: ${costLine}`,
+      `Preferred time: ${studyTimeLabel}`,
     ]
-
-    if (summary?.quotedTotal !== null && summary?.quotedTotal !== undefined) {
-      lines.push(`Package estimate: ${formatRupiah(summary.quotedTotal)}`)
-    }
-
-    if (slotDisplay) {
-      lines.push(`Preferred slot: ${slotDisplay}`)
-    }
-
     if (values.note.trim()) {
       lines.push(`Notes: ${values.note.trim()}`)
     }
-
     return lines.join('\n')
   }
 
+  const intentText = INTENT_WA_PHRASE.id[values.intent]
+  const programLine = summary?.programName ?? values.programId
+  const costLine =
+    summary && summary.quotedTotal !== null ? formatRupiah(summary.quotedTotal) : 'Konsultasi Admin'
   const lines = [
-    `Halo Admin HASHTAG, saya ingin ${intentPhrase}.`,
+    `Halo Admin HASHTAG (${OFFICIAL_WHATSAPP_NUMBER}), saya ingin ${intentText}.`,
     '',
     `Nama: ${values.fullName.trim() || '-'}`,
     `No. WhatsApp: ${values.phone.trim() || '-'}`,
-    `Program: ${courseLabel}`,
-    `Preferensi kelas: ${formatLabel}, ${durationLabel}, ${frequencyLabel}`,
-    `Level saat ini: ${levelLabel}`,
+    `Program: ${programLine}`,
+    `Jumlah peserta: ${count} orang`,
+    `Estimasi biaya: ${costLine}`,
+    `Preferensi waktu: ${studyTimeLabel}`,
   ]
-
-  if (summary?.quotedTotal !== null && summary?.quotedTotal !== undefined) {
-    lines.push(`Estimasi paket: ${formatRupiah(summary.quotedTotal)}`)
-  }
-
-  if (slotDisplay) {
-    lines.push(`Slot jadwal diminati: ${slotDisplay}`)
-  }
-
   if (values.note.trim()) {
     lines.push(`Catatan: ${values.note.trim()}`)
   }
@@ -245,83 +200,72 @@ export function buildWhatsAppPreviewMessage(
   return lines.join('\n')
 }
 
-function readStoredBookings(): BookingPayload[] {
-  if (typeof window === 'undefined') return []
+function createSubmissionId(): string {
+  const stamp = Date.now().toString(36).toUpperCase().slice(-5)
+  const rand = Math.random().toString(36).toUpperCase().slice(2, 5)
+  return `HTG-${stamp}${rand}`
+}
+
+function persistSubmissionLocally(payload: BookingPayload): boolean {
+  if (typeof window === 'undefined') {
+    return true
+  }
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? (parsed as BookingPayload[]) : []
+    const parsed: unknown = raw ? JSON.parse(raw) : []
+    const history = Array.isArray(parsed) ? (parsed as BookingPayload[]) : []
+    const nextHistory = [payload, ...history].slice(0, 10)
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextHistory))
+    return true
   } catch {
-    return []
+    return false
   }
 }
 
-function saveBookingToStorage(payload: BookingPayload): void {
-  if (typeof window === 'undefined') return
-  try {
-    const existing = readStoredBookings()
-    const next = [payload, ...existing].slice(0, 10)
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-  } catch {
-    // Abaikan error storage (misal mode private/incognito ketat)
-  }
-}
-
-function createBookingId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return `HTG-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
-  }
-  return `HTG-${Date.now().toString(36).toUpperCase()}`
-}
-
-export function useBookingForm(options: UseBookingFormOptions = {}) {
-  const {
-    lang = 'id',
-    initialCourseId,
-    initialPricing,
-    initialIntent,
-    resolveCourseSummary,
-  } = options
-
-  const [values, setValues] = useState<BookingFormValues>(() => ({
-    ...DEFAULT_VALUES,
-    courseId: initialCourseId ?? DEFAULT_VALUES.courseId,
-    intent: initialIntent ?? DEFAULT_VALUES.intent,
-    classFormat: initialPricing?.classFormat ?? DEFAULT_VALUES.classFormat,
-    durationMonths: initialPricing?.durationMonths ?? DEFAULT_VALUES.durationMonths,
-    sessionsPerWeek: initialPricing?.sessionsPerWeek ?? DEFAULT_VALUES.sessionsPerWeek,
-  }))
+export function useBookingForm({
+  lang = 'id',
+  initialProgramId,
+  initialParticipants = 1,
+  resolveProgramSummary,
+}: UseBookingFormOptions) {
+  const [values, setValues] = useState<BookingFormValues>({
+    fullName: '',
+    phone: '',
+    email: '',
+    intent: 'holiday-monthly',
+    programId: initialProgramId,
+    participants: clampParticipants(initialParticipants),
+    studyTime: 'flexible',
+    note: '',
+  })
 
   const [touched, setTouched] = useState<Partial<Record<BookingFieldName, boolean>>>({})
-  const [hasSubmittedOnce, setHasSubmittedOnce] = useState(false)
+  const [submitAttempted, setSubmitAttempted] = useState(false)
   const [status, setStatus] = useState<BookingStatus>('idle')
-  const [hasSaveFailure, setHasSaveFailure] = useState(false)
+  const [hasStorageError, setHasStorageError] = useState(false)
   const [submittedPayload, setSubmittedPayload] = useState<BookingPayload | null>(null)
 
-  const allErrors = useMemo(() => validateBookingForm(values, lang), [values, lang])
+  const allErrors = useMemo(() => validateBookingForm(values, lang), [lang, values])
 
   const visibleErrors = useMemo<BookingFormErrors>(() => {
-    const result: BookingFormErrors = {}
+    const next: BookingFormErrors = {}
     for (const key of Object.keys(allErrors) as BookingFieldName[]) {
-      if (hasSubmittedOnce || touched[key]) {
-        result[key] = allErrors[key]
+      if (submitAttempted || touched[key]) {
+        next[key] = allErrors[key]
       }
     }
-    return result
-  }, [allErrors, hasSubmittedOnce, touched])
-
-  const submitError = useMemo(() => {
-    if (!hasSaveFailure) return null
-    return VALIDATION_MESSAGES[lang].saveFailure
-  }, [hasSaveFailure, lang])
+    return next
+  }, [allErrors, submitAttempted, touched])
 
   const setField = useCallback(
     <K extends BookingFieldName>(field: K, value: BookingFormValues[K]) => {
-      setValues((prev) => ({ ...prev, [field]: value }))
+      setValues((prev) => ({
+        ...prev,
+        [field]: field === 'participants' ? clampParticipants(Number(value)) : value,
+      }))
       if (status === 'error') {
         setStatus('idle')
-        setHasSaveFailure(false)
+        setHasStorageError(false)
       }
     },
     [status],
@@ -331,135 +275,107 @@ export function useBookingForm(options: UseBookingFormOptions = {}) {
     setTouched((prev) => (prev[field] ? prev : { ...prev, [field]: true }))
   }, [])
 
-  const applyCourseSelection = useCallback(
+  const applyProgramSelection = useCallback(
     (selection: {
-      courseId: CourseId
-      classFormat: ClassFormat
-      durationMonths: DurationMonths
-      sessionsPerWeek: SessionsPerWeek
-      scheduleSlotId?: string
+      programId: ProgramOptionId
+      participants: number
+      intent: EnrollmentIntent
     }) => {
       setValues((prev) => ({
         ...prev,
-        courseId: selection.courseId,
-        classFormat: selection.classFormat,
-        durationMonths: selection.durationMonths,
-        sessionsPerWeek: selection.sessionsPerWeek,
-        scheduleSlotId: selection.scheduleSlotId ?? prev.scheduleSlotId,
+        programId: selection.programId,
+        participants: clampParticipants(selection.participants),
+        intent: selection.intent,
       }))
       if (status === 'success') {
         setStatus('idle')
+        setSubmittedPayload(null)
       }
     },
     [status],
   )
 
-  const courseSummary = useMemo(() => {
-    if (!resolveCourseSummary || !values.courseId) return null
-    return resolveCourseSummary(
-      values.courseId,
-      {
-        classFormat: values.classFormat,
-        durationMonths: values.durationMonths,
-        sessionsPerWeek: values.sessionsPerWeek,
-      },
-      values.scheduleSlotId,
-    )
-  }, [
-    resolveCourseSummary,
-    values.courseId,
-    values.classFormat,
-    values.durationMonths,
-    values.sessionsPerWeek,
-    values.scheduleSlotId,
-  ])
-
-  const whatsappPreviewText = useMemo(
-    () => buildWhatsAppPreviewMessage(values, courseSummary, lang),
-    [values, courseSummary, lang],
+  const programSummary = useMemo(
+    () => resolveProgramSummary(values.programId, values.participants),
+    [resolveProgramSummary, values.participants, values.programId],
   )
 
-  const handleSubmit = useCallback(
-    async (event?: { preventDefault?: () => void }): Promise<BookingPayload | null> => {
-      event?.preventDefault?.()
-      setHasSubmittedOnce(true)
-      setHasSaveFailure(false)
+  const whatsappPreviewText = useMemo(
+    () => buildWhatsAppPreviewMessage(values, programSummary, lang),
+    [lang, programSummary, values],
+  )
 
-      const currentErrors = validateBookingForm(values, lang)
-      if (Object.keys(currentErrors).length > 0) {
-        return null
+  const whatsappUrl = useMemo(() => buildWhatsAppUrl(whatsappPreviewText), [whatsappPreviewText])
+
+  const submitError = hasStorageError ? VALIDATION_MESSAGES[lang].saveError : null
+
+  const handleSubmit = useCallback(
+    (event?: { preventDefault?: () => void }) => {
+      event?.preventDefault?.()
+      setSubmitAttempted(true)
+
+      const validation = validateBookingForm(values, lang)
+      if (Object.keys(validation).length > 0) {
+        setStatus('error')
+        setHasStorageError(false)
+        return false
       }
 
       setStatus('submitting')
+      setHasStorageError(false)
 
-      try {
-        // Simulasi latensi jaringan ringan untuk feedback UI yang jelas
-        await new Promise((resolve) => setTimeout(resolve, 450))
+      const summary = resolveProgramSummary(values.programId, values.participants)
 
-        const payload: BookingPayload = {
-          id: createBookingId(),
-          submittedAt: new Date().toISOString(),
-          fullName: values.fullName.trim(),
-          phone: normalizePhoneNumber(values.phone),
-          email: values.email.trim() || null,
-          intent: values.intent,
-          courseId: values.courseId,
-          pricing: {
-            classFormat: values.classFormat,
-            durationMonths: values.durationMonths,
-            sessionsPerWeek: values.sessionsPerWeek,
-          },
-          scheduleSlotId: values.scheduleSlotId || null,
-          studentLevel: values.studentLevel,
-          note: values.note.trim() || null,
-          quotedTotal: courseSummary?.quotedTotal ?? null,
-        }
-
-        saveBookingToStorage(payload)
-        setSubmittedPayload(payload)
-        setStatus('success')
-        return payload
-      } catch {
-        setStatus('error')
-        setHasSaveFailure(true)
-        return null
+      const payload: BookingPayload = {
+        id: createSubmissionId(),
+        submittedAt: new Date().toISOString(),
+        fullName: values.fullName.trim(),
+        phone: normalizeIndonesianPhone(values.phone.trim()),
+        email: values.email.trim() || null,
+        intent: values.intent,
+        programId: values.programId,
+        participants: clampParticipants(values.participants),
+        studyTime: values.studyTime,
+        note: values.note.trim() || null,
+        quotedTotal: summary?.quotedTotal ?? null,
       }
+
+      const saved = persistSubmissionLocally(payload)
+      if (!saved) {
+        setStatus('error')
+        setHasStorageError(true)
+        return false
+      }
+
+      setSubmittedPayload(payload)
+      setStatus('success')
+      return true
     },
-    [values, courseSummary, lang],
+    [lang, resolveProgramSummary, values],
   )
 
   const reset = useCallback(() => {
-    setValues((prev) => ({
-      ...DEFAULT_VALUES,
-      courseId: prev.courseId,
-      classFormat: prev.classFormat,
-      durationMonths: prev.durationMonths,
-      sessionsPerWeek: prev.sessionsPerWeek,
-    }))
-    setTouched({})
-    setHasSubmittedOnce(false)
     setStatus('idle')
-    setHasSaveFailure(false)
     setSubmittedPayload(null)
+    setSubmitAttempted(false)
+    setTouched({})
+    setHasStorageError(false)
   }, [])
 
   return {
     values,
     errors: visibleErrors,
-    allErrors,
-    isValid: Object.keys(allErrors).length === 0,
-    touched,
     status,
-    isSubmitting: status === 'submitting',
-    isSuccess: status === 'success',
     submitError,
     submittedPayload,
     whatsappPreviewText,
+    whatsappUrl,
+    isSubmitting: status === 'submitting',
+    isSuccess: status === 'success',
     setField,
     markTouched,
-    applyCourseSelection,
+    applyProgramSelection,
     handleSubmit,
     reset,
-    getSavedBookings: readStoredBookings,
   }
 }
