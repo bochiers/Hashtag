@@ -160,10 +160,10 @@ Perhitungan kasus terburuk `lg` 1024px (konten 960px setelah `px-8`): 105 + 450 
 **Batas panjang copy untuk dua bahasa** (kontrak untuk `product_analyst` dan `fullstack`):
 - CTA ID: `Daftar Trial Offline` (20 karakter). CTA EN: `Book an Offline Trial` (21 karakter). Keduanya `whitespace-nowrap`, label EN tidak boleh melebihi 22 karakter.
 - Link navbar EN yang diusulkan: `Offline Method`, `Packages & Pricing`, `Schedule & Flow`, `FAQ` (semua <= 18 karakter).
-- Placeholder jujur EN: `[Branch address coming soon]` dan `[Admin contact coming soon]`. Placeholder ID tetap `[Alamat cabang HASHTAG menyusul]` dan `[Kontak admin menyusul]`. Tidak boleh ada alamat atau nomor karangan di bahasa mana pun.
+- Lokasi & kontak resmi (mengacu `program.md`): `Jl. Flamboyan No. 128, Tulungrejo, Pare - Kediri, Jawa Timur`, Phone/WhatsApp `085790240414` (`+62 857-9024-0414`), Facebook `Hashtag English Course Pare`, Instagram `@Hashtag_Englishcourse`.
 - Aturan anti-slop yang sama berlaku untuk copy EN: zero em-dash dan en-dash, tanpa klise AI (`elevate`, `seamless`, `unlock your potential`), hanya satu intent per CTA.
 - Format angka: nominal Rupiah tetap `Intl.NumberFormat('id-ID')` di kedua bahasa (`Rp 2.160.000`) karena harga dalam Rupiah dan audiens lokal. Jangan konversi mata uang.
-- Nama program (`Daily Conversation`, `IELTS & TOEFL Preparation`, dst.) dan label format kelas (`Small Group`, `Semi-Private`, `Private 1-on-1`) tidak diterjemahkan.
+- Nama program resmi dari `program.md` (`Holiday`, `Paket Umum`, `General Class`, `Speaking`, `Speaking For Job`, `Vocabulary`, `Pronunciation`, `Grammar Finger Method`, `Grammar for Speaking`, `Private Class`) dipertahankan konsisten dan tidak diterjemahkan secara arbitrer.
 
 **Handoff**: teks EN lengkap (`docs/copy.md` bagian EN atau `docs/copy.en.md`) ditulis `product_analyst`. `fullstack` menyiapkan kamus bahasa (misalnya `src/i18n/` atau `src/data/siteContent.*.ts`), `LanguageSwitcher`, serta menyambungkan state bahasa ke `Navbar` sesuai spesifikasi ini. `uiux` tidak mengedit `src/components/*`.
 
@@ -217,9 +217,10 @@ Perhitungan kasus terburuk `lg` 1024px (konten 960px setelah `px-8`): 105 + 450 
 ### 5.5 Section Alur Belajar & Slot Jadwal Offline (`#jadwal` - `Stepped Timeline + Schedule Matrix`)
 - **Layout Family**: Two-band chronological flow (`py-16 md:py-24`).
 - **Band 1 (4 Langkah Pendaftaran)**: Horizontal 4-column steps (`grid-cols-1 md:grid-cols-4 gap-6`) dengan garis konektor horizontal halus di desktop (`hidden md:block`). Nomor langkah `1` sampai `4` diletakkan sebagai circular step badge fungsional di dalam alur, bukan eyebrow section.
-- **Band 2 (4 Slot Waktu Kelas Offline + Foto Ruang Kelas)**:
-  - Grid 2x2 atau 4 kolom (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4`) di atas surface tenang (`bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl p-5`), menampilkan nama slot, jam dalam `--font-mono` (`09.00 - 10.30`), dan keterangan audiens.
-  - Strip informasi lokasi di bawah jadwal menampilkan foto ruang kelas tenang (`aspect-[21/9]` di desktop, `aspect-[16/9]` di mobile) berdampingan dengan catatan jujur: `[Alamat cabang HASHTAG menyusul]`.
+- **Band 2 (5 Slot Jam General Class Pare + Foto Ruang Kelas)**:
+  - Menampilkan **5 slot jam belajar General Class (Pare, Kediri - Tanpa Kost)** sesuai `program.md`: `07:30 - 09:00` (Pagi awal), `09:30 - 11:00` (Pagi menjelang siang), `13:30 - 15:00` (Siang), `18:30 - 20:00` (Malam), dan **`15:00 - 16:30` (Khusus Kelas SD)**.
+  - **Anti-Orphan Grid 5 Item**: Gunakan **6-Column Balanced Bento Matrix (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4`)** di desktop: baris atas 3 slot (`lg:col-span-2` masing-masing), baris bawah 2 slot (`lg:col-span-3` masing-masing) sehingga baris kedua penuh simetris tanpa lubang kosong! Slot `15:00 - 16:30` diberi penanda badge tenang `Khusus Kelas SD` (`bg-[var(--color-accent-soft)] text-[var(--color-accent)]`) tanpa warna mencolok; jam selalu memakai `--font-mono tabular-nums`.
+  - Strip informasi lokasi di bawah jadwal menampilkan foto ruang kelas tenang (`aspect-[21/9]` di desktop, `aspect-[16/9]` di mobile) berdampingan dengan alamat resmi Pare, Kediri (`Jl. Flamboyan No. 128, Tulungrejo, Pare - Kediri, Jawa Timur`) dan WhatsApp resmi `085790240414` (`+62 857-9024-0414`).
 
 ### 5.6 Section FAQ (`#faq` - `Two-Column Editorial Disclosure`)
 - **Layout Family**: Sticky Sidebar + Accordion Stack (`grid-cols-1 lg:grid-cols-12 gap-10 items-start`).
@@ -228,27 +229,46 @@ Perhitungan kasus terburuk `lg` 1024px (konten 960px setelah `px-8`): 105 + 450 
 
 ### 5.7 Section Pendaftaran Trial Offline (`#daftar` - `Focused Conversion Band`) & Footer
 - **Layout Family**: Tinted Surface Conversion Split (`bg-[var(--color-surface-alt)] border-y border-[var(--color-border)]`) diikuti Light Footer 3 kolom.
-- **Kolom Kiri (`lg:col-span-5`)**: H2, paragraf pengantar jujur, dan **Selected Package Banner** (menampilkan ringkasan paket jika user klik `Pilih Paket Ini` dari kalkulator, lengkap dengan total estimasi atau status konsultasi admin). Di bawahnya terdapat info kontak resmi WhatsApp `+62 857-9024-0414` (`https://wa.me/6285790240414`) dan status alamat cabang `[Alamat cabang HASHTAG menyusul]`.
+- **Kolom Kiri (`lg:col-span-5`)**: H2, paragraf pengantar, dan **Selected Package Banner** (menampilkan ringkasan kategori + paket/program pilihan, jam belajar General Class bila relevan, serta total estimasi atau status konsultasi admin). Di bawahnya tampilkan blok info resmi terstruktur (ikon Phosphor monokrom `16px`, tanpa chip warna-warni):
+  - **Alamat**: `Jl. Flamboyan No. 128, Tulungrejo, Pare - Kediri, Jawa Timur`
+  - **Phone / WhatsApp**: `085790240414` (`+62 857-9024-0414`, `https://wa.me/6285790240414`)
+  - **Social Media**: Facebook `Hashtag English Course Pare` dan Instagram `@Hashtag_Englishcourse`
 - **Kolom Kanan (`lg:col-span-7`)**: Form card putih (`bg-[var(--color-surface)] rounded-2xl p-6 md:p-8 border border-[var(--color-border)]`).
   - Setiap field block memakai `flex flex-col gap-2`: `<label>` di atas input, `<input>` / `<select>` / `<textarea>` dengan border `#B8C5BD`, focus ring `2px` `#1B4D3E`, placeholder `#58655E` (6.11:1), dan error inline `#B91C1C` di bawah input.
   - **Success State**: Mengganti atau menampilkan panel konfirmasi hijau tenang (`#166534` / `#E3EDE8`) berisi pesan status penyimpanan lokal dan tombol `Salin Ringkasan Paket` serta tautan langsung kirim via WhatsApp (`https://wa.me/6285790240414`).
-- **Footer**: Latar `#EDF1ED` konsisten (Page Theme Lock), 3 kolom (`Brand HASHTAG`, `Navigasi`, `Cabang & Kontak` dengan kontak WhatsApp resmi `+62 857-9024-0414` dan `[Alamat cabang HASHTAG menyusul]`), serta baris copyright `© 2026 HASHTAG. Seluruh informasi lokasi cabang akan diperbarui di halaman ini.` Tanpa version stamp, tanpa city/weather strip.
+- **Footer**: Latar `#EDF1ED` konsisten (Page Theme Lock), 3 kolom:
+  1. **Brand HASHTAG**: nama `HASHTAG English Course Pare` dan ringkasan 1 kalimat program tatap muka Pare, Kediri.
+  2. **Navigasi**: 4 anchor link utama (`#metode`, `#paket`, `#jadwal`, `#faq`) + `#daftar`.
+  3. **Alamat & Kontak Resmi**: `Jl. Flamboyan No. 128, Tulungrejo, Pare - Kediri, Jawa Timur`, WhatsApp `085790240414` (`+62 857-9024-0414`), Facebook `Hashtag English Course Pare`, Instagram `@Hashtag_Englishcourse`.
+  - Baris copyright bersih: `© 2026 HASHTAG English Course Pare. Jl. Flamboyan No. 128, Tulungrejo, Pare - Kediri, Jawa Timur.` Tanpa version stamp, tanpa city/weather strip.
 
-### 5.8 Panduan Layout Brochure Sync (`Holiday` / `Monthly` / `Other Programs` & `9 Materi Inti`)
+### 5.8 Panduan Layout Program Master (`Holiday` / `Paket Umum` / `General Class Pare` & `9 Materi Inti`)
 
-Panduan ini memastikan sinkronisasi brosur resmi di `#paket` dan `#metode` tetap mematuhi bahasa visual *Clean & Calm* serta menghindari pola **3-card generic slop** (3 kartu identik berjejer dengan ikon bulat di atas dan harga di bawah).
+Panduan ini mengacu pada `program.md` sebagai sumber kebenaran final agar `#paket`, `#jadwal`, dan `#metode` tetap mematuhi bahasa visual *Clean & Calm* serta menghindari pola **3-card generic slop** (kartu seragam berjejer dengan ikon bulat dan harga identik).
 
-#### A. Tab / Selector `Holiday` / `Monthly` / `Other Programs` di `#paket`
+#### A. Tab / Selector 3 Kategori (`Holiday` / `Paket Umum` / `General Class`) di `#paket`
 - **Track Switcher (`lg:col-span-7` bagian atas)**:
-  - Gunakan 1 **Segmented Track Rail** (`grid grid-cols-3 rounded-xl bg-[var(--color-surface-alt)] p-1 border border-[var(--color-border)]`) berisi `Holiday`, `Monthly`, dan `Other Programs`.
-  - Pakai `layoutId="program-track-pill"` (`stiffness: 380, damping: 32`) + `.pressable`, label singkat (`1-2 kata` di mobile agar `320px` tetap rapi tanpa horizontal overflow), kontras teks aktif putih di atas `#1B4D3E` (`9.64:1`).
-- **Struktur Konten per Track (Tetap Asymmetric Workbench 7:5)**:
-  1. **`Holiday Program` (`1 Minggu Rp 400.000`, `2 Minggu Rp 750.000`) & `Monthly Program` (`1 Bulan Rp 1.050.000`, `2 Bulan Rp 1.900.000`, `3 Bulan Rp 2.600.000`)**:
-     - Panel kiri menampilkan **Duration Selector** proporsional (`grid-cols-1 sm:grid-cols-2` untuk Holiday; `grid-cols-1 sm:grid-cols-3` atau stacked compact untuk Monthly) dengan nominal resmi brosur dalam `--font-mono tabular-nums`, diikuti **1 Inclusion Bar** tenang (`bg-[var(--color-accent-soft)]/50 rounded-xl px-4 py-3`, bukan 3 kartu terpisah) yang memuat fasilitas paket: `Sudah termasuk: Modul, Kaos, Camp`, serta kontrol jumlah peserta (`1 - 4 peserta`) atau perbandingan biaya per minggu/bulan terhadap tarif dasar 1 minggu/1 bulan.
-     - Panel kanan (`lg:col-span-5`, `lg:sticky lg:top-24`) menampilkan **Live Summary Card** dengan `<AnimatedPrice />`, rincian fasilitas (`Modul + Kaos + Camp`), penghematan paket durasi lebih panjang, tombol `Pilih Paket Ini` (prefill `#daftar`), dan aksi sekunder tautan WhatsApp `+62 857-9024-0414`.
-  2. **`Other Programs` (`Speaking For Job`, `English For Kid`, `Private Class`, `Micro Teaching Class`)**:
-     - Panel kiri menampilkan **2x2 Asymmetric Matrix** (`grid-cols-1 sm:grid-cols-2 gap-3.5`) tanpa 3-card equal row dan tanpa harga mengarang. Setiap item memakai label jujur `Konsultasi Admin` / `By Inquiry` (`text-xs font-medium text-[var(--color-accent)]`).
-     - Panel kanan otomatis berganti ke **Consultation Brief Card** yang merangkum fokus program terpilih, catatan fasilitas sesuai konfirmasi admin, dan 1 tombol utama `Konsultasi Program Ini` (prefill `#daftar` + tautan `wa.me/6285790240414`).
+  - Gunakan 1 **Segmented Track Rail** (`grid grid-cols-3 rounded-xl bg-[var(--color-surface-alt)] p-1 border border-[var(--color-border)]`) berisi 3 kategori resmi: `Holiday`, `Paket Umum`, dan `General Class` (label pendek di `< 640px`: `Holiday`, `Paket Umum`, `General Class` agar pas 1 baris di `320px` tanpa horizontal overflow).
+  - Pakai `layoutId="program-track-pill"` (`stiffness: 380, damping: 32`) + `.pressable`, kontras teks aktif putih di atas `#1B4D3E` (`9.64:1`).
+- **Struktur Konten per Kategori (Tetap Asymmetric Workbench 7:5)**:
+  1. **Kategori 1: `Holiday` (Mulai pembelajaran menyesuaikan waktu libur peserta; fasilitas: Modul, Kaos, Camp)**:
+     - **Duration Selector (`grid-cols-1 sm:grid-cols-3 gap-3`)**: menampilkan 3 opsi resmi yaitu `Paket 1 Minggu` (`Rp 400.000`), `Paket 2 Minggu` (`Rp 750.000`, tag `Hemat Rp 50.000`), dan `Paket 3 Minggu` (`Konsultasi Admin`, tanpa nominal karangan).
+     - Diikuti **1 Inclusion Bar** tenang (`Modul, Kaos, Camp` + catatan mulai belajar sesuai libur) dan kontrol jumlah peserta (`1+ peserta`) apabila memilih Paket 1 atau 2 Minggu. Jika `Paket 3 Minggu` dipilih, panel kanan otomatis beralih dari kalkulator harga ke **Consultation Brief Card** (`Konsultasi Admin via WhatsApp 085790240414`).
+  2. **Kategori 2: `Paket Umum` (Fasilitas paket bulanan: Modul, Kaos, Camp)**:
+     - **Duration Selector Bulanan (`grid-cols-1 sm:grid-cols-3 gap-3`)**: `Paket 1 Bulan` (`Rp 1.050.000`), `Paket 2 Bulan` (`Rp 1.900.000`, `Hemat Rp 200.000`), `Paket 3 Bulan` (`Rp 2.600.000`, `Hemat Rp 550.000`), diikuti **1 Inclusion Bar** (`Modul, Kaos, Camp`) dan kontrol jumlah peserta.
+     - **2-Column Inquiry Strip di bawahnya (`grid-cols-1 sm:grid-cols-2 gap-3`)**: menampilkan 2 program pendamping Paket Umum yaitu `Speaking Class` dan `Speaking for Job` dengan label jujur `Konsultasi Admin` (tidak dicampur menjadi 5 kartu sama rata, dan tidak mengarang harga). Memilih salah satunya mengalihkan panel kanan menjadi **Consultation Brief Card** ke `#daftar` / WhatsApp `085790240414`.
+  3. **Kategori 3: `General Class` (Sekitar Pare, Kediri - Tanpa Kost)**:
+     - Panel kiri langsung menegaskan konteks program (`Tatap muka harian di Pare, Kediri tanpa asrama/kost`) dan menampilkan:
+       - **Daftar 7 Program Lengkap dengan Deskripsi Ringkas** dalam pola **2-Column Compact Index (`grid-cols-1 sm:grid-cols-2 gap-3`)** di mana item ke-7 (`Private Class`) membentang penuh (`sm:col-span-2`) agar grid tertutup rapi tanpa lubang kosong:
+         1. `Speaking`: melatih keberanian bicara lewat latihan conversation langsung bersama teman sekelas.
+         2. `Speaking For Job (Persiapan Kerja ke Luar Negeri)`: bekal komunikasi khusus calon pekerja ke luar negeri sebelum keberangkatan.
+         3. `Vocabulary`: latihan hafalan kosakata harian (`Daily Vocabulary`) bersama di kelas agar cepat dipakai berbicara.
+         4. `Pronunciation`: mempelajari pelafalan kata bahasa Inggris secara tepat dan jelas.
+         5. `Grammar Finger Method`: rumus grammar memakai Metode Jari (kalimat positif, negatif, interogatif, tanya) agar mudah dipahami.
+         6. `Grammar for Speaking`: rumus grammar inti yang langsung dipakai berbicara tanpa menghafal semua rumus.
+         7. `Private Class`: jadwal belajar fleksibel menyesuaikan waktu luang peserta yang sibuk bekerja atau beraktivitas.
+       - **5 Slot Jam Belajar General Class Picker** di bawah daftar program (`flex flex-wrap gap-2` atau `grid-cols-2 sm:grid-cols-3 gap-2.5`): `07:30 - 09:00` (Pagi awal), `09:30 - 11:00` (Pagi menjelang siang), `13:30 - 15:00` (Siang), `18:30 - 20:00` (Malam), serta **`15:00 - 16:30` (`Khusus Kelas SD`)** dengan label badge lembut agar slot anak SD langsung terbaca jelas.
+     - Panel kanan (`lg:col-span-5`, `lg:sticky lg:top-24`) menampilkan **General Class Consultation Card**: nama program terpilih, deskripsi ringkas, slot jam belajar pilihan, catatan `Pare, Kediri (Tanpa Kost) · Tarif sesuai konfirmasi admin`, tombol `Konsultasi Program Ini` (prefill program + jam ke `#daftar`), dan tautan cepat WhatsApp `085790240414`.
 
 #### B. Tampilan `9 Materi Inti` di `#metode` (Architectural Ruled Index, Anti-Card-Clutter)
 - **Larangan Tegas**: Jangan merender 9 materi (`Vocabulary`, `Memorizing`, `Speaking`, `Practicing`, `Study Club`, `Grammar For Speaking`, `Writing`, `TOEFL`, `Finger Method`) sebagai 9 card box ber-shadow atau 3x3 icon-box grid yang berulang dan terasa seperti template SaaS generik.
