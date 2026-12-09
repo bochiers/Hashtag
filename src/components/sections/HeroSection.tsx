@@ -26,7 +26,7 @@ export function HeroSection() {
           >
             <h1
               id="hero-heading"
-              className="text-4xl font-semibold tracking-[-0.025em] leading-[1.12] text-[var(--color-ink)] sm:text-5xl lg:text-[3.25rem]"
+              className="text-4xl font-semibold tracking-[-0.025em] leading-[1.12] text-[var(--color-ink)] sm:text-5xl lg:text-[2.5rem] xl:text-[2.75rem]"
             >
               {hero.headline}
             </h1>

@@ -43,7 +43,7 @@ export function FaqSection() {
                 width={faq.image.width}
                 height={faq.image.height}
                 alt={faq.image.alt}
-                loading="lazy"
+                decoding="async"
                 className="aspect-[4/3] w-full object-cover"
               />
             </div>

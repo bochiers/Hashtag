@@ -88,8 +88,8 @@ const LOCALIZED_SCHEDULE_SLOTS: LocalizedScheduleSlot[] = [
     endTime: '15:00',
     label: { id: 'Slot Akhir Pekan', en: 'Weekend Slot' },
     audience: {
-      id: 'Sabtu 10.00 - 11.30 atau 13.30 - 15.00 untuk kelas tambahan, Semi-Private, dan Private',
-      en: 'For extra classes, Semi-Private, and Private',
+      id: 'Untuk kelas tambahan, Semi-Private, dan Private',
+      en: 'For extra classes, Semi-Private, and Private sessions',
     },
     formats: ['group', 'semi-private', 'private'],
   },

@@ -218,9 +218,9 @@ const CONTENT_BY_LANG: Record<Lang, SiteContentBundle> = {
       primaryCta: 'Daftar Trial Offline',
       secondaryCta: 'Hitung Biaya Paket',
       image: {
-        src: 'https://picsum.photos/seed/hashtag-english-classroom/1200/900',
+        src: '/images/hero-classroom.webp',
         width: 1200,
-        height: 900,
+        height: 806,
         alt: 'Suasana diskusi kelompok kecil pada kelas bahasa Inggris offline HASHTAG di ruang kelas yang terang.',
       },
     },
@@ -236,9 +236,9 @@ const CONTENT_BY_LANG: Record<Lang, SiteContentBundle> = {
         durationLabel: 'durasi per sesi',
       },
       image: {
-        src: 'https://picsum.photos/seed/hashtag-english-pronunciation/900/540',
+        src: '/images/method-discussion.webp',
         width: 900,
-        height: 540,
+        height: 604,
         alt: 'Pengajar dan peserta berlatih pelafalan secara tatap muka di meja diskusi.',
       },
       items: [
@@ -346,9 +346,9 @@ const CONTENT_BY_LANG: Record<Lang, SiteContentBundle> = {
       locationNote:
         'Ketersediaan kursi per gelombang dan denah ruang kelas mengikuti jadwal pembukaan cabang. [Alamat cabang HASHTAG menyusul].',
       image: {
-        src: 'https://picsum.photos/seed/hashtag-english-study-room/1200/500',
-        width: 1200,
-        height: 500,
+        src: '/images/schedule-classroom.webp',
+        width: 1000,
+        height: 671,
         alt: 'Ruang kelas tatap muka yang tertata rapi dengan pencahayaan alami untuk kelompok kecil.',
       },
     },
@@ -357,9 +357,9 @@ const CONTENT_BY_LANG: Record<Lang, SiteContentBundle> = {
       subtitle:
         'Informasi singkat seputar penempatan level, jumlah peserta per kelas, jadwal pengganti, dan kelengkapan paket.',
       image: {
-        src: 'https://picsum.photos/seed/hashtag-english-notebook/800/600',
+        src: '/images/faq-workbook.webp',
         width: 800,
-        height: 600,
+        height: 800,
         alt: 'Buku modul cetak dan catatan belajar peserta di ruang kelas HASHTAG.',
       },
       items: [
@@ -492,9 +492,9 @@ const CONTENT_BY_LANG: Record<Lang, SiteContentBundle> = {
       primaryCta: 'Book an Offline Trial',
       secondaryCta: 'Estimate Package Cost',
       image: {
-        src: 'https://picsum.photos/seed/hashtag-english-classroom/1200/900',
+        src: '/images/hero-classroom.webp',
         width: 1200,
-        height: 900,
+        height: 806,
         alt: 'A small group practicing English together in a bright HASHTAG classroom.',
       },
     },
@@ -510,9 +510,9 @@ const CONTENT_BY_LANG: Record<Lang, SiteContentBundle> = {
         durationLabel: 'per session',
       },
       image: {
-        src: 'https://picsum.photos/seed/hashtag-english-pronunciation/900/540',
+        src: '/images/method-discussion.webp',
         width: 900,
-        height: 540,
+        height: 604,
         alt: 'A teacher and students practicing pronunciation face to face at a discussion table.',
       },
       items: [
@@ -614,14 +614,14 @@ const CONTENT_BY_LANG: Record<Lang, SiteContentBundle> = {
             'Come to the HASHTAG classroom, pick up your printed module, and start practicing with a small group.',
         },
       ],
-      weekendSlotTimeLabel: 'Saturday, 10:00 - 11:30 or 13:30 - 15:00',
+      weekendSlotTimeLabel: '10:00 - 11:30 / 13:30 - 15:00',
       infoPanelTitle: 'Offline Classroom Information',
       locationNote:
         'Seat availability per intake and the classroom layout follow the branch opening schedule. [Branch address to be announced].',
       image: {
-        src: 'https://picsum.photos/seed/hashtag-english-study-room/1200/500',
-        width: 1200,
-        height: 500,
+        src: '/images/schedule-classroom.webp',
+        width: 1000,
+        height: 671,
         alt: 'A tidy face-to-face classroom with natural light for a small group.',
       },
     },
@@ -630,9 +630,9 @@ const CONTENT_BY_LANG: Record<Lang, SiteContentBundle> = {
       subtitle:
         'Short answers on level placement, class size, make-up sessions, and what the package includes.',
       image: {
-        src: 'https://picsum.photos/seed/hashtag-english-notebook/800/600',
+        src: '/images/faq-workbook.webp',
         width: 800,
-        height: 600,
+        height: 800,
         alt: "A printed module and a student's study notes in a HASHTAG classroom.",
       },
       items: [
@@ -705,7 +705,7 @@ const CONTENT_BY_LANG: Record<Lang, SiteContentBundle> = {
         frequencyLabel: 'Sessions per week',
         scheduleLabel: 'Preferred study time',
         schedulePlaceholderOption: 'Choose your preferred study time',
-        weekendSlotTimeLabel: 'Saturday, 10:00 - 11:30 / 13:30 - 15:00',
+        weekendSlotTimeLabel: 'Sat, 10:00 - 11:30 / 13:30 - 15:00',
         levelLabel: 'Estimated current level',
         noteLabel: 'Notes or learning goal (optional)',
         notePlaceholder:

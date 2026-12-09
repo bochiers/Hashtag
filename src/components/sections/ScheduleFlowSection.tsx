@@ -36,9 +36,9 @@ export function ScheduleFlowSection() {
             {scheduleFlow.steps.map((item, idx) => (
               <motion.li
                 key={item.step}
-                initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+                initial={reduceMotion ? false : { opacity: 0.96, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.05 }}
                 transition={{
                   duration: reduceMotion ? 0 : 0.4,
                   delay: reduceMotion ? 0 : idx * 0.05,
@@ -98,7 +98,7 @@ export function ScheduleFlowSection() {
                 width={scheduleFlow.image.width}
                 height={scheduleFlow.image.height}
                 alt={scheduleFlow.image.alt}
-                loading="lazy"
+                decoding="async"
                 className="aspect-[16/9] md:aspect-[12/5] w-full object-cover"
               />
             </div>

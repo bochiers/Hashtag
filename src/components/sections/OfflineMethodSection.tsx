@@ -18,9 +18,9 @@ export function OfflineMethodSection() {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
         <motion.header
-          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+          initial={reduceMotion ? false : { opacity: 0.96, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
+          viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: reduceMotion ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
           className="space-y-4 max-w-[65ch]"
         >
@@ -40,9 +40,9 @@ export function OfflineMethodSection() {
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
           <motion.article
-            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            initial={reduceMotion ? false : { opacity: 0.96, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 0.05 }}
             transition={{ duration: reduceMotion ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="md:col-span-7 flex flex-col justify-between gap-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:p-7"
           >
@@ -60,22 +60,22 @@ export function OfflineMethodSection() {
                 width={offlineMethod.image.width}
                 height={offlineMethod.image.height}
                 alt={offlineMethod.image.alt}
-                loading="lazy"
+                decoding="async"
                 className="aspect-[5/3] w-full object-cover"
               />
             </div>
           </motion.article>
 
           <motion.article
-            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            initial={reduceMotion ? false : { opacity: 0.96, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 0.05 }}
             transition={{
               duration: reduceMotion ? 0 : 0.45,
               delay: reduceMotion ? 0 : 0.06,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="md:col-span-5 flex flex-col justify-between gap-8 rounded-xl border border-[var(--color-accent)]/15 bg-[var(--color-accent-soft)] p-6 md:p-7"
+            className="md:col-span-5 flex flex-col justify-start gap-6 rounded-xl border border-[var(--color-accent)]/15 bg-[var(--color-accent-soft)] p-6 md:p-7"
           >
             <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 border-b border-[var(--color-accent)]/15 pb-5">
               <div>
@@ -107,9 +107,9 @@ export function OfflineMethodSection() {
           </motion.article>
 
           <motion.article
-            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            initial={reduceMotion ? false : { opacity: 0.96, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 0.05 }}
             transition={{ duration: reduceMotion ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="md:col-span-5 flex flex-col justify-between gap-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-6 md:p-7"
           >
@@ -128,9 +128,9 @@ export function OfflineMethodSection() {
           </motion.article>
 
           <motion.article
-            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            initial={reduceMotion ? false : { opacity: 0.96, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 0.05 }}
             transition={{
               duration: reduceMotion ? 0 : 0.45,
               delay: reduceMotion ? 0 : 0.06,

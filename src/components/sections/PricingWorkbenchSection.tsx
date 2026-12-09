@@ -213,7 +213,7 @@ export function PricingWorkbenchSection({
                           layoutId={reduceMotion ? undefined : 'active-format-bg'}
                           transition={springTransition}
                           aria-hidden="true"
-                          className="absolute inset-0 rounded-xl border border-[var(--color-accent)]/35 bg-[var(--color-surface)] shadow-xs"
+                          className="absolute inset-0 rounded-xl border border-[var(--color-accent)] bg-[var(--color-surface)] ring-1 ring-[var(--color-accent)]/25 shadow-xs"
                         />
                       ) : null}
 
@@ -241,7 +241,7 @@ export function PricingWorkbenchSection({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-[3fr_2fr]">
               <div className="space-y-3">
                 <p className="text-sm font-semibold text-[var(--color-ink)]">
                   {pricingSection.labels.duration}
@@ -275,7 +275,7 @@ export function PricingWorkbenchSection({
                             layoutId={reduceMotion ? undefined : 'active-duration-bg'}
                             transition={springTransition}
                             aria-hidden="true"
-                            className="absolute inset-0 rounded-xl border border-[var(--color-accent)]/35 bg-[var(--color-surface)] shadow-xs"
+                            className="absolute inset-0 rounded-xl border border-[var(--color-accent)] bg-[var(--color-surface)] ring-1 ring-[var(--color-accent)]/25 shadow-xs"
                           />
                         ) : null}
 
@@ -331,7 +331,7 @@ export function PricingWorkbenchSection({
                             layoutId={reduceMotion ? undefined : 'active-frequency-bg'}
                             transition={springTransition}
                             aria-hidden="true"
-                            className="absolute inset-0 rounded-xl border border-[var(--color-accent)]/35 bg-[var(--color-surface)] shadow-xs"
+                            className="absolute inset-0 rounded-xl border border-[var(--color-accent)] bg-[var(--color-surface)] ring-1 ring-[var(--color-accent)]/25 shadow-xs"
                           />
                         ) : null}
 
