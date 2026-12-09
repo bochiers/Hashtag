@@ -1,168 +1,164 @@
 # Copywriting Final: HASHTAG (Kursus Bahasa Inggris Offline)
 
-Dokumen ini berisi seluruh teks UI dan halaman website HASHTAG dalam Bahasa Indonesia. Seluruh copy sudah melewati pemeriksaan `avoid-ai-writing` dan `humanizer`: bebas em-dash, bebas en-dash, bebas klise AI, serta jujur terhadap data lokasi dan kontak yang masih menyusul.
+Dokumen ini berisi seluruh teks UI dan halaman website HASHTAG dalam Bahasa Indonesia, diselaraskan 100% dengan brosur resmi HASHTAG (`docs/tasks/brochure-sync.md`). Seluruh copy melewati pemeriksaan `avoid-ai-writing` dan `humanizer`: bebas em-dash, bebas en-dash, bebas klise AI, tanpa klaim atau harga karangan, serta memakai Contact Person resmi `+62 857-9024-0414` dan placeholder jujur `[Alamat cabang HASHTAG menyusul]`.
+
+---
+
+## 0. Switch Bahasa & Meta
+
+- Kontrol switch (1 baris, di Navbar): `ID | EN`
+- Aria-label saat ID aktif: `Ganti bahasa ke English`
+- Aria-label saat EN aktif: `Switch language to Bahasa Indonesia`
+- `<html lang>`: `id`
+- Page title: `HASHTAG - Kursus Bahasa Inggris Offline`
+- Meta description: `Kursus bahasa Inggris offline dengan Holiday Program, Monthly Program, 9 Materi Inti, serta fasilitas Modul, Kaos, dan Camp. Konsultasi dan daftar via WhatsApp +62 857-9024-0414.`
 
 ---
 
 ## 1. Navbar
 
 - Brand: `HASHTAG`
-- Link 1: `Metode Offline` (`#metode`)
+- Brand subtitle: `Kursus Bahasa Inggris Offline`
+- Link 1: `Metode & Materi` (`#metode`)
 - Link 2: `Paket & Harga` (`#paket`)
 - Link 3: `Alur & Jadwal` (`#jadwal`)
 - Link 4: `FAQ` (`#faq`)
-- Tombol CTA (1 baris): `Daftar Trial Offline` (`#daftar`)
+- Tombol CTA (1 baris): `Daftar via WhatsApp` (`#daftar`)
+- Aria-label nav desktop: `Navigasi utama`
+- Aria-label nav mobile: `Navigasi mobile`
+- Aria-label buka menu: `Buka menu navigasi`
+- Aria-label tutup menu: `Tutup menu navigasi`
 
 ---
 
 ## 2. Hero Section
 
 - Headline (max 2 baris):
-  `Belajar bahasa Inggris tatap muka di kelas kecil.`
-- Subtext (18 kata, batas 20 kata):
-  `Latih pengucapan dan percakapan langsung bersama pengajar di ruang kelas HASHTAG. Hitung biaya paketmu secara terbuka sebelum mendaftar.`
+  `Belajar bahasa Inggris offline di kelas dan camp.`
+- Subtext (19 kata, batas 20 kata):
+  `Pilih Holiday atau Monthly Program lengkap dengan modul, kaos, dan camp. Cek biaya resmi sebelum daftar via WhatsApp.`
 - CTA Utama (1 baris):
-  `Daftar Trial Offline`
+  `Daftar via WhatsApp`
 - CTA Sekunder (1 baris):
   `Hitung Biaya Paket`
 - Alt teks foto hero:
-  `Suasana diskusi kelompok kecil pada kelas bahasa Inggris offline HASHTAG di ruang kelas yang terang.`
+  `Suasana diskusi kelompok pada kelas bahasa Inggris offline HASHTAG di ruang kelas yang terang.`
 
 ---
 
-## 3. Section Keunggulan Kelas Offline (`#metode`)
+## 3. Section Metode Belajar & 9 Materi Inti (`#metode`)
 
-- Eyebrow (opsional, max 1 per 3 section):
-  `KELAS TATAP MUKA`
+- Eyebrow (max 1 per 3 section):
+  `KELAS TATAP MUKA & CAMP`
 - Judul Section:
-  `Alasan belajar di ruang kelas masih sulit digantikan`
+  `Alasan belajar di ruang kelas dan camp lebih cepat terasa`
 - Paragraf pengantar:
-  `Banyak orang sudah menghafal kosakata dari aplikasi, tetapi tetap berhenti di tengah kalimat saat diajak berbicara. Di kelas offline, Anda tidak punya tombol mute untuk bersembunyi dari giliran bicara.`
-- Empat hal yang terjadi di setiap sesi HASHTAG (disusun untuk tata letak modular/asimetris, bukan tiga kartu sejajar):
-  1. **Koreksi pelafalan saat itu juga**
-     `Pengajar mendengar langsung cara Anda mengucapkan bunyi yang sering tertukar, lalu membetulkannya di tempat sebelum kebiasaan itu menetap.`
-  2. **Giliran bicara merata di kelas kecil**
-     `Kelas reguler dibatasi maksimal 6 orang. Dalam satu sesi 90 menit, setiap peserta tetap kebagian waktu praktik yang cukup.`
-  3. **Latihan percakapan tanpa jeda audio**
-     `Anda berlatih merespons lawan bicara dengan kontak mata, bahasa tubuh, dan tempo obrolan biasa seperti di kantor atau tempat umum.`
-  4. **Modul cetak dan catatan fisik**
-     `Setiap program dilengkapi buku latihan cetak yang sudah masuk ke dalam biaya paket, jadi Anda bisa mencatat langsung tanpa terdistraksi notifikasi ponsel.`
+  `Banyak orang sudah menghafal kosakata dari aplikasi, tetapi tetap berhenti di tengah kalimat saat diajak berbicara. Di kelas offline dan camp HASHTAG, Anda berlatih langsung bersama pengajar dan teman sekelas tanpa tombol mute.`
+- Metrik ringkas pada bento card:
+  - Kartu 1: `9 Materi` / `materi inti terstruktur`
+  - Kartu 2: `Modul, Kaos, Camp` / `sudah termasuk di paket utama`
+- Alt teks foto metode:
+  `Pengajar dan peserta berlatih pelafalan secara tatap muka di meja diskusi.`
+
+### Empat Pilar Kelas Offline
+1. **Latihan bicara dan praktik langsung**
+   `Pengajar mendengar langsung pelafalan dan susunan kalimat Anda di kelas, lalu membetulkannya saat itu juga.`
+2. **Study Club dan lingkungan camp**
+   `Di luar jam materi utama, Anda tetap punya teman berlatih melalui Study Club dan suasana camp di Holiday maupun Monthly Program.`
+3. **Grammar For Speaking dan Finger Method**
+   `Tata bahasa dilatih lewat contoh kalimat lisan dan bantuan visual Finger Method agar pola kalimat lebih mudah diingat.`
+4. **Modul cetak dan fasilitas paket**
+   `Holiday Program dan Monthly Program sudah mencakup Modul belajar, Kaos HASHTAG, dan fasilitas Camp tanpa biaya tambahan untuk perlengkapan tersebut.`
+
+### 9 Materi Inti (Core Materials)
+- Judul sub-blok: `9 Materi Inti HASHTAG`
+- Subjudul sub-blok: `Materi yang menjadi fokus latihan di kelas reguler untuk membangun kosakata, keberanian bicara, hingga persiapan TOEFL.`
+1. `Vocabulary`: `Memperluas kosakata aktif untuk percakapan harian, bacaan, dan keperluan kerja.`
+2. `Memorizing`: `Teknik menghafal kosakata dan ungkapan inti agar cepat muncul saat berbicara.`
+3. `Speaking`: `Latihan berbicara tatap muka untuk melatih kelancaran dan keberanian merespons.`
+4. `Practicing`: `Praktik berpasangan dan kelompok untuk membiasakan refleks percakapan nyata.`
+5. `Study Club`: `Sesi diskusi dan latihan bersama sesama peserta di luar jam materi utama.`
+6. `Grammar For Speaking`: `Tata bahasa praktis yang langsung diterapkan ke dalam kalimat lisan.`
+7. `Writing`: `Latihan menyusun kalimat dan paragraf tertulis dengan struktur yang rapi.`
+8. `TOEFL`: `Pengenalan pola soal, strategi pengerjaan, dan latihan materi persiapan TOEFL.`
+9. `Finger Method`: `Metode bantu visual jari untuk melatih urutan pola kalimat, tenses, dan pelafalan.`
 
 ---
 
 ## 4. Section Paket & Kalkulator Harga Dinamis (`#paket`)
 
 - Judul Section:
-  `Pilih paket dan hitung biayanya sendiri`
+  `Paket resmi HASHTAG dan kalkulator biaya`
 - Subjudul:
-  `Biaya kelas menyesuaikan format kelompok, durasi belajar, dan jumlah pertemuan per minggu. Angka yang tampil adalah tarif dasar resmi dan dapat diperbarui melalui konfigurasi admin.`
+  `Bandingkan Holiday Program (1 atau 2 minggu) dan Monthly Program (1, 2, atau 3 bulan), hitung total biaya sesuai jumlah peserta, atau pilih Program Lainnya untuk konsultasi admin.`
+
+### Tab Kategori Program
+1. `Holiday Program` (`1 & 2 Minggu · Modul, Kaos, Camp`)
+2. `Monthly Program` (`1, 2 & 3 Bulan · Modul, Kaos, Camp`)
+3. `Program Lainnya` (`4 Program Khusus · Konsultasi Admin`)
 
 ### Label Kontrol Kalkulator
-- Label Program: `1. Program Kursus`
-- Label Format Kelas: `2. Format Kelas Offline`
-- Label Durasi: `3. Durasi Paket`
-- Label Intensitas: `4. Jumlah Pertemuan`
+- Kategori Program: `1. Pilih Kategori Program`
+- Durasi Paket: `2. Pilih Durasi Paket`
+- Jumlah Peserta: `3. Jumlah Peserta` (tombol `-` / `+` dan preset `1`, `2`, `3`, `5 orang`)
+- Info bawaan paket utama: `Sudah termasuk: Modul, Kaos, Camp`
 
-### Deskripsi Pilihan Format Kelas
-- `Small Group (Maks. 6 orang)`: `Belajar bersama teman selevel dengan porsi latihan bicara seimbang.`
-- `Semi-Private (2-3 orang)`: `Cocok untuk mendaftar bersama rekan kerja, pasangan, atau sahabat.`
-- `Private 1-on-1 (1 orang)`: `Satu pengajar khusus untuk satu peserta dengan jadwal lebih luwes.`
+### Data Paket Resmi Holiday Program
+- Deskripsi kategori: `Program intensif jangka pendek selama masa liburan. Sudah termasuk Modul, Kaos, dan Camp.`
+- Pilihan 1: **Paket 1 Minggu**: Harga resmi `Rp 400.000` / peserta (`Rp 400.000 / minggu`)
+- Pilihan 2: **Paket 2 Minggu**: Harga resmi `Rp 750.000` / peserta (`Rp 375.000 / minggu`, `Hemat Rp 50.000`)
 
-### Pilihan Durasi & Catatan Potongan
-- `1 Bulan`: `Tanpa ikatan panjang`
-- `3 Bulan`: `Hemat 10%`
-- `6 Bulan`: `Hemat 15%`
+### Data Paket Resmi Monthly Program
+- Deskripsi kategori: `Program belajar bulanan dengan pendampingan materi lebih panjang. Sudah termasuk Modul, Kaos, dan Camp.`
+- Pilihan 1: **Paket 1 Bulan**: Harga resmi `Rp 1.050.000` / peserta (`Rp 1.050.000 / bulan`)
+- Pilihan 2: **Paket 2 Bulan**: Harga resmi `Rp 1.900.000` / peserta (`Rp 950.000 / bulan`, `Hemat Rp 200.000`)
+- Pilihan 3: **Paket 3 Bulan**: Harga resmi `Rp 2.600.000` / peserta (`Rp 866.667 / bulan`, `Hemat Rp 550.000`)
 
-### Pilihan Intensitas Pertemuan
-- `2x / minggu`: `8 sesi per bulan (90 menit per sesi)`
-- `3x / minggu`: `12 sesi per bulan (90 menit per sesi)`
+### Data Resmi Program Lainnya (Other Programs)
+- Deskripsi kategori: `Keempat program khusus di bawah menyesuaikan target dan jadwal peserta. Rincian biaya dikonsultasikan langsung bersama admin.`
+- Label harga resmi: `Konsultasi Admin`
+- Tombol per kartu: `Konsultasi Program Ini`
+1. **Speaking For Job**: `Latihan berbicara khusus untuk kebutuhan kerja, wawancara, dan komunikasi profesional.`
+2. **English For Kid**: `Pengenalan dan latihan bahasa Inggris untuk anak dengan pendekatan bertahap sesuai usia.`
+3. **Private Class**: `Kelas tatap muka personal yang menyesuaikan target belajar dan jadwal Anda.`
+4. **Micro Teaching Class**: `Kelas latihan mengajar bahasa Inggris dengan praktik penyampaian materi dan umpan balik langsung.`
 
-### Ringkasan Estimasi Harga (Panel Output Kalkulator)
-- Label total paket: `Estimasi Total Biaya`
-- Label rata-rata bulanan: `Setara per bulan`
-- Label tarif per sesi: `Tarif per sesi (90 menit)`
-- Label total pertemuan: `Total pertemuan`
-- Label potongan durasi: `Potongan durasi`
-- Catatan biaya tambahan: `Sudah termasuk modul cetak dan placement test awal. Tanpa biaya pendaftaran tambahan.`
-- Catatan keterbukaan tarif: `Tarif di atas adalah simulasi baseline dan mudah disesuaikan sewaktu-waktu oleh tim HASHTAG.`
-- Tombol CTA di kalkulator (1 baris): `Pilih Paket Ini`
-- Tombol pendukung (1 baris): `Lihat Silabus`
+### Panel Ringkasan Kalkulator (Holiday & Monthly)
+- Label total biaya: `Total Biaya Paket`
+- Label harga per peserta: `Harga per peserta`
+- Label setara per periode: `Rata-rata per minggu` (Holiday) / `Rata-rata per bulan` (Monthly)
+- Label perbandingan hemat: `Hemat dibanding paket 1 minggu` / `Hemat dibanding paket 1 bulan` (nilai `Rp 0` atau `Rp 50.000` / `Rp 200.000` / `Rp 550.000` per peserta, atau total sesuai jumlah peserta)
+- Label fasilitas: `Sudah termasuk` -> `Modul, Kaos, Camp`
+- Catatan sumber harga: `Angka sesuai brosur resmi HASHTAG. Konfirmasi jadwal masuk dan kuota kelas lewat WhatsApp +62 857-9024-0414.`
+- Tombol CTA utama (1 baris): `Pilih Paket Ini`
+- Tombol pendukung (1 baris): `Lihat 9 Materi Inti` (membuka drawer ringkas 9 Materi Inti & rincian paket)
 
-### Deskripsi 5 Program (Ringkas untuk Kartu/Tab & Drawer Silabus)
-
-1. **Daily Conversation**
-   - Ringkasan: `Melatih kelancaran berbicara dan mendengar untuk percakapan harian, perjalanan, dan obrolan santai.`
-   - Level: `Dasar - Menengah (A1-B1)`
-   - Output: `Mampu memulai obrolan, bertanya, dan merespons lawan bicara tanpa menerjemahkan kata per kata di kepala.`
-   - Contoh silabus 4 blok (8 sesi):
-     - `Sesi 1-2: Bunyi kata yang sering keliru, intonasi kalimat tanya, dan perkenalan wajar.`
-     - `Sesi 3-4: Percakapan layanan harian di kafe, transportasi, dan cara meminta penjelasan ulang.`
-     - `Sesi 5-6: Menceritakan rutinitas, pengalaman lampau, dan rencana dengan kalimat yang runtut.`
-     - `Sesi 7-8: Diskusi kelompok topik ringan dan evaluasi pengucapan individu.`
-
-2. **General English Foundation**
-   - Ringkasan: `Memperkuat tata bahasa, kosakata, membaca, menulis, dan berbicara dari pondasi awal.`
-   - Level: `Pemula - Menengah Atas (A1-B2)`
-   - Output: `Memahami pola kalimat inti dalam konteks nyata serta mampu menulis paragraf pendek dengan struktur benar.`
-   - Contoh silabus 4 blok (8 sesi):
-     - `Sesi 1-2: Pola kalimat dasar dan penggunaan tenses inti dalam percakapan nyata.`
-     - `Sesi 3-4: Membaca teks pendek untuk menangkap gagasan utama dan melatih tanya jawab aktif.`
-     - `Sesi 5-6: Menulis paragraf singkat dengan kata hubung yang tepat serta koreksi langsung.`
-     - `Sesi 7-8: Praktik terpadu membaca lalu berdiskusi lisan dan peninjauan progres level.`
-
-3. **Career & Business English**
-   - Ringkasan: `Latihan khusus untuk rapat kantor, korespondensi email, presentasi singkat, dan wawancara kerja.`
-   - Level: `Pra-Menengah ke atas (A2+)`
-   - Output: `Menyampaikan pendapat dalam rapat dengan lebih tenang, menulis email kerja yang jelas, dan siap menghadapi wawancara berbahasa Inggris.`
-   - Contoh silabus 4 blok (8 sesi):
-     - `Sesi 1-2: Penulisan email permintaan, tindak lanjut, penolakan sopan, dan ringkasan rapat.`
-     - `Sesi 3-4: Bahasa rapat kerja, cara menyela dengan sopan, dan menyampaikan perbedaan pendapat.`
-     - `Sesi 5-6: Menyusun presentasi 5 menit, membaca angka sederhana, dan menangani tanya jawab.`
-     - `Sesi 7-8: Simulasi wawancara kerja atau negosiasi klien sesuai bidang peserta.`
-
-4. **IELTS & TOEFL Preparation**
-   - Ringkasan: `Pendalaman strategi empat bagian tes, bedah pola soal, koreksi esai, dan simulasi berbatas waktu.`
-   - Level: `Menengah ke atas (B1+)`
-   - Output: `Memahami rubrik penilaian penguji dan terbiasa mengatur waktu pada bagian Listening, Reading, Writing, dan Speaking.`
-   - Contoh silabus 4 blok (8 sesi):
-     - `Sesi 1-2: Pemetaan skor awal, pengenalan format ujian, dan teknik membaca cepat untuk Reading.`
-     - `Sesi 3-4: Pola pengecoh Listening serta penguatan struktur kalimat ujian.`
-     - `Sesi 5-6: Kerangka penulisan esai (Task 1 dan Task 2) dengan pemeriksaan per kalimat.`
-     - `Sesi 7-8: Simulasi wawancara Speaking 1-on-1 dan latihan mini mock test.`
-
-5. **Custom Private Intensive**
-   - Ringkasan: `Kelas tatap muka 1-on-1 dengan materi dan jadwal yang disusun khusus mengikuti target tenggat Anda.`
-   - Level: `Semua level (berdasarkan asesmen awal)`
-   - Output: `Kemajuan terarah untuk kebutuhan mendesak seperti wawancara beasiswa, presentasi pimpinan, atau pindah tugas kerja.`
-   - Catatan format: `Program ini khusus menggunakan format Private 1-on-1.`
-   - Contoh silabus 3 blok:
-     - `Tahap 1: Asesmen kemampuan awal dan pemetaan target mingguan bersama pengajar.`
-     - `Tahap 2: Latihan memakai bahan nyata Anda, seperti draf esai beasiswa atau materi presentasi kantor.`
-     - `Tahap 3: Evaluasi rutin setiap pekan untuk menyesuaikan fokus latihan.`
+### Panel Ringkasan Saat Tab Program Lainnya Aktif
+- Label tarif: `Konsultasi Admin`
+- Catatan: `Biaya Speaking For Job, English For Kid, Private Class, dan Micro Teaching Class menyesuaikan kebutuhan dan jadwal. Kirim pilihan program Anda ke form di bawah atau hubungi +62 857-9024-0414.`
+- Tombol CTA utama (1 baris): `Konsultasi Paket Ini`
 
 ---
 
-## 5. Section Alur Belajar & Simulasi Jadwal Offline (`#jadwal`)
+## 5. Section Alur Pendaftaran & Informasi Kelas (`#jadwal`)
 
 - Judul Section:
-  `Dari tes level sampai duduk di kelas`
+  `Dari pilih paket sampai mulai kelas`
 - Empat langkah pendaftaran:
-  1. **Kirim minat trial offline**
-     `Isi formulir singkat di bawah dengan program dan waktu belajar yang Anda inginkan.`
-  2. **Placement test 15 menit**
-     `Pengajar mengajak Anda mengobrol singkat dan mengerjakan soal ringan agar Anda masuk ke kelompok dengan kemampuan setara.`
-  3. **Pilih slot jadwal tetap**
-     `Cocokkan jadwal masuk kelas dengan jam kuliah atau jam kerja Anda.`
-  4. **Mulai sesi kelas pertama**
-     `Datang ke ruang kelas HASHTAG, terima modul cetak, dan mulai berlatih bersama kelompok kecil.`
+  1. **Pilih paket atau program khusus**
+     `Tentukan Holiday Program, Monthly Program, atau salah satu dari 4 Program Lainnya di kalkulator.`
+  2. **Isi form atau hubungi WhatsApp resmi**
+     `Kirim data diri dan pilihan paket Anda ke Contact Person resmi HASHTAG di +62 857-9024-0414.`
+  3. **Konfirmasi jadwal dan penempatan**
+     `Tim admin menginformasikan gelombang masuk, jam kelas yang tersedia, dan lokasi cabang.`
+  4. **Ambil Modul, Kaos, dan mulai belajar**
+     `Datang ke kelas offline HASHTAG, terima modul dan kaos untuk paket Holiday/Monthly, lalu mulai latihan bersama.`
 
-- Daftar Slot Waktu Kelas Offline (Simulasi Pilihan Jadwal):
-  - `Slot Pagi`: `09.00 - 10.30` (`Cocok untuk mahasiswa kelas siang dan peserta intensif`)
-  - `Slot Sore`: `16.00 - 17.30` (`Cocok untuk pelajar dan mahasiswa sepulang kuliah`)
-  - `Slot Malam`: `19.00 - 20.30` (`Cocok untuk karyawan selepas jam kerja`)
-  - `Slot Akhir Pekan`: `Sabtu, 10.00 - 11.30 / 13.30 - 15.00` (`Untuk kelas tambahan, Semi-Private, dan Private`)
-- Catatan lokasi jujur:
-  `Ketersediaan kursi per gelombang dan denah ruang kelas mengikuti jadwal pembukaan cabang. [Alamat cabang HASHTAG menyusul].`
+- Catatan jadwal & lokasi jujur:
+  - Info jadwal: `Jadwal kelas dan gelombang masuk mengikuti konfirmasi admin di +62 857-9024-0414.`
+  - Info lokasi: `Lokasi detail ruang kelas dan camp akan diinformasikan saat konfirmasi pendaftaran. [Alamat cabang HASHTAG menyusul].`
+- Judul panel informasi: `Informasi Kelas & Pendaftaran`
+- Alt teks foto kelas: `Ruang kelas tatap muka yang tertata rapi dengan pencahayaan alami.`
 
 ---
 
@@ -170,68 +166,124 @@ Dokumen ini berisi seluruh teks UI dan halaman website HASHTAG dalam Bahasa Indo
 
 - Judul Section:
   `Pertanyaan yang sering ditanyakan`
+- Subjudul:
+  `Informasi ringkas mengenai isi paket Holiday dan Monthly, 9 Materi Inti, Program Lainnya, dan kontak resmi admin.`
+- Alt teks foto FAQ: `Modul belajar dan catatan peserta di ruang kelas HASHTAG.`
 
-1. **Bagaimana kalau saya merasa kemampuan bahasa Inggris saya masih dari awal sekali?**
-   `Setiap calon peserta mengikuti placement test singkat sebelum kelas dimulai. Tes ini bukan ujian kelulusan, melainkan cara kami mengelompokkan Anda bersama teman yang berada di titik awal serupa agar suasana kelas tetap nyaman.`
-
-2. **Berapa jumlah maksimal peserta dalam satu kelas offline?**
-   `Untuk kelas reguler Small Group, satu kelas diisi maksimal 6 orang. Jika Anda ingin lebih sedikit lagi, tersedia pilihan Semi-Private (2 sampai 3 orang) atau Private 1-on-1.`
-
-3. **Bagaimana jika saya berhalangan hadir karena lembur atau jadwal kuliah mendadak?**
-   `Jika Anda memberi tahu minimal H-1 sebelum kelas dimulai, Anda bisa menjadwalkan sesi pengganti pada slot lain di minggu yang sama sesuai ketersediaan kelas. Untuk peserta Private 1-on-1, jadwal dapat digeser langsung bersama pengajar.`
-
-4. **Apakah biaya di kalkulator sudah mencakup buku dan placement test?**
-   `Ya. Modul cetak untuk kelas offline dan sesi placement test awal sudah termasuk di dalam estimasi biaya paket. Tidak ada biaya pendaftaran tersembunyi di belakang.`
-
-5. **Apakah biaya kursus bisa dibayar per termin untuk paket 3 atau 6 bulan?**
-   `Rincian skema pembayaran per periode atau termin untuk paket jangka 3 dan 6 bulan akan dikonfirmasi langsung oleh tim admin sebelum kelas dimulai.`
-
-6. **Di mana alamat cabang HASHTAG dan nomor WhatsApp yang bisa dihubungi?**
-   `Saat ini lokasi ruang kelas fisik dan nomor resmi admin sedang dalam tahap finalisasi ([Alamat cabang HASHTAG menyusul] dan [Kontak admin menyusul]). Anda tetap dapat menyusun simulasi paket dan menyimpan pengajuan trial offline lewat formulir di halaman ini.`
+1. **Apa saja yang sudah termasuk di biaya Holiday Program dan Monthly Program?**
+   `Biaya Holiday Program (1 dan 2 minggu) maupun Monthly Program (1, 2, dan 3 bulan) sudah mencakup Modul belajar, Kaos HASHTAG, dan fasilitas Camp.`
+2. **Materi apa saja yang dipelajari selama program berlangsung?**
+   `Anda akan berlatih 9 materi inti HASHTAG: Vocabulary, Memorizing, Speaking, Practicing, Study Club, Grammar For Speaking, Writing, TOEFL, dan Finger Method.`
+3. **Seberapa besar selisih hemat jika memilih paket 2 minggu atau 2-3 bulan?**
+   `Holiday 2 Minggu (Rp 750.000) lebih hemat Rp 50.000 dibanding dua kali paket 1 Minggu. Monthly 2 Bulan (Rp 1.900.000) hemat Rp 200.000, sedangkan Monthly 3 Bulan (Rp 2.600.000) hemat Rp 550.000 dibanding memperpanjang per bulan.`
+4. **Berapa biaya untuk Speaking For Job, English For Kid, Private Class, atau Micro Teaching Class?**
+   `Biaya keempat program di kategori Program Lainnya tidak dipukul rata karena menyesuaikan kebutuhan dan jadwal peserta. Anda bisa menanyakan rincian tarif langsung lewat WhatsApp +62 857-9024-0414.`
+5. **Bisakah mendaftar untuk rombongan atau lebih dari satu peserta?**
+   `Bisa. Gunakan opsi Jumlah Peserta di kalkulator untuk melihat perkalian total biaya, lalu kirimkan jumlah peserta yang ingin didaftarkan melalui form atau WhatsApp admin.`
+6. **Di mana alamat cabang HASHTAG dan nomor resmi yang bisa dihubungi?**
+   `Anda dapat menghubungi Contact Person resmi HASHTAG lewat telepon atau WhatsApp di +62 857-9024-0414. Untuk alamat detail ruang kelas dan camp saat ini masih diperbarui ([Alamat cabang HASHTAG menyusul]) dan akan dibagikan admin saat konfirmasi.`
 
 ---
 
-## 7. Section Form Pendaftaran Trial Offline (`#daftar`) & Footer
+## 7. Section Form Pendaftaran & Kontak WhatsApp (`#daftar`)
 
-### Form Pendaftaran Trial Offline
 - Judul Section:
-  `Jadwalkan sesi trial dan cek level offline`
+  `Daftar program atau konsultasi lewat WhatsApp`
 - Paragraf pengantar:
-  `Simpan pilihan paket dan jadwal Anda lebih dulu. Begitu kontak resmi aktif, tim kami akan mengonfirmasi slot kelas dan lokasi pertemuan.`
-- Label Input Form:
-  - Nama Lengkap: `Nama lengkap` (placeholder: `Contoh: Raka Pratama`)
-  - Kontak (WhatsApp atau Email): `Nomor WhatsApp atau email aktif` (placeholder: `Contoh: 0812xxxxxxxx atau nama@email.com`)
-  - Pilihan Program: `Program yang diminati` (otomatis terisi jika user menekan `Pilih Paket Ini` di kalkulator)
-  - Format Kelas: `Format kelas` (`Small Group` / `Semi-Private` / `Private 1-on-1`)
-  - Preferensi Slot Waktu: `Pilihan waktu belajar` (`Pagi 09.00-10.30` / `Sore 16.00-17.30` / `Malam 19.00-20.30` / `Akhir Pekan`)
-  - Catatan Singkat (opsional): `Catatan atau target belajar (opsional)` (placeholder: `Misal: persiapan wawancara kerja bulan depan atau mulai dari dasar`)
-- Tombol Submit (1 baris):
-  `Simpan Pengajuan Trial`
-- Pesan Sukses setelah submit:
-  `Pengajuan trial Anda sudah tercatat di peramban ini. Karena [Kontak admin menyusul], Anda bisa menyalin ringkasan paket di bawah untuk dikirim ke admin saat nomor resmi dibuka.`
-- Tombol salin ringkasan:
-  `Salin Ringkasan Paket`
+  `Lengkapi data di bawah agar pilihan paket Anda langsung tersusun rapi. Anda dapat membuka chat WhatsApp ke +62 857-9024-0414 atau menyalin ringkasannya.`
+- Judul kartu ringkasan pilihan: `Ringkasan Pilihan Anda`
+- Badge sinkron: `Tersinkron dari kalkulator`
+- Label estimasi: `Estimasi biaya` (atau `Konsultasi Admin` untuk Other Programs)
+- Baris alamat: `[Alamat cabang HASHTAG menyusul]`
+- Baris kontak resmi: `+62 857-9024-0414` (tautan `https://wa.me/6285790240414`)
 
-### Footer
-- Deskripsi brand singkat:
-  `HASHTAG adalah tempat kursus bahasa Inggris berbasis kelas tatap muka dengan ukuran kelompok kecil dan perhitungan biaya terbuka.`
-- Informasi cabang & kontak (jujur, tanpa mengarang):
-  - Alamat kelas: `[Alamat cabang HASHTAG menyusul]`
-  - Kontak admin: `[Kontak admin menyusul]`
-  - Jam operasional: `Menyesuaikan slot kelas (info detail menyusul)`
-- Copyright:
-  `© 2026 HASHTAG. Seluruh informasi lokasi dan kontak resmi akan diperbarui di halaman ini.`
+### Label & Placeholder Form
+- Nama lengkap: `Nama lengkap` / placeholder `Contoh: Raka Pratama`
+- Nomor WhatsApp: `Nomor WhatsApp aktif` / placeholder `Contoh: 081234567890`
+- Email: `Email aktif (opsional)` / placeholder `Contoh: nama@email.com`
+- Tujuan pengajuan: `Tujuan pengajuan`
+  - Opsi 1: `Daftar Holiday / Monthly Program`
+  - Opsi 2: `Konsultasi Program Lainnya (Job / Kid / Private / Micro Teaching)`
+  - Opsi 3: `Tanya Jadwal & Lokasi Cabang`
+- Program yang diminati: `Program atau paket pilihan`
+- Jumlah peserta: `Jumlah peserta`
+- Preferensi waktu (opsional): `Preferensi waktu belajar`
+  - Opsi: `Fleksibel (ikuti jadwal dari admin)`, `Pagi`, `Siang / Sore`, `Malam`, `Akhir Pekan`
+- Catatan (opsional): `Catatan atau target belajar (opsional)` / placeholder `Misal: ambil Monthly 2 Bulan untuk 2 orang, atau tanya jadwal Speaking For Job`
+
+### Pesan Validasi Form
+- Nama kosong: `Nama lengkap wajib diisi.`
+- Nama terlalu pendek: `Nama minimal 2 karakter.`
+- Nama terlalu panjang: `Nama maksimal 80 karakter.`
+- Nomor HP kosong: `Nomor WhatsApp aktif wajib diisi.`
+- Nomor HP tidak valid: `Gunakan format nomor HP Indonesia yang valid (contoh: 081234567890).`
+- Email tidak valid: `Format email belum valid.`
+- Program kosong: `Pilih salah satu program terlebih dahulu.`
+- Catatan terlalu panjang: `Catatan maksimal 400 karakter.`
+- Gagal simpan lokal: `Gagal menyimpan ringkasan di perangkat ini. Silakan coba ulang.`
+
+### Aksi & Status Submit
+- Teks bantu di sebelah tombol submit: `Data juga tersimpan di perangkat ini sebelum Anda lanjut ke WhatsApp.`
+- Tombol Submit (1 baris): `Siapkan Pesan WhatsApp`
+- Judul sukses: `Ringkasan Pendaftaran Siap ({id})`
+- Pesan sukses: `Ringkasan paket Anda sudah tersimpan di peramban ini dan siap dikirim ke Contact Person resmi HASHTAG (+62 857-9024-0414).`
+- Label preview pesan: `Pesan siap kirim ke WhatsApp +62 857-9024-0414`
+- Tombol buka WhatsApp langsung (1 baris): `Kirim via WhatsApp` (mengarah ke `https://wa.me/6285790240414?text=...`)
+- Tombol salin (1 baris): `Salin Ringkasan`
+- Status tersalin: `Ringkasan Tersalin`
+- Tombol reset (1 baris): `Ubah atau Buat Pengajuan Baru`
+
+### Template Pesan WhatsApp (Bahasa Indonesia)
+```text
+Halo Admin HASHTAG (+62 857-9024-0414), saya ingin {frasa tujuan}.
+
+Nama: {nama}
+No. WhatsApp: {no hp}
+Program: {nama paket / program}
+Jumlah peserta: {jumlah} orang
+Estimasi biaya: {total Rupiah atau Konsultasi Admin}
+Preferensi waktu: {preferensi waktu}
+Catatan: {catatan}
+```
+
+Contoh output:
+```text
+Halo Admin HASHTAG (+62 857-9024-0414), saya ingin mendaftar Holiday / Monthly Program.
+
+Nama: Raka Pratama
+No. WhatsApp: 081234567890
+Program: Monthly Program - Paket 2 Bulan (Modul, Kaos, Camp)
+Jumlah peserta: 2 orang
+Estimasi biaya: Rp 3.800.000
+Preferensi waktu: Fleksibel (ikuti jadwal dari admin)
+Catatan: Rencana masuk bulan depan
+```
 
 ---
 
-## 8. Catatan Self-Audit (`avoid-ai-writing` & `humanizer`)
+## 8. Footer
 
-Pemeriksaan mandiri dilakukan terhadap seluruh teks di `docs/product-spec.md` dan `docs/copy.md`:
+- Deskripsi brand singkat:
+  `HASHTAG adalah tempat kursus bahasa Inggris offline dengan Holiday Program, Monthly Program, Program Lainnya, serta fasilitas Modul, Kaos, dan Camp.`
+- Heading Kolom 1: `Navigasi`
+- Heading Kolom 2: `Cabang & Kontak`
+  - `Alamat kelas`: `[Alamat cabang HASHTAG menyusul]`
+  - `Contact Person (WA)`: `+62 857-9024-0414` (`https://wa.me/6285790240414`)
+  - `Jam operasional`: `Menyesuaikan jadwal kelas (konfirmasi via admin)`
+- Copyright:
+  `© 2026 HASHTAG. Seluruh rincian paket mengikuti brosur resmi HASHTAG.`
+
+---
+
+## 9. Catatan Self-Audit (`avoid-ai-writing` & `humanizer`)
+
 1. **Pemeriksaan em-dash / en-dash / double-hyphen**:
-   Nol kemunculan karakter em-dash (U+2014), nol kemunculan en-dash (U+2013), dan nol kemunculan tanda hubung ganda. Seluruh rentang waktu, rentang level, dan pemisah memakai tanda hubung tunggal `-`, koma, titik, atau tanda kurung.
-2. **Pemeriksaan kata klise AI & terjemahan kaku**:
-   Tidak ada kata terlarang dari daftar brief maupun pattern catalog (`elevate`, `seamless`, `revolusioner`, `di era modern`, `membuka potensi`, `tanpa basa-basi`, `komprehensif`, `holistik`, `ekosistem`, `transformasi`, `menjembatani`, `terobosan`, `bukan sekadar X melainkan Y`).
-3. **Pemeriksaan fakta & kejujuran placeholder**:
-   Tidak ada klaim statistik palsu (`99% lulus`, `10.000+ alumni`), tidak ada alamat fiktif, dan tidak ada nomor WhatsApp atau akun media sosial palsu. Seluruh data yang belum tersedia ditandai jelas dengan `[Alamat cabang HASHTAG menyusul]` dan `[Kontak admin menyusul]`.
-4. **Pemeriksaan ritme & kealamian Bahasa Indonesia**:
-   Kalimat langsung menyebut situasi ruang kelas tatap muka (tombol mute, giliran bicara, bunyi kata yang sering tertukar, modul cetak). Panjang kalimat bervariasi, tanpa pola tiga kartu sejajar yang berulang-ulang dan tanpa pembuka retoris di luar bagian FAQ.
+   Nol kemunculan karakter em-dash (U+2014), nol kemunculan en-dash (U+2013), dan nol kemunculan tanda hubung ganda di seluruh teks UI. Rentang dan pemisah memakai tanda hubung tunggal `-`, koma, titik, atau tanda kurung.
+2. **Pemeriksaan klise AI**:
+   Nol kata terlarang (`elevate`, `seamless`, `revolusioner`, `di era modern`, `membuka potensi`, `tanpa basa-basi`, `komprehensif`, `holistik`, `ekosistem`, `transformasi`, `bukan sekadar X melainkan Y`) dan nol scroll cue klise (`Scroll down`).
+3. **Kesesuaian 100% brosur resmi**:
+   - Holiday Program: 1 Minggu `Rp 400.000`, 2 Minggu `Rp 750.000` (include Modul, Kaos, Camp).
+   - Monthly Program: 1 Bulan `Rp 1.050.000`, 2 Bulan `Rp 1.900.000`, 3 Bulan `Rp 2.600.000` (include Modul, Kaos, Camp).
+   - Other Programs: `Speaking For Job`, `English For Kid`, `Private Class`, `Micro Teaching Class` dengan tarif `Konsultasi Admin` (tanpa angka karangan).
+   - 9 Materi Inti: `Vocabulary`, `Memorizing`, `Speaking`, `Practicing`, `Study Club`, `Grammar For Speaking`, `Writing`, `TOEFL`, `Finger Method`.
+   - Contact Person resmi `+62 857-9024-0414` dan alamat tetap memakai `[Alamat cabang HASHTAG menyusul]`.
