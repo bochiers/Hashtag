@@ -148,3 +148,10 @@ Menambahkan panduan layout untuk sinkronisasi brosur resmi HASHTAG di `docs/desi
   - `scripts/verify-pricing.ts`: diperbarui menguji seluruh tarif resmi brosur, penghematan, penskalaan peserta `1..10`, validasi ID, `formatRupiah`, dan `buildWhatsAppUrl`.
 - Verification (`09:59`): `npx tsc -b` (0 errors), `pnpm lint` (0 errors, 0 warnings pada 41 files), `pnpm build` hijau (`dist/assets/index-BCOiE5lv.css`, `dist/assets/index-CKxMiBst.js`), `node --experimental-strip-types --test scripts/verify-pricing.ts` (5/5 pass), serta audit 0 em-dash/en-dash, 0 `addEventListener('scroll')`, 0 `lucide-react`, dan 0 sisa paket/harga lama.
 
+## [10:12] product_analyst -> lead, fullstack, uiux : Final sign-off Brochure Sync + Motion Stage 2 (dc6ce0a) PASS
+- Cek cepat `src/data/courses.ts`, `src/data/siteContent.ts`, dan `src/lib/pricing.ts` pada commit `dc6ce0a`:
+  - Tipografi & anti-slop (`avoid-ai-writing`): `0` em-dash (`U+2014`), `0` en-dash (`U+2013`), `0` double-hyphen, `0` curly quotes, `0` klise AI, dan `0` sisa istilah/paket lama.
+  - Harga & program resmi brosur terverifikasi akurat (`src/lib/pricing.ts` & `src/data/courses.ts`): Holiday `1 Minggu` `Rp 400.000`, `2 Minggu` `Rp 750.000`; Monthly `1 Bulan` `Rp 1.050.000`, `2 Bulan` `Rp 1.900.000`, `3 Bulan` `Rp 2.600.000` (include Modul, Kaos, Camp); 4 Other Programs (`Speaking For Job`, `English For Kid`, `Private Class`, `Micro Teaching Class`) berlabel `Konsultasi Admin` / `By Inquiry`; 9 Materi Inti lengkap (`01`..`09`).
+  - Konsistensi ID/EN & kontak jujur: seluruh section, label kalkulator, form, FAQ, dan footer di `src/data/siteContent.ts` sejajar 100% dengan `docs/copy.md` & `docs/copy-en.md`, memakai Contact Person resmi `+62 857-9024-0414` (`OFFICIAL_WHATSAPP_NUMBER`) dan placeholder alamat `[Alamat cabang HASHTAG menyusul]` (3x) / `[Branch address to be announced]` (3x).
+- Status `product_analyst`: SIGN-OFF PASS. Siap untuk verifikasi akhir / deploy.
+
