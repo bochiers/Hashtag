@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 
+import { ScrollProgressBar } from '@/components/motion'
 import {
   BookingSection,
   FaqSection,
@@ -135,6 +136,7 @@ function HashtagLandingPage() {
           {navbar.skipToContentLabel}
         </a>
 
+        <ScrollProgressBar />
         <Navbar />
 
         <main id="konten-utama" className="flex-1">

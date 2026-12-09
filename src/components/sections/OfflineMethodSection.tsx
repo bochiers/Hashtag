@@ -1,29 +1,41 @@
+import { useRef } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { ChatsCircle, Notebook } from '@phosphor-icons/react'
 
+import { ParallaxLayer } from '@/components/motion'
 import { useLanguage } from '@/context/language-store'
 import { getSiteContent } from '@/data/siteContent'
+import { usePointerSheen } from '@/hooks/usePointerSheen'
+import { cn } from '@/lib/utils'
+
+const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
 export function OfflineMethodSection() {
   const { lang } = useLanguage()
   const { offlineMethod } = getSiteContent(lang)
   const reduceMotion = useReducedMotion()
+  const sheen = usePointerSheen()
+  const photoFrameRef = useRef<HTMLDivElement>(null)
+  const metricsCardRef = useRef<HTMLDivElement>(null)
   const [firstItem, secondItem, thirdItem, fourthItem] = offlineMethod.items
+
+  const reveal = (delay = 0) => ({
+    initial: reduceMotion ? false : { opacity: 0.92, y: 18 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.05 },
+    transition: { duration: reduceMotion ? 0 : 0.45, delay: reduceMotion ? 0 : delay, ease: EASE_OUT },
+  })
+
+  const cardSheen = sheen.enabled ? 'pointer-sheen calm-hover-elevate' : undefined
 
   return (
     <section
       id="metode"
       aria-labelledby="metode-heading"
-      className="py-16 md:py-24 border-t border-[var(--color-border)]"
+      className="relative overflow-clip py-16 md:py-24 border-t border-[var(--color-border)]"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-        <motion.header
-          initial={reduceMotion ? false : { opacity: 0.96, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.05 }}
-          transition={{ duration: reduceMotion ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="space-y-4 max-w-[65ch]"
-        >
+        <motion.header {...reveal()} className="space-y-4 max-w-[65ch]">
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--color-accent)]">
             {offlineMethod.eyebrow}
           </p>
@@ -40,13 +52,14 @@ export function OfflineMethodSection() {
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
           <motion.article
-            initial={reduceMotion ? false : { opacity: 0.96, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.05 }}
-            transition={{ duration: reduceMotion ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="md:col-span-7 flex flex-col justify-between gap-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:p-7"
+            {...reveal()}
+            onPointerMove={sheen.onPointerMove}
+            className={cn(
+              'md:col-span-7 flex flex-col justify-between gap-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:p-7',
+              cardSheen,
+            )}
           >
-            <div className="space-y-2.5 max-w-[54ch]">
+            <div className="relative space-y-2.5 max-w-[54ch]">
               <h3 className="text-lg font-semibold leading-snug text-[var(--color-ink)] sm:text-xl">
                 {firstItem.title}
               </h3>
@@ -54,49 +67,59 @@ export function OfflineMethodSection() {
                 {firstItem.description}
               </p>
             </div>
-            <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)]">
-              <img
-                src={offlineMethod.image.src}
-                width={offlineMethod.image.width}
-                height={offlineMethod.image.height}
-                alt={offlineMethod.image.alt}
-                decoding="async"
-                className="aspect-[5/3] w-full object-cover"
-              />
+            <div
+              ref={photoFrameRef}
+              className="relative overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)]"
+            >
+              <ParallaxLayer targetRef={photoFrameRef} zeroAt="center" maxPx={16} speed={-1}>
+                <img
+                  src={offlineMethod.image.src}
+                  width={offlineMethod.image.width}
+                  height={offlineMethod.image.height}
+                  alt={offlineMethod.image.alt}
+                  decoding="async"
+                  className="aspect-[5/3] w-full scale-[1.08] object-cover"
+                />
+              </ParallaxLayer>
             </div>
           </motion.article>
 
           <motion.article
-            initial={reduceMotion ? false : { opacity: 0.96, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.05 }}
-            transition={{
-              duration: reduceMotion ? 0 : 0.45,
-              delay: reduceMotion ? 0 : 0.06,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            className="md:col-span-5 flex flex-col justify-start gap-6 rounded-xl border border-[var(--color-accent)]/15 bg-[var(--color-accent-soft)] p-6 md:p-7"
+            {...reveal(0.05)}
+            onPointerMove={sheen.onPointerMove}
+            className={cn(
+              'md:col-span-5 flex flex-col justify-start gap-6 rounded-xl border border-[var(--color-accent)]/15 bg-[var(--color-accent-soft)] p-6 md:p-7',
+              cardSheen,
+            )}
           >
-            <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 border-b border-[var(--color-accent)]/15 pb-5">
-              <div>
-                <p className="font-mono text-2xl font-medium tabular-nums text-[var(--color-accent)] sm:text-3xl">
-                  {offlineMethod.metrics.capacityValue}
-                </p>
-                <p className="text-xs font-medium text-[var(--color-muted)]">
-                  {offlineMethod.metrics.capacityLabel}
-                </p>
-              </div>
-              <div>
-                <p className="font-mono text-2xl font-medium tabular-nums text-[var(--color-accent)] sm:text-3xl">
-                  {offlineMethod.metrics.durationValue}
-                </p>
-                <p className="text-xs font-medium text-[var(--color-muted)]">
-                  {offlineMethod.metrics.durationLabel}
-                </p>
-              </div>
+            <div ref={metricsCardRef}>
+              <ParallaxLayer
+                targetRef={metricsCardRef}
+                zeroAt="center"
+                maxPx={12}
+                speed={1}
+                className="relative flex flex-wrap items-baseline gap-x-6 gap-y-2 border-b border-[var(--color-accent)]/15 pb-5"
+              >
+                <div>
+                  <p className="font-mono text-2xl font-medium tabular-nums text-[var(--color-accent)] sm:text-3xl">
+                    {offlineMethod.metrics.capacityValue}
+                  </p>
+                  <p className="text-xs font-medium text-[var(--color-muted)]">
+                    {offlineMethod.metrics.capacityLabel}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-mono text-2xl font-medium tabular-nums text-[var(--color-accent)] sm:text-3xl">
+                    {offlineMethod.metrics.durationValue}
+                  </p>
+                  <p className="text-xs font-medium text-[var(--color-muted)]">
+                    {offlineMethod.metrics.durationLabel}
+                  </p>
+                </div>
+              </ParallaxLayer>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="relative space-y-2.5">
               <h3 className="text-lg font-semibold leading-snug text-[var(--color-ink)] sm:text-xl">
                 {secondItem.title}
               </h3>
@@ -107,17 +130,18 @@ export function OfflineMethodSection() {
           </motion.article>
 
           <motion.article
-            initial={reduceMotion ? false : { opacity: 0.96, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.05 }}
-            transition={{ duration: reduceMotion ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="md:col-span-5 flex flex-col justify-between gap-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-6 md:p-7"
+            {...reveal()}
+            onPointerMove={sheen.onPointerMove}
+            className={cn(
+              'md:col-span-5 flex flex-col justify-between gap-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-6 md:p-7',
+              cardSheen,
+            )}
           >
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-accent)]">
+            <span className="relative inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-accent)]">
               <ChatsCircle size={22} weight="duotone" aria-hidden="true" />
             </span>
 
-            <div className="space-y-2.5">
+            <div className="relative space-y-2.5">
               <h3 className="text-lg font-semibold leading-snug text-[var(--color-ink)] sm:text-xl">
                 {thirdItem.title}
               </h3>
@@ -128,21 +152,18 @@ export function OfflineMethodSection() {
           </motion.article>
 
           <motion.article
-            initial={reduceMotion ? false : { opacity: 0.96, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.05 }}
-            transition={{
-              duration: reduceMotion ? 0 : 0.45,
-              delay: reduceMotion ? 0 : 0.06,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            className="md:col-span-7 flex flex-col justify-between gap-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:p-7 sm:flex-row sm:items-center"
+            {...reveal(0.05)}
+            onPointerMove={sheen.onPointerMove}
+            className={cn(
+              'md:col-span-7 flex flex-col justify-between gap-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:p-7 sm:flex-row sm:items-center',
+              cardSheen,
+            )}
           >
-            <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
+            <span className="relative inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
               <Notebook size={28} weight="duotone" aria-hidden="true" />
             </span>
 
-            <div className="space-y-2 max-w-[52ch]">
+            <div className="relative space-y-2 max-w-[52ch]">
               <h3 className="text-lg font-semibold leading-snug text-[var(--color-ink)] sm:text-xl">
                 {fourthItem.title}
               </h3>

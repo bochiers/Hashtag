@@ -3,9 +3,10 @@ import { cva } from 'class-variance-authority'
 export const buttonVariants = cva(
   [
     'inline-flex items-center justify-center gap-2 whitespace-nowrap',
-    'rounded-xl font-medium transition-colors duration-150',
+    'rounded-xl font-medium',
+    'transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[var(--ease-out)]',
     'cursor-pointer select-none',
-    'active:scale-[0.98] transition-transform',
+    'active:scale-[0.97] motion-reduce:active:scale-100',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]',
     'disabled:pointer-events-none disabled:opacity-50',
   ],

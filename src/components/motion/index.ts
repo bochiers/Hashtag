@@ -1,5 +1,7 @@
 export { AnimatedPrice } from './AnimatedPrice'
 export type { AnimatedPriceProps } from './AnimatedPrice'
+export { LangFade } from './LangFade'
+export type { LangFadeProps } from './LangFade'
 export { MagneticButton } from './MagneticButton'
 export type { MagneticButtonProps } from './MagneticButton'
 export { ParallaxLayer } from './ParallaxLayer'

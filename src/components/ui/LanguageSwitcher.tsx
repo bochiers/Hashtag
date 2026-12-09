@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react'
 
+import { LangFade } from '@/components/motion'
 import { useLanguage } from '@/context/language-store'
 import { cn } from '@/lib/utils'
 import type { Lang } from '@/types/i18n'
@@ -39,7 +40,8 @@ export function LanguageSwitcher({ className }: LanguageSwitcherProps) {
             aria-pressed={isActive}
             onClick={() => setLang(option.code)}
             className={cn(
-              'relative inline-flex h-full min-w-9 items-center justify-center rounded-[10px] px-2.5 text-sm font-semibold tracking-wide whitespace-nowrap cursor-pointer select-none transition-colors duration-150',
+              'relative inline-flex h-full min-w-9 items-center justify-center rounded-[10px] px-2.5 text-sm font-semibold tracking-wide whitespace-nowrap cursor-pointer select-none',
+              'transition-[color,background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:active:scale-100',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]',
               isActive
                 ? 'text-[var(--color-accent-ink)]'
@@ -58,7 +60,7 @@ export function LanguageSwitcher({ className }: LanguageSwitcherProps) {
                 className="absolute inset-0 rounded-[10px] bg-[var(--color-accent)]"
               />
             ) : null}
-            <span className="relative z-10">{option.label}</span>
+            <LangFade className="relative z-10 inline-block">{option.label}</LangFade>
           </button>
         )
       })}

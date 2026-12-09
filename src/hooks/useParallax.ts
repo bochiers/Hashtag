@@ -76,9 +76,9 @@ export function useParallax<T extends HTMLElement = HTMLElement>(
   })
 
   const springY = useSpring(rawY, {
-    stiffness: 220,
-    damping: 32,
-    mass: 0.35,
+    stiffness: 120,
+    damping: 18,
+    mass: 0.8,
   })
 
   if (reduceMotion) {

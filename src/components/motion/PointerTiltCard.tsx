@@ -1,6 +1,7 @@
-import { type PointerEvent as ReactPointerEvent, type ReactNode, useEffect, useState } from 'react'
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
+import { type PointerEvent as ReactPointerEvent, type ReactNode, useEffect } from 'react'
+import { motion, useMotionValue, useSpring } from 'motion/react'
 
+import { useFinePointer } from '@/hooks/useFinePointer'
 import { cn } from '@/lib/utils'
 
 export interface PointerTiltCardProps {
@@ -10,41 +11,19 @@ export interface PointerTiltCardProps {
   maxTiltDeg?: number
 }
 
-function readFinePointer(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false
-  }
-  return window.matchMedia('(hover: hover) and (pointer: fine)').matches
-}
-
+/** Tilt 3D halus (perspective 1100, origin center bottom), hanya pada fine pointer. */
 export function PointerTiltCard({
   children,
   className,
   maxTiltDeg = 3.5,
 }: PointerTiltCardProps) {
-  const reduceMotion = useReducedMotion()
-  const [hasFinePointer, setHasFinePointer] = useState<boolean>(readFinePointer)
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return
-    }
-    const mediaQuery = window.matchMedia('(hover: hover) and (pointer: fine)')
-    const syncPointer = () => setHasFinePointer(mediaQuery.matches)
-    syncPointer()
-    mediaQuery.addEventListener('change', syncPointer)
-    return () => {
-      mediaQuery.removeEventListener('change', syncPointer)
-    }
-  }, [])
-
-  const enabled = hasFinePointer && !reduceMotion
+  const enabled = useFinePointer()
 
   const rawRotateX = useMotionValue(0)
   const rawRotateY = useMotionValue(0)
 
-  const rotateX = useSpring(rawRotateX, { stiffness: 260, damping: 28, mass: 0.4 })
-  const rotateY = useSpring(rawRotateY, { stiffness: 260, damping: 28, mass: 0.4 })
+  const rotateX = useSpring(rawRotateX, { stiffness: 130, damping: 18 })
+  const rotateY = useSpring(rawRotateY, { stiffness: 130, damping: 18 })
 
   useEffect(() => {
     if (!enabled) {
@@ -58,13 +37,11 @@ export function PointerTiltCard({
     const rect = event.currentTarget.getBoundingClientRect()
     if (rect.width === 0 || rect.height === 0) return
 
-    const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2
-    const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2
-    const clampedX = Math.max(-1, Math.min(1, nx))
-    const clampedY = Math.max(-1, Math.min(1, ny))
+    const nx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - 0.5) * 2))
+    const ny = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - 0.5) * 2))
 
-    rawRotateX.set(-clampedY * maxTiltDeg)
-    rawRotateY.set(clampedX * maxTiltDeg)
+    rawRotateX.set(-ny * maxTiltDeg)
+    rawRotateY.set(nx * maxTiltDeg)
   }
 
   const handlePointerLeave = () => {
@@ -74,12 +51,13 @@ export function PointerTiltCard({
 
   return (
     <motion.div
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
+      onPointerMove={enabled ? handlePointerMove : undefined}
+      onPointerLeave={enabled ? handlePointerLeave : undefined}
       style={
         enabled
           ? {
               transformPerspective: 1100,
+              transformOrigin: '50% 100%',
               rotateX,
               rotateY,
             }

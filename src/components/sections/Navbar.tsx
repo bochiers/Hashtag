@@ -1,14 +1,19 @@
 import { useEffect, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Hash, List, X } from '@phosphor-icons/react'
 
+import { LangFade } from '@/components/motion'
 import { LanguageSwitcher, buttonVariants } from '@/components/ui'
 import { useLanguage } from '@/context/language-store'
 import { getSiteContent } from '@/data/siteContent'
 import { cn } from '@/lib/utils'
 
+const EASE_DRAWER = [0.32, 0.72, 0, 1] as const
+
 export function Navbar() {
   const { lang } = useLanguage()
   const content = getSiteContent(lang)
+  const reduceMotion = useReducedMotion()
   const [mobileOpen, setMobileOpen] = useState(false)
 
   useEffect(() => {
@@ -49,9 +54,9 @@ export function Navbar() {
             <a
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-ink)] transition-colors whitespace-nowrap"
+              className="text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-ink)] transition-colors duration-150 whitespace-nowrap"
             >
-              {link.label}
+              <LangFade className="inline-block">{link.label}</LangFade>
             </a>
           ))}
         </nav>
@@ -66,7 +71,7 @@ export function Navbar() {
               'hidden sm:inline-flex whitespace-nowrap',
             )}
           >
-            {content.siteInfo.primaryCtaLabel}
+            <LangFade className="inline-block">{content.siteInfo.primaryCtaLabel}</LangFade>
           </a>
 
           <button
@@ -77,7 +82,7 @@ export function Navbar() {
             aria-label={
               mobileOpen ? content.navbar.closeMenuAriaLabel : content.navbar.openMenuAriaLabel
             }
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-alt)] lg:hidden cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-alt)] transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:active:scale-100 lg:hidden cursor-pointer"
           >
             {mobileOpen ? (
               <X size={20} weight="bold" aria-hidden="true" />
@@ -88,37 +93,44 @@ export function Navbar() {
         </div>
       </div>
 
-      {mobileOpen ? (
-        <div
-          id="mobile-nav-panel"
-          className="border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-4 lg:hidden"
-        >
-          <nav aria-label={content.navbar.mobileNavAriaLabel} className="flex flex-col gap-1">
-            {content.navbar.links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={handleLinkClick}
-                className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface-alt)] transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
-            <div className="pt-3 mt-2 border-t border-[var(--color-border)]">
-              <a
-                href="#daftar"
-                onClick={handleLinkClick}
-                className={cn(
-                  buttonVariants({ variant: 'primary', size: 'md' }),
-                  'w-full whitespace-nowrap',
-                )}
-              >
-                {content.siteInfo.primaryCtaLabel}
-              </a>
-            </div>
-          </nav>
-        </div>
-      ) : null}
+      <AnimatePresence initial={false}>
+        {mobileOpen ? (
+          <motion.div
+            id="mobile-nav-panel"
+            key="mobile-nav-panel"
+            initial={reduceMotion ? false : { opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -6 }}
+            transition={{ duration: reduceMotion ? 0 : 0.26, ease: EASE_DRAWER }}
+            className="border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-4 lg:hidden"
+          >
+            <nav aria-label={content.navbar.mobileNavAriaLabel} className="flex flex-col gap-1">
+              {content.navbar.links.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={handleLinkClick}
+                  className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface-alt)] transition-colors duration-150"
+                >
+                  {link.label}
+                </a>
+              ))}
+              <div className="pt-3 mt-2 border-t border-[var(--color-border)]">
+                <a
+                  href="#daftar"
+                  onClick={handleLinkClick}
+                  className={cn(
+                    buttonVariants({ variant: 'primary', size: 'md' }),
+                    'w-full whitespace-nowrap',
+                  )}
+                >
+                  {content.siteInfo.primaryCtaLabel}
+                </a>
+              </div>
+            </nav>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </header>
   )
 }

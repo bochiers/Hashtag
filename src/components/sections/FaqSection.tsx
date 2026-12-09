@@ -1,16 +1,20 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { CaretDown } from '@phosphor-icons/react'
 
+import { ParallaxLayer } from '@/components/motion'
 import { useLanguage } from '@/context/language-store'
 import { getSiteContent } from '@/data/siteContent'
 import { cn } from '@/lib/utils'
+
+const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
 export function FaqSection() {
   const { lang } = useLanguage()
   const { faq } = getSiteContent(lang)
   const [openId, setOpenId] = useState<string | null>(faq.items[0]?.id ?? null)
   const reduceMotion = useReducedMotion()
+  const photoFrameRef = useRef<HTMLDivElement>(null)
 
   const toggleItem = (id: string) => {
     setOpenId((prev) => (prev === id ? null : id))
@@ -20,7 +24,7 @@ export function FaqSection() {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="py-16 md:py-24 border-t border-[var(--color-border)]"
+      className="relative overflow-clip py-16 md:py-24 border-t border-[var(--color-border)]"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
@@ -37,15 +41,20 @@ export function FaqSection() {
               </p>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
-              <img
-                src={faq.image.src}
-                width={faq.image.width}
-                height={faq.image.height}
-                alt={faq.image.alt}
-                decoding="async"
-                className="aspect-[4/3] w-full object-cover"
-              />
+            <div
+              ref={photoFrameRef}
+              className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-calm)]"
+            >
+              <ParallaxLayer targetRef={photoFrameRef} zeroAt="center" maxPx={12} speed={-1}>
+                <img
+                  src={faq.image.src}
+                  width={faq.image.width}
+                  height={faq.image.height}
+                  alt={faq.image.alt}
+                  decoding="async"
+                  className="aspect-[4/3] w-full scale-[1.06] object-cover"
+                />
+              </ParallaxLayer>
             </div>
           </div>
 
@@ -71,7 +80,7 @@ export function FaqSection() {
                       weight="bold"
                       aria-hidden="true"
                       className={cn(
-                        'shrink-0 text-[var(--color-muted)] transition-transform duration-200',
+                        'shrink-0 text-[var(--color-muted)] transition-transform duration-200 ease-[var(--ease-out)]',
                         isOpen && 'rotate-180 text-[var(--color-accent)]',
                       )}
                     />
@@ -83,10 +92,14 @@ export function FaqSection() {
                         id={panelId}
                         initial={reduceMotion ? false : { height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
-                        exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                        exit={
+                          reduceMotion
+                            ? { opacity: 0, transition: { duration: 0 } }
+                            : { height: 0, opacity: 0 }
+                        }
                         transition={{
-                          duration: reduceMotion ? 0 : 0.24,
-                          ease: [0.16, 1, 0.3, 1],
+                          duration: reduceMotion ? 0 : 0.22,
+                          ease: EASE_OUT,
                         }}
                         className="overflow-hidden"
                       >

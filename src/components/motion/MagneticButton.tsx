@@ -1,6 +1,7 @@
-import { type PointerEvent as ReactPointerEvent, type ReactNode, useEffect, useState } from 'react'
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
+import { type PointerEvent as ReactPointerEvent, type ReactNode, useEffect } from 'react'
+import { motion, useMotionValue, useSpring } from 'motion/react'
 
+import { useFinePointer } from '@/hooks/useFinePointer'
 import { cn } from '@/lib/utils'
 
 export interface MagneticButtonProps {
@@ -8,37 +9,18 @@ export interface MagneticButtonProps {
   className?: string
   /** Tarikan magnet maksimum dalam piksel (dibatasi maksimal 8px untuk kesan Clean & Calm). */
   maxOffsetPx?: number
+  /** Proporsi jarak kursor dari pusat elemen yang diterjemahkan menjadi tarikan. */
+  strength?: number
 }
 
-function readFinePointer(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false
-  }
-  return window.matchMedia('(hover: hover) and (pointer: fine)').matches
-}
-
+/** Tarikan magnet halus ke arah kursor, hanya pada fine pointer dan non reduced-motion. */
 export function MagneticButton({
   children,
   className,
   maxOffsetPx = 8,
+  strength = 0.28,
 }: MagneticButtonProps) {
-  const reduceMotion = useReducedMotion()
-  const [hasFinePointer, setHasFinePointer] = useState<boolean>(readFinePointer)
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return
-    }
-    const mediaQuery = window.matchMedia('(hover: hover) and (pointer: fine)')
-    const syncPointer = () => setHasFinePointer(mediaQuery.matches)
-    syncPointer()
-    mediaQuery.addEventListener('change', syncPointer)
-    return () => {
-      mediaQuery.removeEventListener('change', syncPointer)
-    }
-  }, [])
-
-  const enabled = hasFinePointer && !reduceMotion
+  const enabled = useFinePointer()
   const cap = Math.min(8, Math.max(0, maxOffsetPx))
 
   const rawX = useMotionValue(0)
@@ -57,15 +39,11 @@ export function MagneticButton({
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!enabled || cap === 0) return
     const rect = event.currentTarget.getBoundingClientRect()
-    if (rect.width === 0 || rect.height === 0) return
+    const dx = event.clientX - (rect.left + rect.width / 2)
+    const dy = event.clientY - (rect.top + rect.height / 2)
 
-    const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2
-    const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2
-    const clampedX = Math.max(-1, Math.min(1, nx))
-    const clampedY = Math.max(-1, Math.min(1, ny))
-
-    rawX.set(clampedX * cap)
-    rawY.set(clampedY * cap)
+    rawX.set(Math.max(-cap, Math.min(cap, dx * strength)))
+    rawY.set(Math.max(-cap, Math.min(cap, dy * strength)))
   }
 
   const handlePointerLeave = () => {
@@ -75,10 +53,10 @@ export function MagneticButton({
 
   return (
     <motion.div
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
+      onPointerMove={enabled ? handlePointerMove : undefined}
+      onPointerLeave={enabled ? handlePointerLeave : undefined}
       style={enabled ? { x, y } : undefined}
-      className={cn('inline-block', enabled && 'will-change-transform', className)}
+      className={cn('inline-flex', enabled && 'will-change-transform', className)}
     >
       {children}
     </motion.div>
