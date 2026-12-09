@@ -696,7 +696,7 @@ export function PricingWorkbenchSection({
                     {pricingSection.studySlotStepLabel}
                   </p>
 
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     {studySlots.map((slot) => {
                       const isSlotActive = selectedStudySlot === slot.value
                       return (
@@ -709,18 +709,19 @@ export function PricingWorkbenchSection({
                             'flex flex-col justify-between gap-1.5 rounded-xl border p-3.5 text-left transition-colors cursor-pointer',
                             'active:scale-[0.98] motion-reduce:active:scale-100',
                             'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-accent)]',
+                            slot.isKidsSpecial && 'sm:col-span-2 sm:order-last',
                             isSlotActive
                               ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)]/60 ring-1 ring-[var(--color-accent)]'
                               : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border-strong)]',
                           )}
                         >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold tabular-nums text-[var(--color-ink)]">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold tabular-nums whitespace-nowrap text-[var(--color-ink)]">
                               <Clock
                                 size={14}
                                 weight="regular"
                                 aria-hidden="true"
-                                className="text-[var(--color-accent)]"
+                                className="text-[var(--color-accent)] shrink-0"
                               />
                               {slot.timeLabel}
                             </span>
