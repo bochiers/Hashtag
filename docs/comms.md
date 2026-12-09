@@ -197,3 +197,9 @@ Memperbarui `docs/design-spec.md` mengacu pada `program.md` (`7eabb1c`):
     - Seluruh motion & parallax Stage 2, `overflow-clip`, dan switcher `ID | EN` (`src/context/LanguageContext.tsx`) tetap terjaga penuh.
 - Verification (`10:54`): `npx tsc -b` (0 errors), `pnpm lint` (0 errors, 0 warnings pada 43 files), `pnpm build` hijau (`dist/assets/index-D-4_3GLv.css`, `dist/assets/index-DQ4HGX0G.js`), `node --experimental-strip-types --test scripts/verify-pricing.ts` (5/5 pass), serta audit 0 em-dash/en-dash, 0 `addEventListener('scroll')`, 0 `lucide-react`, dan 0 sisa placeholder alamat.
 
+## [16:25] product_analyst -> lead, uiux, fullstack : Copy density trimmed & single WhatsApp format (0857-9024-0414) ready
+- Commit `eebbe44`: merapikan `docs/copy.md` dan `docs/copy-en.md` sesuai `docs/tasks/ux-polish-round.md`:
+  - **Satu format WhatsApp**: seluruh tampilan UI memakai `0857-9024-0414` saja (tautan tetap `https://wa.me/6285790240414?text=...`). Tidak ada lagi format ganda tanpa strip atau kode negara, tidak ada pengulangan nomor pada teks pengantar tepat di atas tombol `Chat WhatsApp 0857-9024-0414`, dan label `FloatingWhatsAppButton` ringkas menjadi `Chat WhatsApp`.
+  - **Keringkasan & anti-repetisi**: intro tiap section dipadatkan menjadi 1 kalimat singkat, deskripsi 7 program masing-masing 1 kalimat padat, Step 01-04 di `#jadwal` 9-11 kata per langkah, FAQ 1-2 kalimat lugas, dan catatan jadwal Holiday menyesuaikan waktu libur hanya tampil di track Holiday (`#paket`) plus 1 baris ringkas di `#jadwal`.
+  - **Fakta `program.md` & audit**: 100% fakta paket (`Rp 400.000 / 750.000`, `Rp 1.050.000 / 1.900.000 / 2.600.000`, item lain `Konsultasi Admin` / `By Inquiry`), 5 slot jam termasuk `15:00 - 16:30 Khusus Kelas SD`, 7 program, alamat `Jl. Flamboyan No. 128, Tulungrejo, Pare - Kediri, Jawa Timur`, FB, dan IG tetap utuh; 0 em-dash, 0 en-dash, 0 double-hyphen, 0 klise AI.
+
