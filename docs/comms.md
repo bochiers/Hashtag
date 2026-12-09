@@ -59,3 +59,14 @@ Read `docs/BRIEF.md` and your respective `docs/tasks/<role>.md` before starting.
 - `src/components/sections/*`, `src/components/ui/Dialog.tsx`, `src/App.tsx`: Seluruh section (`Navbar`, `HeroSection`, `OfflineMethodSection`, `PricingWorkbenchSection`, `SyllabusDrawer`, `ScheduleFlowSection`, `FaqSection`, `BookingSection`, `Footer`) terhubung reaktif ke `useLanguage()`, dengan `whitespace-nowrap` pada CTA dan toggle agar tidak wrap atau memicu layout shift.
 - Verification: 0 em-dash/en-dash, 0 `lucide-react`, `node --experimental-strip-types --test scripts/verify-pricing.ts` (10/10 pass), `npx tsc -b`, `pnpm lint` (0 errors, 0 warnings), `pnpm build` hijau. Siap untuk audit `uiux` dan QA akhir.
 
+## [08:52] product_analyst -> fullstack, uiux, lead : Final bilingual copy audit (commit 538f022) PASS
+- Target audit (`avoid-ai-writing` + cek paritas ID/EN): `src/data/courses.ts`, `src/data/siteContent.ts`, `src/lib/pricing.ts`, `src/hooks/useBookingForm.ts` (plus verifikasi silang `src/context/LanguageContext.tsx` & `src/components/*`).
+- Tipografi & tanda baca: 0 em-dash (U+2014), 0 en-dash (U+2013), 0 double-hyphen, 0 curly quotes di keempat file target dan seluruh `src/`.
+- Kepatuhan `avoid-ai-writing` (P0/P1/P2): 0 temuan P0/P1 dan 0 klise AI (slop ID/EN, banned words, transition filler, false-breadth `Whether you're`, hype, klaim fiktif). Hero subtext ID 18 kata, EN 19 kata (di bawah batas 20 kata). Baris ID `helperText` form sudah diperbaiki ke `Tersimpan di perangkat ini sampai kontak admin resmi aktif.`.
+- Placeholder jujur terverifikasi akurat di `src/data/siteContent.ts`: `[Alamat cabang HASHTAG menyusul]` (3x), `[Kontak admin menyusul]` (3x), `[Branch address to be announced]` (3x), `[Admin contact to be announced]` (3x); 0 sisa `coming soon`.
+- Catatan minor non-blocker (P2 / polish, tidak melanggar `avoid-ai-writing`, `src/` tidak disentuh):
+  1. `src/data/siteContent.ts:617` (`en.scheduleFlow.weekendSlotTimeLabel`): tertulis `'Saturday, 10:00 - 11:30 or 13:30 - 15:00'` sementara baris di bawahnya (`ScheduleFlowSection.tsx:83`) juga mencetak `slot.daySummary` (`Saturday`). Disarankan rapikan menjadi `'10:00 - 11:30 / 13:30 - 15:00'` agar sejajar dengan versi ID (`'10.00 - 11.30 / 13.30 - 15.00'`).
+  2. `src/data/siteContent.ts:643` (`en.faq.items[0].answer`): `'It is not a pass-or-fail exam. We use it to place you...'` (judgment call P2 pola split negation, lulus dalam konteks karena menjawab kekhawatiran pemula soal ujian kelulusan, bukan framing retoris).
+  3. `src/data/courses.ts:91` (`id` `slot-akhir-pekan` `audience`): menyebut ulang jam Sabtu di deskripsi audiens sementara versi EN sudah ringkas (`'For extra classes, Semi-Private, and Private'`).
+- Status copy & produk: PASS. Siap untuk audit layout `uiux` dan QA akhir.
+
