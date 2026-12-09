@@ -252,41 +252,106 @@ Seluruh animasi wajib:
 | Syllabus Drawer | Slide-in `x: '100%' -> 0` (desktop) / `y: 24 -> 0` (mobile), `duration: 0.28s` | Memisahkan konteks katalog ringkas dan detail kurikulum tanpa pindah halaman |
 | FAQ Accordion | `AnimatePresence` + expand/collapse `opacity` dan `height` `0.24s` | Menjaga halaman tetap ringkas sambil membuka jawaban secara nyaman |
 | Language Switch | Indikator aktif `layoutId="lang-active-pill"` spring `stiffness: 380, damping: 32`; teks halaman berganti tanpa animasi tambahan (tanpa cross-fade berat) | Umpan balik state: menunjukkan bahasa mana yang aktif tanpa menggeser layout |
-| Button Tactile Push | `active:scale-[0.98] transition-transform duration-150` | Memberi respons tekan nyata pada semua CTA dan kontrol kalkulator |
+| Button Tactile Push | `active:scale-[0.97] transition-transform duration-150` | Memberi respons tekan nyata pada semua CTA dan kontrol kalkulator |
 
 ---
 
-## 7. Visual Asset Slots (Real Photography)
+## 7. Motion & Parallax Choreography (Motion Round)
 
-Seluruh slot menggunakan URL foto realistis `https://picsum.photos/seed/<deskriptif>/<w>/<h>` dengan `object-cover`, `loading` yang sesuai (`eager` untuk hero agar LCP cepat, `lazy` untuk section bawah), dan dimensi `width`/`height` eksplisit untuk mencegah CLS (`< 0.1`):
+Bagian ini melengkapi baseline Section 6 dengan sistem **parallax terkendali**, **micro-interaction Emil Kowalski**, dan **elevasi ring-shadow Cal.com** tanpa mengorbankan keterbacaan maupun tema *Clean & Calm* (mengacu pada referensi Cal.com, Apple, Framer, dan `react-framer-motion-port.md`).
+
+### 7.1 Prinsip & Hard Technical Guardrails
+1. **Engine Tunggal `motion/react` v15**: Seluruh scroll dan pointer motion digerakkan oleh `useScroll`, `useTransform`, `useSpring`, `useMotionValue`, `useReducedMotion`, `MotionConfig`, dan `AnimatePresence`. Dilarang keras memakai `window.addEventListener('scroll')` atau `useState` di setiap frame scroll atau `pointermove`.
+2. **GPU-Only Properties**: Hanya animasikan `transform` (`translate3d`, `scale`, `rotateX`, `rotateY`) dan `opacity` (plus `clip-path` jika dibutuhkan). Dilarang menganimasikan `top`, `left`, `width`, `height` (kecuali height accordion terkendali). Untuk hardware acceleration saat main-thread sibuk, hindari `transition: all` dan tentukan properti eksplisit (misal `transition: transform 160ms var(--ease-out)`).
+3. **Sticky Safety (`overflow-clip`)**: Wrapper section yang memakai parallax atau elemen dekoratif di tepi WAJIB menggunakan `overflow-clip`, BUKAN `overflow-hidden`, supaya `position: sticky` pada Summary Card `#paket` dan kolom kiri `#faq` tetap berfungsi.
+4. **Never `opacity: 0` Trap**: Section dan card di bawah fold tidak boleh tersembunyi permanen pada `opacity: 0` saat anchor jump atau scroll cepat. Gunakan `initial={{ opacity: 0.92, y: 18 }}` dan `viewport={{ once: true, amount: 0.05 }}`.
+5. **Hero Zero-at-Start**: Layer parallax pada Hero wajib memakai `zeroAt: 'start'` agar pada `scrollY = 0` seluruh transform berada di `0px` (tidak bergeser saat halaman pertama kali dibuka).
+6. **Zero Text Parallax**: Paragraf, headline, dan list copy tidak boleh diberi scroll parallax supaya ritme baca tetap kokoh. Parallax hanya diterapkan pada foto, frame/aksen arsitektural di belakang foto, kartu metrik, dan garis progress timeline.
+7. **Footer Diam Kokoh**: Footer tidak memiliki parallax atau animasi scroll agar menutup halaman dengan stabil.
+8. **Never `scale(0)` Entry & Never `ease-in`**: Elemen pop-in dimulai minimal dari `scale(0.95)` + `opacity: 0`, bukan `scale(0)`. Semua interaksi masuk/keluar memakai `--ease-out` agar respons awal terasa instan.
+
+### 7.2 Matrix Parallax & Motion per Section
+
+| Area / Section | Target Elemen | Primitif & Teknik | Desktop Amplitude (`>= 768px`) | Mobile (`< 768px`) & `overflow` | Catatan Kritis |
+|---|---|---|---|---|---|
+| **Global Viewport** | Root `<MotionConfig>`, Top bar `2px` | `MotionConfig reducedMotion="user"` + `<ScrollProgressBar />` (`useScroll` -> `scaleX`, `transform-origin: 0 50%`) | `scaleX: 0 -> 1`, tinggi `2px`, `--color-accent` | `scaleX: 0 -> 1` aktif; static `1` atau hidden saat reduced-motion | Fixed di atas Navbar `z-50`, `pointer-events-none`, `aria-hidden="true"` |
+| **Navbar & LanguageSwitcher** | Segmented `ID \| EN`, mobile drawer | `layoutId="lang-active-pill"` spring (`stiffness: 380, damping: 32`); `.pressable` (`scale(0.97)`); subtle `blur(1.5px)` + opacity transition (`160ms`) saat label switch | Instant feel `< 200ms` | Tetap `h-16` 1 baris di `320px+` | Tanpa perubahan lebar kontainer (`81px`) agar zero layout shift |
+| **Hero (`#hero`)** | Foto `hero-classroom.webp` + Frame aksen arsitektural belakang foto | `PointerTiltCard` (`perspective: 1100`, max `+-3.5 deg` X/Y) + `ParallaxLayer` dengan `zeroAt: 'start'` (foto `-14px`, frame belakang `+18px` berlawanan arah) | Foto `maxPx: 14`, Frame `maxPx: 18`, Tilt `<= 3.5 deg` | Half-cap (`maxPx * 0.5`), Tilt OFF, wrapper `overflow-clip` | Headline & CTA statis terhadap scroll (`zero text parallax`); `zeroAt: 'start'` wajib agar posisi load = `0px` |
+| **Metode Offline (`#metode`)** | Foto `method-discussion.webp` vs Bento Card metrik `Maks. 6 / 90 menit` | Counter-parallax (`useParallax` `zeroAt: 'center'`): foto `-16px` saat scroll turun, kartu metrik `+12px`; plus `.pointer-sheen` halus pada bento cards | Foto `maxPx: 16`, Metrik `maxPx: 12` | Half-cap (`8px` / `6px`), sheen OFF, wrapper `overflow-clip` | Copy H3 & paragraf tetap stabil; initial reveal `opacity: 0.92, y: 18` |
+| **Kalkulator & Harga (`#paket`)** | 5 Kartu Program, Pill Format/Durasi/Frekuensi, Output Harga, `SyllabusDrawer` | `.pressable` (`scale(0.97)`), `layoutId` spring pada active pill, `<AnimatedPrice />` (cross-blur-fade `160ms` `tabular-nums` tanpa layout shift), `.pointer-sheen` subtle di summary card, Drawer pakai `--ease-drawer` (`280ms`) | Subtle ring elevation `--shadow-elevated`; tanpa parallax agresif pada kolom sticky agar kontrol presisi | Stack vertikal; wrapper WAJIB `overflow-clip` | `lg:sticky top-24` pada Summary Card tidak boleh patah karena `overflow-hidden` |
+| **Alur & Jadwal (`#jadwal`)** | Garis konektor timeline 4 langkah + Foto `schedule-classroom.webp` | Garis timeline tergambar progresif (`scaleX` desktop / `scaleY` mobile via `useScroll`); staggered card reveal (`40ms` per langkah, maks 4 item); foto kelas `useParallax` (`zeroAt: 'center'`, `maxPx: 18`) | Garis `scaleX: 0 -> 1`, foto `maxPx: 18` | Garis `scaleY` atau reveal sederhana, foto `maxPx: 9`, wrapper `overflow-clip` | Stagger `<= 50ms` per step agar tidak terasa lambat; slot jadwal jam `--font-mono` tidak diparallax |
+| **FAQ (`#faq`)** | Foto `faq-workbook.webp` di sidebar sticky + 6 Accordion | Sidebar `lg:sticky top-24` dengan subtle `useParallax` (`maxPx: 12`, `zeroAt: 'center'`) di dalam frame; Accordion `height` + `opacity` (`220ms`, `--ease-out`), chevron rotate `180deg` | Foto `maxPx: 12`, Accordion `220ms` | Sidebar non-sticky di mobile (`maxPx: 6`), wrapper `overflow-clip` | Pertanyaan & jawaban FAQ tetap mudah dipindai tanpa pergeseran horizontal |
+| **Form Trial (`#daftar`)** | Frame aksen arsitektural di belakang Selected Package Banner + CTA Submit | Frame aksen `useParallax` (`maxPx: 14`, `zeroAt: 'center'`); `<MagneticButton />` pada tombol Submit (`maxPull: 8px`); transisi form -> success banner `scale(0.97) -> 1` + `opacity` (`220ms`) | Frame `maxPx: 14`, Magnetic `<= 8px` | Frame `maxPx: 7`, Magnetic OFF, wrapper `overflow-clip` | Input fields tetap statis untuk stabilitas ketik & fokus keyboard |
+| **Footer** | 3 Kolom + Copyright | Statis penuh | `0px` (tidak ada parallax) | `0px` (tidak ada parallax) | Memberi penutup halaman yang tenang dan solid |
+
+### 7.3 Tabel Easing, Durasi & Ring-Shadow Tokens (`src/index.css`)
+
+| Token / Utility | Nilai Exact | Fungsi & Kapan Dipakai |
+|---|---|---|
+| `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | Default semua elemen masuk/keluar, press release, dropdown, state perubahan UI (`140ms - 220ms`) |
+| `--ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | Transisi perpindahan posisi di dalam layar dan timeline reveal (`220ms - 320ms`) |
+| `--ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | Slide-over `SyllabusDrawer` dan mobile navigation drawer (`260ms - 300ms`) |
+| `--shadow-calm` | `0 1px 2px -1px rgba(20, 26, 23, 0.06), 0 0 0 1px rgba(20, 26, 23, 0.06), 0 8px 20px -12px rgba(20, 26, 23, 0.08)` | Ring-shadow standar bergaya Cal.com untuk kartu bersih tanpa border berat |
+| `--shadow-elevated` | `0 1px 3px -1px rgba(20, 26, 23, 0.08), 0 0 0 1px rgba(27, 77, 62, 0.12), 0 18px 38px -16px rgba(20, 26, 23, 0.14)` | State hover fine-pointer, Summary Card kalkulator, dan kartu program aktif |
+| `.pressable` | `transition: transform 160ms var(--ease-out);` dan `:active { transform: scale(0.97); }` | Seluruh tombol, pill kalkulator, card clickable, dan kontrol switcher |
+| Spring (Pill / Switch) | `{ type: 'spring', stiffness: 380, damping: 32 }` | `layoutId` Language Switcher dan Format/Durasi selector |
+| Spring (Parallax / Pointer) | `{ stiffness: 120, damping: 18, mass: 0.8 }` | Penghalus `useParallax` dan `PointerTiltCard` agar terasa berinersia organik |
+
+Aturan durasi Emil Kowalski: interaksi UI rutin (`button`, `pill`, `price tick`, `tooltip`) wajib **< 300ms** (`140ms - 220ms`). Drawer/modal di rentang `240ms - 300ms`.
+
+### 7.4 Pointer Spec & Reduced-Motion / Touch Matrix
+
+1. **Shared Pointer Listener (`usePointerMotion.ts`)**:
+   - Maksimal **1 shared `pointermove` listener** (ref-counted) dengan `requestAnimationFrame` smoothing ke `MotionValue` ternormalisasi `x, y` dalam rentang `-1 .. 1`.
+   - Tidak pernah memicu React re-render (`useState`) per frame.
+2. **Device Capability Gate**:
+   - Tilt 3D (`PointerTiltCard`), `MagneticButton`, dan spotlight sheen (`.pointer-sheen`) HANYA aktif bila `@media (hover: hover) and (pointer: fine)` terpenuhi DAN `!useReducedMotion()`.
+   - Jika `navigator.connection?.saveData === true`, efek spotlight sheen otomatis dinonaktifkan.
+3. **Parameter Pointer**:
+   - **PointerTiltCard (Hero stage)**: `perspective: 1100px`, rotasi maksimum `+-3.5 deg` (`rotateX` / `rotateY`), `transform-origin: center bottom`, spring `{ stiffness: 130, damping: 18 }`.
+   - **MagneticButton (CTA Hero / Submit Form)**: radius deteksi `120px`, strength `0.28`, tarikan maksimum **`8px`** ke arah kursor, langsung kembali ke `0px` saat `pointerleave`.
+   - **Pointer Spotlight Sheen (`.pointer-sheen`)**: radial gradient lembut berwarna Deep Pine transparan (`rgba(27, 77, 62, 0.06)`) beradius `280px` mengikuti `--spot-x` dan `--spot-y` yang diset langsung pada elemen target (`el.style.setProperty`), tidak pernah diset pada `:root` atau `body` agar tidak memicu style recalculation ke seluruh DOM.
+4. **Matriks Degradasi (`Touch` vs `Reduced Motion`)**:
+
+| Kondisi | Scroll Parallax | Pointer Tilt / Magnetic / Sheen | Progress Bar | Press & State Transitions |
+|---|---|---|---|---|
+| **Desktop (`hover: hover` & `pointer: fine`)** | Aktif penuh (`maxPx`) | Aktif penuh (`tilt <= 3.5deg`, `pull <= 8px`) | `scaleX` dinamis | `.pressable` `scale(0.97)` + spring |
+| **Touch / Mobile (`< 768px` / `pointer: coarse`)** | Aktif separuh (`maxPx * 0.5`) | Nonaktif total (`0deg`, `0px`, sheen hidden) | `scaleX` dinamis | `.pressable` `scale(0.97)` tetap aktif |
+| **`prefers-reduced-motion: reduce`** | Nonaktif total (`0px`) | Nonaktif total (`0deg`, `0px`, sheen hidden) | Statis (non-animated) | `transition-duration: 0.01ms`, `transform: none` |
+
+---
+
+## 8. Visual Asset Slots (Local Compressed Photography)
+
+Seluruh slot menggunakan foto lokal terkompresi `.webp` di `public/images/` (total ~271KB) dengan `object-cover`, `decoding="async"` (`fetchPriority="high"` untuk hero), dan dimensi `width`/`height` eksplisit untuk menjaga CLS `0`:
 
 1. **Hero Classroom** (`src/components/sections/HeroSection.tsx`):
-   - URL: `https://picsum.photos/seed/hashtag-english-classroom/1200/900`
-   - Dimensi: `1200x900` (`aspect-[4/3]`)
+   - File: `/images/hero-classroom.webp`
+   - Dimensi: `1200x806` (`aspect-[4/3]`)
    - Alt: `Suasana diskusi kelompok kecil pada kelas bahasa Inggris offline HASHTAG di ruang kelas yang terang.`
 2. **Metode Offline Bento Cell 1** (`src/components/sections/OfflineMethodSection.tsx`):
-   - URL: `https://picsum.photos/seed/hashtag-english-pronunciation/900/540`
-   - Dimensi: `900x540` (`aspect-[5/3]`)
+   - File: `/images/method-discussion.webp`
+   - Dimensi: `900x604` (`aspect-[5/3]`)
    - Alt: `Pengajar dan peserta berlatih pelafalan secara tatap muka di meja diskusi.`
 3. **Jadwal & Ruang Belajar Strip** (`src/components/sections/ScheduleFlowSection.tsx`):
-   - URL: `https://picsum.photos/seed/hashtag-english-study-room/1200/500`
-   - Dimensi: `1200x500` (`aspect-[12/5]`)
+   - File: `/images/schedule-classroom.webp`
+   - Dimensi: `1000x671` (`aspect-[12/5]` di desktop, `aspect-[16/9]` di mobile)
    - Alt: `Ruang kelas tatap muka yang tertata rapi dengan pencahayaan alami untuk kelompok kecil.`
 4. **FAQ Sidebar Photo** (`src/components/sections/FaqSection.tsx`):
-   - URL: `https://picsum.photos/seed/hashtag-english-notebook/800/600`
-   - Dimensi: `800x600` (`aspect-[4/3]`)
+   - File: `/images/faq-workbook.webp`
+   - Dimensi: `800x800` (`aspect-[4/3]`)
    - Alt: `Buku modul cetak dan catatan belajar peserta di ruang kelas HASHTAG.`
 
 Catatan keras gambar: Dilarang menaruh pill/label/tag di atas foto, dan dilarang menambahkan caption credit palsu.
 
 ---
 
-## 8. Pre-Flight Checklist untuk Implementasi & Audit Fase 3
+## 9. Pre-Flight Checklist untuk Implementasi & Audit
 
-Sebelum Phase 3 dinyatakan selesai, `uiux` dan `lead` memverifikasi:
-1. Nol karakter em-dash (`U+2014`) dan en-dash (`U+2013`) di seluruh `src/`.
-2. Maksimal `ceil(6 / 3) = 2` eyebrow `uppercase tracking` di seluruh section halaman (rencana awal: tepat 1 eyebrow di `#metode`).
+Sebelum setiap fase atau motion round dinyatakan selesai, `uiux`, `fullstack`, dan `lead` memverifikasi:
+1. Nol karakter em-dash (`U+2014`) dan en-dash (`U+2013`) di seluruh `src/` dan `docs/design-spec.md`.
+2. Maksimal `ceil(6 / 3) = 2` eyebrow `uppercase tracking` di seluruh section halaman (tepat 1 eyebrow di `#metode`).
 3. Tidak ada 2 CTA dengan intent sama yang memakai label berbeda (`Daftar Trial Offline` konsisten di Navbar dan Hero; `Pilih Paket Ini`, `Lihat Silabus`, `Hitung Biaya Paket`, dan `Simpan Pengajuan Trial` memiliki intent masing-masing dan seluruhnya muat 1 baris di desktop).
 4. Semua label form berada di atas input, kontras tombol & form >= 4.5:1.
 5. Language Switcher: berada di kanan Navbar sebelum CTA (desktop) dan sebelum tombol menu (mobile), tidak masuk drawer, kontras aktif dan tidak aktif >= 4.5:1, `aria-pressed` + `lang` + `aria-label` per opsi, `document.documentElement.lang` ikut berubah, Navbar tetap 1 baris `h-16` di 320px, 768px, 1024px, dan 1440px untuk ID maupun EN, CTA ID dan EN tidak wrap.
-6. `pnpm lint` (`oxlint`), `npx tsc -b`, dan `pnpm build` hijau dengan 0 error.
+6. Motion & Parallax Verification: Hero di `scrollY=0` tepat `0px` (`zeroAt: 'start'`), `scrollWidth === innerWidth` (`overflow-clip` tanpa patah sticky), elemen bawah fold tidak terjebak di `opacity: 0`, reduced motion membersihkan seluruh transformasi, serta `npx tsc -b`, `pnpm lint`, dan `pnpm build` hijau dengan 0 error.
