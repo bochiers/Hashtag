@@ -2,11 +2,14 @@ import { useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { CaretDown } from '@phosphor-icons/react'
 
-import { FAQ_SECTION_CONTENT } from '@/data/siteContent'
+import { useLanguage } from '@/context/language-store'
+import { getSiteContent } from '@/data/siteContent'
 import { cn } from '@/lib/utils'
 
 export function FaqSection() {
-  const [openId, setOpenId] = useState<string | null>(FAQ_SECTION_CONTENT.items[0]?.id ?? null)
+  const { lang } = useLanguage()
+  const { faq } = getSiteContent(lang)
+  const [openId, setOpenId] = useState<string | null>(faq.items[0]?.id ?? null)
   const reduceMotion = useReducedMotion()
 
   const toggleItem = (id: string) => {
@@ -27,19 +30,19 @@ export function FaqSection() {
                 id="faq-heading"
                 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--color-ink)]"
               >
-                {FAQ_SECTION_CONTENT.title}
+                {faq.title}
               </h2>
               <p className="text-sm leading-relaxed text-[var(--color-muted)] sm:text-base">
-                {FAQ_SECTION_CONTENT.subtitle}
+                {faq.subtitle}
               </p>
             </div>
 
             <div className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
               <img
-                src={FAQ_SECTION_CONTENT.image.src}
-                width={FAQ_SECTION_CONTENT.image.width}
-                height={FAQ_SECTION_CONTENT.image.height}
-                alt={FAQ_SECTION_CONTENT.image.alt}
+                src={faq.image.src}
+                width={faq.image.width}
+                height={faq.image.height}
+                alt={faq.image.alt}
                 loading="lazy"
                 className="aspect-[4/3] w-full object-cover"
               />
@@ -47,7 +50,7 @@ export function FaqSection() {
           </div>
 
           <div className="lg:col-span-8 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
-            {FAQ_SECTION_CONTENT.items.map((item) => {
+            {faq.items.map((item) => {
               const isOpen = openId === item.id
               const panelId = `${item.id}-panel`
 

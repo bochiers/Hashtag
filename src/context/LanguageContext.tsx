@@ -5,9 +5,17 @@ import type { Lang } from '@/types/i18n'
 
 const STORAGE_KEY = 'hashtag.lang'
 
-const PAGE_TITLES: Record<Lang, string> = {
-  id: 'HASHTAG - Kursus Bahasa Inggris Offline',
-  en: 'HASHTAG - Offline English Course',
+const PAGE_META: Record<Lang, { title: string; description: string }> = {
+  id: {
+    title: 'HASHTAG - Kursus Bahasa Inggris Offline',
+    description:
+      'HASHTAG adalah kursus bahasa Inggris offline tatap muka di kelas kecil dengan kalkulator harga paket dinamis dan transparan.',
+  },
+  en: {
+    title: 'HASHTAG | Offline English Course',
+    description:
+      'Face-to-face English classes in small groups. Choose a program, class format, and schedule, and see the full price before you register.',
+  },
 }
 
 function readInitialLang(): Lang {
@@ -25,8 +33,15 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(readInitialLang)
 
   useEffect(() => {
+    const meta = PAGE_META[lang]
     document.documentElement.lang = lang
-    document.title = PAGE_TITLES[lang]
+    document.title = meta.title
+
+    const descriptionTag = document.querySelector('meta[name="description"]')
+    if (descriptionTag) {
+      descriptionTag.setAttribute('content', meta.description)
+    }
+
     try {
       window.localStorage.setItem(STORAGE_KEY, lang)
     } catch {

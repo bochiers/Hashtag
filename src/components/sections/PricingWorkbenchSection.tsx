@@ -2,15 +2,16 @@ import { motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, BookOpenText, CheckCircle, Lock } from '@phosphor-icons/react'
 
 import { Badge, Button } from '@/components/ui'
-import { COURSES } from '@/data/courses'
-import { PRICING_SECTION_CONTENT } from '@/data/siteContent'
+import { useLanguage } from '@/context/language-store'
+import { getCourses } from '@/data/courses'
+import { getSiteContent } from '@/data/siteContent'
 import {
-  CLASS_FORMAT_META,
-  DURATION_META,
-  SESSIONS_PER_WEEK_META,
   calculatePrice,
   formatDiscountPercent,
   formatRupiah,
+  getClassFormatMeta,
+  getDurationMeta,
+  getSessionsPerWeekMeta,
 } from '@/lib/pricing'
 import { cn } from '@/lib/utils'
 import type {
@@ -43,13 +44,20 @@ export function PricingWorkbenchSection({
   onOpenSyllabus,
   onApplyToBooking,
 }: PricingWorkbenchSectionProps) {
+  const { lang } = useLanguage()
+  const { pricingSection } = getSiteContent(lang)
+  const courses = getCourses(lang)
+  const classFormatMeta = getClassFormatMeta(lang)
+  const durationMeta = getDurationMeta(lang)
+  const sessionsPerWeekMeta = getSessionsPerWeekMeta(lang)
   const reduceMotion = useReducedMotion()
 
-  const selectedCourse =
-    COURSES.find((course) => course.id === selectedCourseId) ?? COURSES[0]
+  const selectedCourse = courses.find((course) => course.id === selectedCourseId) ?? courses[0]
 
   const breakdown = calculatePrice(selectedCourse.basePricePerSession, pricingParams)
-  const totalHours = Math.round((breakdown.totalSessions * selectedCourse.sessionDurationMinutes) / 60)
+  const totalHours = Math.round(
+    (breakdown.totalSessions * selectedCourse.sessionDurationMinutes) / 60,
+  )
   const isPrivateOnly =
     selectedCourse.allowedFormats.length === 1 && selectedCourse.allowedFormats[0] === 'private'
 
@@ -69,10 +77,10 @@ export function PricingWorkbenchSection({
             id="paket-heading"
             className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--color-ink)]"
           >
-            {PRICING_SECTION_CONTENT.title}
+            {pricingSection.title}
           </h2>
           <p className="text-base leading-relaxed text-[var(--color-muted)]">
-            {PRICING_SECTION_CONTENT.subtitle}
+            {pricingSection.subtitle}
           </p>
         </header>
 
@@ -80,13 +88,13 @@ export function PricingWorkbenchSection({
           <div className="lg:col-span-7 space-y-8">
             <div className="space-y-3">
               <p className="text-sm font-semibold text-[var(--color-ink)]">
-                {PRICING_SECTION_CONTENT.labels.program}
+                {pricingSection.labels.program}
               </p>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {COURSES.map((course, index) => {
+                {courses.map((course, index) => {
                   const isSelected = course.id === selectedCourse.id
-                  const isFullSpan = COURSES.length % 2 === 1 && index === COURSES.length - 1
+                  const isFullSpan = courses.length % 2 === 1 && index === courses.length - 1
                   const displaySessionBase =
                     course.allowedFormats.length === 1 && course.allowedFormats[0] === 'private'
                       ? calculatePrice(course.basePricePerSession, {
@@ -143,7 +151,9 @@ export function PricingWorkbenchSection({
 
                       <div className="flex items-center justify-between gap-3 border-t border-[var(--color-border)]/80 px-4 py-2.5">
                         <span className="font-mono text-xs font-medium tabular-nums text-[var(--color-ink)]">
-                          Mulai {formatRupiah(displaySessionBase)} / sesi
+                          {pricingSection.summaryLabels.cardFromPrefix}{' '}
+                          {formatRupiah(displaySessionBase)} /{' '}
+                          {pricingSection.summaryLabels.sessionUnit}
                         </span>
 
                         <button
@@ -152,7 +162,7 @@ export function PricingWorkbenchSection({
                           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-accent)] hover:underline cursor-pointer whitespace-nowrap"
                         >
                           <BookOpenText size={15} weight="regular" aria-hidden="true" />
-                          <span>{PRICING_SECTION_CONTENT.summaryLabels.syllabusCta}</span>
+                          <span>{pricingSection.summaryLabels.syllabusCta}</span>
                         </button>
                       </div>
                     </div>
@@ -164,19 +174,19 @@ export function PricingWorkbenchSection({
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-[var(--color-ink)]">
-                  {PRICING_SECTION_CONTENT.labels.format}
+                  {pricingSection.labels.format}
                 </p>
                 {isPrivateOnly ? (
                   <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-accent)]">
                     <Lock size={14} weight="bold" aria-hidden="true" />
-                    <span>{PRICING_SECTION_CONTENT.summaryLabels.customFormatLockNote}</span>
+                    <span>{pricingSection.summaryLabels.customFormatLockNote}</span>
                   </span>
                 ) : null}
               </div>
 
               <div className="grid grid-cols-1 gap-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-1.5 sm:grid-cols-3">
                 {ALL_FORMATS.map((format) => {
-                  const meta = CLASS_FORMAT_META[format]
+                  const meta = classFormatMeta[format]
                   const isAllowed = selectedCourse.allowedFormats.includes(format)
                   const isActive = pricingParams.classFormat === format
 
@@ -234,12 +244,12 @@ export function PricingWorkbenchSection({
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               <div className="space-y-3">
                 <p className="text-sm font-semibold text-[var(--color-ink)]">
-                  {PRICING_SECTION_CONTENT.labels.duration}
+                  {pricingSection.labels.duration}
                 </p>
 
                 <div className="grid grid-cols-3 gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-1.5">
                   {ALL_DURATIONS.map((months) => {
-                    const meta = DURATION_META[months]
+                    const meta = durationMeta[months]
                     const isAllowed = selectedCourse.allowedDurations.includes(months)
                     const isActive = pricingParams.durationMonths === months
 
@@ -290,12 +300,12 @@ export function PricingWorkbenchSection({
 
               <div className="space-y-3">
                 <p className="text-sm font-semibold text-[var(--color-ink)]">
-                  {PRICING_SECTION_CONTENT.labels.frequency}
+                  {pricingSection.labels.frequency}
                 </p>
 
                 <div className="grid grid-cols-2 gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-1.5">
                   {ALL_FREQUENCIES.map((freq) => {
-                    const meta = SESSIONS_PER_WEEK_META[freq]
+                    const meta = sessionsPerWeekMeta[freq]
                     const isAllowed = selectedCourse.allowedSessionsPerWeek.includes(freq)
                     const isActive = pricingParams.sessionsPerWeek === freq
 
@@ -335,7 +345,7 @@ export function PricingWorkbenchSection({
                             {meta.label}
                           </span>
                           <span className="block text-[11px] text-[var(--color-muted)]">
-                            {freq * 4} sesi / bulan
+                            {freq * 4} {pricingSection.summaryLabels.sessionsPerMonthUnit}
                           </span>
                         </div>
                       </button>
@@ -357,9 +367,9 @@ export function PricingWorkbenchSection({
                       {selectedCourse.name}
                     </h3>
                     <p className="text-xs text-[var(--color-muted)]">
-                      {CLASS_FORMAT_META[pricingParams.classFormat].label} ·{' '}
-                      {DURATION_META[pricingParams.durationMonths].label} ·{' '}
-                      {SESSIONS_PER_WEEK_META[pricingParams.sessionsPerWeek].label}
+                      {classFormatMeta[pricingParams.classFormat].label} ·{' '}
+                      {durationMeta[pricingParams.durationMonths].label} ·{' '}
+                      {sessionsPerWeekMeta[pricingParams.sessionsPerWeek].label}
                     </p>
                   </div>
                   <Badge variant="accent">{selectedCourse.levelLabel}</Badge>
@@ -367,7 +377,7 @@ export function PricingWorkbenchSection({
 
                 <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] p-4 space-y-1.5">
                   <p className="text-xs font-medium text-[var(--color-muted)]">
-                    {PRICING_SECTION_CONTENT.summaryLabels.total}
+                    {pricingSection.summaryLabels.total}
                   </p>
                   <motion.div
                     key={`${selectedCourse.id}-${breakdown.total}`}
@@ -380,7 +390,7 @@ export function PricingWorkbenchSection({
                       {formatRupiah(breakdown.total)}
                     </p>
                     <p className="text-xs text-[var(--color-muted)] tabular-nums">
-                      {PRICING_SECTION_CONTENT.summaryLabels.monthly}:{' '}
+                      {pricingSection.summaryLabels.monthly}:{' '}
                       <span className="font-mono font-medium text-[var(--color-ink)]">
                         {formatRupiah(breakdown.monthlyEquivalent)}
                       </span>
@@ -391,7 +401,7 @@ export function PricingWorkbenchSection({
                 <dl className="divide-y divide-[var(--color-border)] text-sm">
                   <div className="flex items-center justify-between gap-4 py-3">
                     <dt className="text-[var(--color-muted)]">
-                      {PRICING_SECTION_CONTENT.summaryLabels.perSession}
+                      {pricingSection.summaryLabels.perSession}
                     </dt>
                     <dd className="font-mono font-medium tabular-nums text-[var(--color-ink)]">
                       {formatRupiah(breakdown.effectivePricePerSession)}
@@ -400,16 +410,17 @@ export function PricingWorkbenchSection({
 
                   <div className="flex items-center justify-between gap-4 py-3">
                     <dt className="text-[var(--color-muted)]">
-                      {PRICING_SECTION_CONTENT.summaryLabels.totalSessions}
+                      {pricingSection.summaryLabels.totalSessions}
                     </dt>
                     <dd className="font-mono font-medium tabular-nums text-[var(--color-ink)]">
-                      {breakdown.totalSessions} sesi ({totalHours} jam)
+                      {breakdown.totalSessions} {pricingSection.summaryLabels.sessionsWord} (
+                      {totalHours} {pricingSection.summaryLabels.hoursWord})
                     </dd>
                   </div>
 
                   <div className="flex items-center justify-between gap-4 py-3">
                     <dt className="text-[var(--color-muted)]">
-                      {PRICING_SECTION_CONTENT.summaryLabels.discount}
+                      {pricingSection.summaryLabels.discount}
                     </dt>
                     <dd
                       className={cn(
@@ -420,44 +431,44 @@ export function PricingWorkbenchSection({
                       )}
                     >
                       {breakdown.discountAmount > 0
-                        ? `-${formatRupiah(breakdown.discountAmount)} (Hemat ${formatDiscountPercent(breakdown.discountRate)})`
+                        ? `-${formatRupiah(breakdown.discountAmount)} (${pricingSection.summaryLabels.saveWord} ${formatDiscountPercent(breakdown.discountRate)})`
                         : '0%'}
                     </dd>
                   </div>
 
                   <div className="flex items-center justify-between gap-4 py-3">
                     <dt className="text-[var(--color-muted)]">
-                      {PRICING_SECTION_CONTENT.summaryLabels.included}
+                      {pricingSection.summaryLabels.included}
                     </dt>
                     <dd className="text-right font-medium text-[var(--color-ink)]">
-                      {PRICING_SECTION_CONTENT.summaryLabels.includedValue}
+                      {pricingSection.summaryLabels.includedValue}
                     </dd>
                   </div>
                 </dl>
 
                 <p className="text-xs leading-relaxed text-[var(--color-muted)]">
-                  {PRICING_SECTION_CONTENT.summaryLabels.baselineNote}
+                  {pricingSection.summaryLabels.baselineNote}
                 </p>
 
                 <div className="space-y-2.5">
                   <Button
                     variant="primary"
                     size="lg"
-                    className="w-full"
+                    className="w-full whitespace-nowrap"
                     onClick={() => onApplyToBooking(selectedCourse, pricingParams)}
                   >
-                    <span>{PRICING_SECTION_CONTENT.summaryLabels.selectCta}</span>
+                    <span>{pricingSection.summaryLabels.selectCta}</span>
                     <ArrowRight size={18} weight="bold" aria-hidden="true" />
                   </Button>
 
                   <Button
                     variant="secondary"
                     size="md"
-                    className="w-full"
+                    className="w-full whitespace-nowrap"
                     onClick={() => onOpenSyllabus(selectedCourse)}
                   >
                     <BookOpenText size={18} weight="regular" aria-hidden="true" />
-                    <span>{PRICING_SECTION_CONTENT.summaryLabels.syllabusCta}</span>
+                    <span>{pricingSection.summaryLabels.syllabusCta}</span>
                   </Button>
                 </div>
               </div>

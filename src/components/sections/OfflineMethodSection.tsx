@@ -1,11 +1,14 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { ChatsCircle, Notebook } from '@phosphor-icons/react'
 
-import { OFFLINE_METHOD_CONTENT } from '@/data/siteContent'
+import { useLanguage } from '@/context/language-store'
+import { getSiteContent } from '@/data/siteContent'
 
 export function OfflineMethodSection() {
+  const { lang } = useLanguage()
+  const { offlineMethod } = getSiteContent(lang)
   const reduceMotion = useReducedMotion()
-  const [firstItem, secondItem, thirdItem, fourthItem] = OFFLINE_METHOD_CONTENT.items
+  const [firstItem, secondItem, thirdItem, fourthItem] = offlineMethod.items
 
   return (
     <section
@@ -22,16 +25,16 @@ export function OfflineMethodSection() {
           className="space-y-4 max-w-[65ch]"
         >
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--color-accent)]">
-            {OFFLINE_METHOD_CONTENT.eyebrow}
+            {offlineMethod.eyebrow}
           </p>
           <h2
             id="metode-heading"
             className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--color-ink)]"
           >
-            {OFFLINE_METHOD_CONTENT.title}
+            {offlineMethod.title}
           </h2>
           <p className="text-base leading-relaxed text-[var(--color-muted)]">
-            {OFFLINE_METHOD_CONTENT.intro}
+            {offlineMethod.intro}
           </p>
         </motion.header>
 
@@ -53,10 +56,10 @@ export function OfflineMethodSection() {
             </div>
             <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)]">
               <img
-                src={OFFLINE_METHOD_CONTENT.image.src}
-                width={OFFLINE_METHOD_CONTENT.image.width}
-                height={OFFLINE_METHOD_CONTENT.image.height}
-                alt={OFFLINE_METHOD_CONTENT.image.alt}
+                src={offlineMethod.image.src}
+                width={offlineMethod.image.width}
+                height={offlineMethod.image.height}
+                alt={offlineMethod.image.alt}
                 loading="lazy"
                 className="aspect-[5/3] w-full object-cover"
               />
@@ -77,15 +80,19 @@ export function OfflineMethodSection() {
             <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 border-b border-[var(--color-accent)]/15 pb-5">
               <div>
                 <p className="font-mono text-2xl font-medium tabular-nums text-[var(--color-accent)] sm:text-3xl">
-                  Maks. 6
+                  {offlineMethod.metrics.capacityValue}
                 </p>
-                <p className="text-xs font-medium text-[var(--color-muted)]">peserta per kelas</p>
+                <p className="text-xs font-medium text-[var(--color-muted)]">
+                  {offlineMethod.metrics.capacityLabel}
+                </p>
               </div>
               <div>
                 <p className="font-mono text-2xl font-medium tabular-nums text-[var(--color-accent)] sm:text-3xl">
-                  90 menit
+                  {offlineMethod.metrics.durationValue}
                 </p>
-                <p className="text-xs font-medium text-[var(--color-muted)]">durasi per sesi</p>
+                <p className="text-xs font-medium text-[var(--color-muted)]">
+                  {offlineMethod.metrics.durationLabel}
+                </p>
               </div>
             </div>
 

@@ -8,6 +8,10 @@ import {
   clampPricingParams,
   formatDiscountPercent,
   formatRupiah,
+  formatSlotTimeRange,
+  getClassFormatMeta,
+  getDurationMeta,
+  getSessionsPerWeekMeta,
 } from '../src/lib/pricing.ts'
 
 describe('pricing calculation engine (sinkron product-spec V1)', () => {
@@ -130,5 +134,15 @@ describe('pricing calculation engine (sinkron product-spec V1)', () => {
       durationMonths: 1,
       sessionsPerWeek: 3,
     })
+  })
+
+  it('menyediakan label bilingual ID/EN dan format jam per locale dengan nominal Rp tetap id-ID', () => {
+    assert.equal(getClassFormatMeta('id').group.capacityLabel, 'Maks. 6 orang')
+    assert.equal(getClassFormatMeta('en').group.capacityLabel, 'Max. 6 people')
+    assert.equal(getDurationMeta('en')[3].note, 'Save 10%')
+    assert.equal(getSessionsPerWeekMeta('en')[2].label, '2x / week')
+    assert.equal(formatSlotTimeRange('09:00', '10:30', 'id'), '09.00 - 10.30')
+    assert.equal(formatSlotTimeRange('09:00', '10:30', 'en'), '09:00 - 10:30')
+    assert.equal(formatRupiah(2_160_000), 'Rp 2.160.000')
   })
 })

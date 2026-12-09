@@ -1,6 +1,8 @@
 import { Check } from '@phosphor-icons/react'
 
 import { Badge, Button, Dialog } from '@/components/ui'
+import { useLanguage } from '@/context/language-store'
+import { getSiteContent } from '@/data/siteContent'
 import { formatRupiah } from '@/lib/pricing'
 import type { Course } from '@/types/course'
 
@@ -17,6 +19,9 @@ export function SyllabusDrawer({
   onClose,
   onSelectCourse,
 }: SyllabusDrawerProps) {
+  const { lang } = useLanguage()
+  const { syllabusDrawer } = getSiteContent(lang)
+
   if (!course) {
     return null
   }
@@ -26,25 +31,27 @@ export function SyllabusDrawer({
       open={open}
       onClose={onClose}
       variant="drawer"
-      title={`Silabus ${course.name}`}
-      description={`${course.levelLabel} · ${course.sessionDurationMinutes} menit per sesi tatap muka`}
+      closeLabel={syllabusDrawer.closePanelAriaLabel}
+      title={`${syllabusDrawer.titlePrefix}${course.name}${syllabusDrawer.titleSuffix}`}
+      description={`${course.levelLabel} · ${course.sessionDurationMinutes} ${syllabusDrawer.minutesPerSessionText}`}
       footer={
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs text-[var(--color-muted)]">Tarif dasar Small Group</p>
+            <p className="text-xs text-[var(--color-muted)]">{syllabusDrawer.baseRateLabel}</p>
             <p className="font-mono text-base font-medium tabular-nums text-[var(--color-ink)]">
-              {formatRupiah(course.basePricePerSession)} / sesi
+              {formatRupiah(course.basePricePerSession)} / {syllabusDrawer.sessionUnit}
             </p>
           </div>
           <Button
             variant="primary"
             size="md"
+            className="whitespace-nowrap"
             onClick={() => {
               onSelectCourse(course)
               onClose()
             }}
           >
-            Pilih Paket Ini
+            {syllabusDrawer.selectCta}
           </Button>
         </div>
       }
@@ -65,7 +72,7 @@ export function SyllabusDrawer({
 
         <div className="rounded-xl border border-[var(--color-accent)]/15 bg-[var(--color-accent-soft)]/70 p-4 space-y-1.5">
           <p className="text-xs font-semibold text-[var(--color-accent)]">
-            Target Output Belajar
+            {syllabusDrawer.outcomeTitle}
           </p>
           {course.outcomes.map((outcome) => (
             <p key={outcome} className="text-sm leading-relaxed text-[var(--color-ink)]">
@@ -76,7 +83,7 @@ export function SyllabusDrawer({
 
         <div className="space-y-3">
           <h3 className="text-sm font-semibold text-[var(--color-ink)]">
-            Susunan Modul Ringkas
+            {syllabusDrawer.moduleListTitle}
           </h3>
           <ol className="space-y-3">
             {course.syllabus.map((mod, idx) => (
@@ -94,7 +101,7 @@ export function SyllabusDrawer({
                     </h4>
                   </div>
                   <span className="font-mono text-xs text-[var(--color-muted)] whitespace-nowrap">
-                    {mod.sessions} sesi
+                    {mod.sessions} {syllabusDrawer.moduleSessionUnit}
                   </span>
                 </div>
 
@@ -116,7 +123,7 @@ export function SyllabusDrawer({
                 </ul>
 
                 <p className="pl-8 text-xs leading-relaxed text-[var(--color-ink)]">
-                  Fokus hasil: {mod.outcome}
+                  {syllabusDrawer.moduleOutcomePrefix} {mod.outcome}
                 </p>
               </li>
             ))}

@@ -1,10 +1,14 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { Clock, MapPin } from '@phosphor-icons/react'
 
-import { SCHEDULE_SLOTS } from '@/data/courses'
-import { SCHEDULE_FLOW_CONTENT } from '@/data/siteContent'
+import { useLanguage } from '@/context/language-store'
+import { getScheduleSlots } from '@/data/courses'
+import { getSiteContent } from '@/data/siteContent'
 
 export function ScheduleFlowSection() {
+  const { lang } = useLanguage()
+  const { scheduleFlow } = getSiteContent(lang)
+  const scheduleSlots = getScheduleSlots(lang)
   const reduceMotion = useReducedMotion()
 
   return (
@@ -19,7 +23,7 @@ export function ScheduleFlowSection() {
             id="jadwal-heading"
             className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--color-ink)]"
           >
-            {SCHEDULE_FLOW_CONTENT.title}
+            {scheduleFlow.title}
           </h2>
         </header>
 
@@ -29,7 +33,7 @@ export function ScheduleFlowSection() {
             className="hidden md:block absolute top-5 left-6 right-6 h-px bg-[var(--color-border)]"
           />
           <ol className="grid grid-cols-1 gap-6 md:grid-cols-4">
-            {SCHEDULE_FLOW_CONTENT.steps.map((item, idx) => (
+            {scheduleFlow.steps.map((item, idx) => (
               <motion.li
                 key={item.step}
                 initial={reduceMotion ? false : { opacity: 0, y: 14 }}
@@ -58,7 +62,7 @@ export function ScheduleFlowSection() {
 
         <div className="space-y-6 pt-2">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {SCHEDULE_SLOTS.map((slot) => (
+            {scheduleSlots.map((slot) => (
               <div
                 key={slot.id}
                 className="flex flex-col justify-between gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5"
@@ -72,7 +76,7 @@ export function ScheduleFlowSection() {
                   </div>
                   <p className="font-mono text-sm font-medium tabular-nums text-[var(--color-accent)]">
                     {slot.id === 'slot-akhir-pekan'
-                      ? '10.00 - 11.30 / 13.30 - 15.00'
+                      ? scheduleFlow.weekendSlotTimeLabel
                       : `${slot.startTime} - ${slot.endTime}`}
                   </p>
                   <p className="text-xs font-medium text-[var(--color-muted)]">
@@ -90,10 +94,10 @@ export function ScheduleFlowSection() {
           <div className="grid grid-cols-1 items-center gap-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 md:grid-cols-12 md:p-5">
             <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] md:col-span-7">
               <img
-                src={SCHEDULE_FLOW_CONTENT.image.src}
-                width={SCHEDULE_FLOW_CONTENT.image.width}
-                height={SCHEDULE_FLOW_CONTENT.image.height}
-                alt={SCHEDULE_FLOW_CONTENT.image.alt}
+                src={scheduleFlow.image.src}
+                width={scheduleFlow.image.width}
+                height={scheduleFlow.image.height}
+                alt={scheduleFlow.image.alt}
                 loading="lazy"
                 className="aspect-[16/9] md:aspect-[12/5] w-full object-cover"
               />
@@ -102,10 +106,10 @@ export function ScheduleFlowSection() {
             <div className="space-y-2.5 md:col-span-5 md:px-2">
               <div className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-ink)]">
                 <MapPin size={18} weight="duotone" aria-hidden="true" className="text-[var(--color-accent)] shrink-0" />
-                <span>Informasi Ruang Kelas Offline</span>
+                <span>{scheduleFlow.infoPanelTitle}</span>
               </div>
               <p className="text-sm leading-relaxed text-[var(--color-muted)]">
-                {SCHEDULE_FLOW_CONTENT.locationNote}
+                {scheduleFlow.locationNote}
               </p>
             </div>
           </div>

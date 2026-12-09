@@ -11,6 +11,7 @@ export interface DialogProps {
   description?: string
   /** 'drawer' muncul dari kanan (desktop) / bawah (mobile); 'modal' di tengah layar. */
   variant?: 'modal' | 'drawer'
+  closeLabel?: string
   children: ReactNode
   footer?: ReactNode
   className?: string
@@ -22,6 +23,7 @@ export function Dialog({
   title,
   description,
   variant = 'drawer',
+  closeLabel = 'Tutup panel',
   children,
   footer,
   className,
@@ -129,7 +131,7 @@ export function Dialog({
                 ref={closeButtonRef}
                 type="button"
                 onClick={onClose}
-                aria-label="Tutup panel"
+                aria-label={closeLabel}
                 className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--color-border-strong)] text-[var(--color-ink)] hover:bg-[var(--color-surface-alt)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] cursor-pointer transition-colors"
               >
                 <X size={18} weight="bold" aria-hidden="true" />
