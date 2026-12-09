@@ -228,11 +228,36 @@ Perhitungan kasus terburuk `lg` 1024px (konten 960px setelah `px-8`): 105 + 450 
 
 ### 5.7 Section Pendaftaran Trial Offline (`#daftar` - `Focused Conversion Band`) & Footer
 - **Layout Family**: Tinted Surface Conversion Split (`bg-[var(--color-surface-alt)] border-y border-[var(--color-border)]`) diikuti Light Footer 3 kolom.
-- **Kolom Kiri (`lg:col-span-5`)**: H2, paragraf pengantar jujur, dan **Selected Package Banner** (menampilkan ringkasan paket jika user klik `Pilih Paket Ini` dari kalkulator, lengkap dengan total estimasi dan format kelas). Di bawahnya terdapat info jujur status pembukaan: `[Alamat cabang HASHTAG menyusul]` dan `[Kontak admin menyusul]`.
+- **Kolom Kiri (`lg:col-span-5`)**: H2, paragraf pengantar jujur, dan **Selected Package Banner** (menampilkan ringkasan paket jika user klik `Pilih Paket Ini` dari kalkulator, lengkap dengan total estimasi atau status konsultasi admin). Di bawahnya terdapat info kontak resmi WhatsApp `+62 857-9024-0414` (`https://wa.me/6285790240414`) dan status alamat cabang `[Alamat cabang HASHTAG menyusul]`.
 - **Kolom Kanan (`lg:col-span-7`)**: Form card putih (`bg-[var(--color-surface)] rounded-2xl p-6 md:p-8 border border-[var(--color-border)]`).
   - Setiap field block memakai `flex flex-col gap-2`: `<label>` di atas input, `<input>` / `<select>` / `<textarea>` dengan border `#B8C5BD`, focus ring `2px` `#1B4D3E`, placeholder `#58655E` (6.11:1), dan error inline `#B91C1C` di bawah input.
-  - **Success State**: Mengganti atau menampilkan panel konfirmasi hijau tenang (`#166534` / `#E3EDE8`) berisi pesan status penyimpanan lokal dan tombol `Salin Ringkasan Paket` dengan feedback status tersalin.
-- **Footer**: Latar `#EDF1ED` konsisten (Page Theme Lock), 3 kolom (`Brand HASHTAG`, `Navigasi`, `Cabang & Kontak` dengan placeholder `[Alamat cabang HASHTAG menyusul]` dan `[Kontak admin menyusul]`), serta baris copyright `© 2026 HASHTAG. Seluruh informasi lokasi dan kontak resmi akan diperbarui di halaman ini.` Tanpa version stamp, tanpa city/weather strip.
+  - **Success State**: Mengganti atau menampilkan panel konfirmasi hijau tenang (`#166534` / `#E3EDE8`) berisi pesan status penyimpanan lokal dan tombol `Salin Ringkasan Paket` serta tautan langsung kirim via WhatsApp (`https://wa.me/6285790240414`).
+- **Footer**: Latar `#EDF1ED` konsisten (Page Theme Lock), 3 kolom (`Brand HASHTAG`, `Navigasi`, `Cabang & Kontak` dengan kontak WhatsApp resmi `+62 857-9024-0414` dan `[Alamat cabang HASHTAG menyusul]`), serta baris copyright `© 2026 HASHTAG. Seluruh informasi lokasi cabang akan diperbarui di halaman ini.` Tanpa version stamp, tanpa city/weather strip.
+
+### 5.8 Panduan Layout Brochure Sync (`Holiday` / `Monthly` / `Other Programs` & `9 Materi Inti`)
+
+Panduan ini memastikan sinkronisasi brosur resmi di `#paket` dan `#metode` tetap mematuhi bahasa visual *Clean & Calm* serta menghindari pola **3-card generic slop** (3 kartu identik berjejer dengan ikon bulat di atas dan harga di bawah).
+
+#### A. Tab / Selector `Holiday` / `Monthly` / `Other Programs` di `#paket`
+- **Track Switcher (`lg:col-span-7` bagian atas)**:
+  - Gunakan 1 **Segmented Track Rail** (`grid grid-cols-3 rounded-xl bg-[var(--color-surface-alt)] p-1 border border-[var(--color-border)]`) berisi `Holiday`, `Monthly`, dan `Other Programs`.
+  - Pakai `layoutId="program-track-pill"` (`stiffness: 380, damping: 32`) + `.pressable`, label singkat (`1-2 kata` di mobile agar `320px` tetap rapi tanpa horizontal overflow), kontras teks aktif putih di atas `#1B4D3E` (`9.64:1`).
+- **Struktur Konten per Track (Tetap Asymmetric Workbench 7:5)**:
+  1. **`Holiday Program` (`1 Minggu Rp 400.000`, `2 Minggu Rp 750.000`) & `Monthly Program` (`1 Bulan Rp 1.050.000`, `2 Bulan Rp 1.900.000`, `3 Bulan Rp 2.600.000`)**:
+     - Panel kiri menampilkan **Duration Selector** proporsional (`grid-cols-1 sm:grid-cols-2` untuk Holiday; `grid-cols-1 sm:grid-cols-3` atau stacked compact untuk Monthly) dengan nominal resmi brosur dalam `--font-mono tabular-nums`, diikuti **1 Inclusion Bar** tenang (`bg-[var(--color-accent-soft)]/50 rounded-xl px-4 py-3`, bukan 3 kartu terpisah) yang memuat fasilitas paket: `Sudah termasuk: Modul, Kaos, Camp`, serta kontrol jumlah peserta (`1 - 4 peserta`) atau perbandingan biaya per minggu/bulan terhadap tarif dasar 1 minggu/1 bulan.
+     - Panel kanan (`lg:col-span-5`, `lg:sticky lg:top-24`) menampilkan **Live Summary Card** dengan `<AnimatedPrice />`, rincian fasilitas (`Modul + Kaos + Camp`), penghematan paket durasi lebih panjang, tombol `Pilih Paket Ini` (prefill `#daftar`), dan aksi sekunder tautan WhatsApp `+62 857-9024-0414`.
+  2. **`Other Programs` (`Speaking For Job`, `English For Kid`, `Private Class`, `Micro Teaching Class`)**:
+     - Panel kiri menampilkan **2x2 Asymmetric Matrix** (`grid-cols-1 sm:grid-cols-2 gap-3.5`) tanpa 3-card equal row dan tanpa harga mengarang. Setiap item memakai label jujur `Konsultasi Admin` / `By Inquiry` (`text-xs font-medium text-[var(--color-accent)]`).
+     - Panel kanan otomatis berganti ke **Consultation Brief Card** yang merangkum fokus program terpilih, catatan fasilitas sesuai konfirmasi admin, dan 1 tombol utama `Konsultasi Program Ini` (prefill `#daftar` + tautan `wa.me/6285790240414`).
+
+#### B. Tampilan `9 Materi Inti` di `#metode` (Architectural Ruled Index, Anti-Card-Clutter)
+- **Larangan Tegas**: Jangan merender 9 materi (`Vocabulary`, `Memorizing`, `Speaking`, `Practicing`, `Study Club`, `Grammar For Speaking`, `Writing`, `TOEFL`, `Finger Method`) sebagai 9 card box ber-shadow atau 3x3 icon-box grid yang berulang dan terasa seperti template SaaS generik.
+- **Pola Clean & Calm (`12-Column Ruled Curriculum Index`)**:
+  - Tempatkan tepat di bawah 4-cell Asymmetric Bento `#metode`, dipisahkan hairline horizontal `border-t border-[var(--color-border)] pt-10 mt-10`.
+  - **Kolom Kiri (`lg:col-span-4`)**: Judul ringkas (`9 Materi Inti di Kelas` / `9 Core Materials`) dan 1 paragraf singkat (`max-w-[38ch]`), berdiri langsung di atas latar canvas tanpa kotak card pembungkus.
+  - **Kolom Kanan (`lg:col-span-8`)**: **3-Column Ruled List** (`grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8`) berupa baris terbuka tanpa background box, hanya dibatasi garis tipis `border-b border-[var(--color-border)] py-3.5`.
+  - Setiap baris berisi tepat 2 elemen tipografis sejajar: nomor urut `01` sampai `09` (`--font-mono text-xs text-[var(--color-accent)] tabular-nums w-6 shrink-0`) + nama materi (`text-sm md:text-base font-medium text-[var(--color-ink)]`), tanpa ikon dekoratif per baris dan tanpa badge pill tambahan.
+  - **Zero Text Parallax**: Daftar 9 Materi Inti diam statis terhadap scroll agar sangat ringan dipindai di desktop maupun mobile (`1 kolom` rapi di `< 640px`).
 
 ---
 
