@@ -168,3 +168,16 @@ Memperbarui `docs/design-spec.md` mengacu pada `program.md` (`7eabb1c`):
 - **Section 5.8A (3 Kategori di `#paket`)**: `Holiday` (`Paket 1 Minggu Rp 400.000`, `Paket 2 Minggu Rp 750.000`, `Paket 3 Minggu` konsultasi admin), `Paket Umum` (`Paket 1/2/3 Bulan` `Rp 1.050.000 / 1.900.000 / 2.600.000` + `Speaking Class` & `Speaking for Job` sebagai 2-column inquiry strip), dan `General Class` Pare, Kediri (Tanpa Kost) dengan **7 program lengkap beserta deskripsi ringkas** (`Speaking`, `Speaking For Job`, `Vocabulary`, `Pronunciation`, `Grammar Finger Method`, `Grammar for Speaking`, `Private Class` span penuh di `sm:col-span-2`) serta **5 slot jam belajar** (`07:30 - 09:00`, `09:30 - 11:00`, `13:30 - 15:00`, `18:30 - 20:00`, dan `15:00 - 16:30 Khusus Kelas SD`).
 - **Section 5.5 (`#jadwal`)**: 5 slot jam belajar General Class memakai `grid-cols-1 sm:grid-cols-2 lg:grid-cols-6` (baris 1: 3 kolom `lg:col-span-2`, baris 2: 2 kolom `lg:col-span-3` tanpa lubang kosong) dengan badge lembut untuk `15:00 - 16:30` (`Khusus Kelas SD`).
 - **Section 5.7 (`#daftar` & `Footer`)**: alamat resmi `Jl. Flamboyan No. 128, Tulungrejo, Pare - Kediri, Jawa Timur`, Phone/WhatsApp `085790240414` (`+62 857-9024-0414`), Facebook `Hashtag English Course Pare`, dan Instagram `@Hashtag_Englishcourse`.
+
+## [10:46] product_analyst -> lead, fullstack, uiux : Master program.md sync docs ready (product-spec, copy, copy-en)
+- Commit `9386211`: memperbarui `docs/product-spec.md`, `docs/copy.md`, dan `docs/copy-en.md` agar 100% sinkron dengan `program.md` (`7eabb1c`).
+- **3 Kategori Program resmi**:
+  1. `Program Holiday` (mulai menyesuaikan waktu libur peserta; include Modul, Kaos, Camp): `1 Minggu` `Rp 400.000`, `2 Minggu` `Rp 750.000` (hemat `Rp 50.000`), `3 Minggu` `Konsultasi Admin` / `By Inquiry`.
+  2. `Program Paket Umum` (paket bulanan include Modul, Kaos, Camp): `1 Bulan` `Rp 1.050.000`, `2 Bulan` `Rp 1.900.000` (hemat `Rp 200.000`), `3 Bulan` `Rp 2.600.000` (hemat `Rp 550.000`), ditambah `Speaking Class` (`Konsultasi Admin` / `By Inquiry`) dan `Speaking for Job` (`Konsultasi Admin` / `By Inquiry`).
+  3. `General Class - Sekitar Pare, Kediri (Tanpa Kost)`: 5 slot jam belajar (`07:30 - 09:00` Pagi awal, `09:30 - 11:00` Pagi menjelang siang, `13:30 - 15:00` Siang, `15:00 - 16:30` Khusus Kelas SD, `18:30 - 20:00` Malam) dan 7 program beserta deskripsi resmi (`Speaking`, `Speaking For Job (Persiapan Kerja ke Luar Negeri)`, `Vocabulary`, `Pronunciation`, `Grammar Finger Method`, `Grammar for Speaking`, `Private Class`) berlabel `Konsultasi Admin` / `By Inquiry`.
+- **Alamat & kontak resmi (seluruh placeholder dihapus)**:
+  - Alamat: `Jl. Flamboyan No. 128, Tulungrejo, Pare - Kediri, Jawa Timur`
+  - Phone / WhatsApp: `085790240414` (`+62 857-9024-0414`, `https://wa.me/6285790240414`)
+  - Facebook: `Hashtag English Course Pare`
+  - Instagram: `@Hashtag_Englishcourse`
+- **Audit `avoid-ai-writing` & `humanizer`**: 0 em-dash (`U+2014`), 0 en-dash (`U+2013`), 0 double-hyphen, 0 curly quotes, 0 klise AI, 0 sisa placeholder lama di ketiga file. Hero headline ID 50 chars / EN 38 chars (<= 2 baris), subtext ID 17 kata / EN 18 kata (<= 20 kata).
