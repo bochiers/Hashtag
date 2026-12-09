@@ -15,7 +15,7 @@ const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
 export function ScheduleFlowSection() {
   const { lang } = useLanguage()
-  const { scheduleFlow, siteInfo } = getSiteContent(lang)
+  const { scheduleFlow } = getSiteContent(lang)
   const studySlots = getGeneralStudySlots(lang)
   const reduceMotion = useReducedMotion()
 
@@ -36,8 +36,8 @@ export function ScheduleFlowSection() {
 
   const whatsappDirectUrl = buildWhatsAppUrl(
     lang === 'en'
-      ? `Hello HASHTAG English Course Pare Admin (${siteInfo.phoneLocal}), I would like to ask about upcoming class intakes and study slots.`
-      : `Halo Admin HASHTAG English Course Pare (${siteInfo.phoneLocal}), saya ingin menanyakan jadwal masuk dan pilihan jam belajar.`,
+      ? 'Hello HASHTAG English Course Pare Admin, I would like to ask about upcoming class intakes and study slots.'
+      : 'Halo Admin HASHTAG English Course Pare, saya ingin menanyakan jadwal masuk dan pilihan jam belajar.',
   )
 
   return (
@@ -108,17 +108,12 @@ export function ScheduleFlowSection() {
 
         {/* Band 2: 5 Slot Jam General Class Pare (6-Column Balanced Bento Matrix tanpa lubang) */}
         <div className="space-y-5">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="space-y-1.5 max-w-[60ch]">
-              <h3 className="text-lg font-semibold text-[var(--color-ink)] sm:text-xl">
-                {scheduleFlow.slotPanelTitle}
-              </h3>
-              <p className="text-sm text-[var(--color-muted)]">
-                {scheduleFlow.slotPanelSubtitle}
-              </p>
-            </div>
-            <p className="text-xs font-medium text-[var(--color-accent)]">
-              {scheduleFlow.holidayNote}
+          <div className="space-y-1.5 max-w-[60ch]">
+            <h3 className="text-lg font-semibold text-[var(--color-ink)] sm:text-xl">
+              {scheduleFlow.slotPanelTitle}
+            </h3>
+            <p className="text-sm text-[var(--color-muted)]">
+              {scheduleFlow.slotPanelSubtitle}
             </p>
           </div>
 
@@ -193,9 +188,7 @@ export function ScheduleFlowSection() {
               className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface-alt)] px-4 py-2.5 text-xs font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] transition-colors whitespace-nowrap"
             >
               <WhatsappLogo size={16} weight="duotone" aria-hidden="true" />
-              <span>
-                {scheduleFlow.whatsappActionLabel} ({siteInfo.whatsappNumber})
-              </span>
+              <span>{scheduleFlow.whatsappActionLabel}</span>
             </a>
           </div>
         </div>

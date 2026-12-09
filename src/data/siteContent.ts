@@ -2,36 +2,22 @@ import {
   OFFICIAL_ADDRESS,
   OFFICIAL_FACEBOOK,
   OFFICIAL_INSTAGRAM,
-  OFFICIAL_PHONE_LOCAL,
+  OFFICIAL_PHONE_DISPLAY,
   OFFICIAL_WHATSAPP_BASE_URL,
-  OFFICIAL_WHATSAPP_NUMBER,
 } from '@/lib/pricing'
 import type { EnrollmentIntent, FaqItem } from '@/types/course'
 import type { Lang } from '@/types/i18n'
-
-export interface NavLinkItem {
-  label: string
-  href: string
-}
-
-export interface ImageAsset {
-  src: string
-  width: number
-  height: number
-  alt: string
-}
 
 export interface SiteContentBundle {
   siteInfo: {
     brandName: string
     brandSubtitle: string
-    primaryCtaLabel: string
-    phoneLocal: string
-    whatsappNumber: string
-    whatsappUrl: string
+    phoneDisplay: string
+    whatsappBaseUrl: string
     address: string
     facebook: string
     instagram: string
+    primaryCtaLabel: string
     copyrightText: string
   }
   floatingWhatsapp: {
@@ -40,19 +26,26 @@ export interface SiteContentBundle {
     defaultMessage: string
   }
   navbar: {
-    links: NavLinkItem[]
+    links: Array<{ href: string; label: string }>
+    skipToContentLabel: string
     desktopNavAriaLabel: string
     mobileNavAriaLabel: string
     openMenuAriaLabel: string
     closeMenuAriaLabel: string
-    skipToContentLabel: string
+    langSwitchLabelIdActive: string
+    langSwitchLabelEnActive: string
   }
   hero: {
     headline: string
     subtext: string
     primaryCta: string
     secondaryCta: string
-    image: ImageAsset
+    image: {
+      src: string
+      width: number
+      height: number
+      alt: string
+    }
   }
   offlineMethod: {
     eyebrow: string
@@ -64,11 +57,18 @@ export interface SiteContentBundle {
       durationValue: string
       durationLabel: string
     }
-    image: ImageAsset
-    items: {
-      title: string
-      description: string
-    }[]
+    image: {
+      src: string
+      width: number
+      height: number
+      alt: string
+    }
+    items: [
+      { title: string; description: string },
+      { title: string; description: string },
+      { title: string; description: string },
+      { title: string; description: string },
+    ]
     coreTopicsTitle: string
     coreTopicsSubtitle: string
   }
@@ -78,38 +78,34 @@ export interface SiteContentBundle {
     trackStepLabel: string
     packageStepLabel: string
     generalProgramsStepLabel: string
-    participantsStepLabel: string
     studySlotStepLabel: string
+    participantsStepLabel: string
+    decreaseParticipantsLabel: string
+    increaseParticipantsLabel: string
+    inclusionLabel: string
+    inclusionItemsText: string
     additionalSpeakingLabel: string
+    inquiryLabel: string
+    generalCardCta: string
+    kidsSlotBadge: string
     tracks: {
       holiday: {
-        shortLabel: string
         label: string
-        badge: string
+        shortLabel: string
         description: string
-        startNote: string
       }
       'general-package': {
-        shortLabel: string
         label: string
-        badge: string
+        shortLabel: string
         description: string
       }
       'general-class': {
-        shortLabel: string
         label: string
-        badge: string
+        shortLabel: string
         description: string
         rateNote: string
       }
     }
-    inclusionLabel: string
-    inclusionItemsText: string
-    decreaseParticipantsLabel: string
-    increaseParticipantsLabel: string
-    inquiryLabel: string
-    generalCardCta: string
-    kidsSlotBadge: string
     summaryLabels: {
       total: string
       perParticipant: string
@@ -119,19 +115,18 @@ export interface SiteContentBundle {
       monthUnit: string
       savingsWeekLabel: string
       savingsMonthLabel: string
-      savePrefix: string
       noSavingsLabel: string
+      savePrefix: string
       included: string
       includedValue: string
-      holidayStartLine: string
       sourceNote: string
       selectCta: string
       topicsCta: string
       whatsappCta: string
-      inquiryNote: string
-      inquiryCta: string
       chosenSlotLabel: string
       generalMetaNote: string
+      inquiryNote: string
+      inquiryCta: string
     }
   }
   materialsDrawer: {
@@ -147,23 +142,33 @@ export interface SiteContentBundle {
   }
   scheduleFlow: {
     title: string
+    steps: Array<{
+      step: string
+      title: string
+      description: string
+    }>
     slotPanelTitle: string
     slotPanelSubtitle: string
     kidsBadge: string
     holidayNote: string
     addressLabel: string
     whatsappActionLabel: string
-    image: ImageAsset
-    steps: {
-      step: string
-      title: string
-      description: string
-    }[]
+    image: {
+      src: string
+      width: number
+      height: number
+      alt: string
+    }
   }
   faq: {
     title: string
     subtitle: string
-    image: ImageAsset
+    image: {
+      src: string
+      width: number
+      height: number
+      alt: string
+    }
     items: FaqItem[]
   }
   booking: {
@@ -178,15 +183,6 @@ export interface SiteContentBundle {
     whatsappLabel: string
     facebookLabel: string
     instagramLabel: string
-    helperText: string
-    submitLabel: string
-    successHeadingPrefix: string
-    successMessage: string
-    previewLabel: string
-    sendWhatsappLabel: string
-    copySummaryLabel: string
-    copiedLabel: string
-    resetLabel: string
     fields: {
       fullNameLabel: string
       fullNamePlaceholder: string
@@ -204,7 +200,27 @@ export interface SiteContentBundle {
       noteLabel: string
       notePlaceholder: string
     }
-    intentOptions: { value: EnrollmentIntent; label: string }[]
+    intentOptions: Array<{ value: EnrollmentIntent; label: string }>
+    validation: {
+      nameRequired: string
+      nameTooShort: string
+      nameTooLong: string
+      phoneRequired: string
+      phoneInvalid: string
+      emailInvalid: string
+      programRequired: string
+      noteTooLong: string
+      storageFailed: string
+    }
+    helperText: string
+    submitLabel: string
+    successHeadingPrefix: string
+    successMessage: string
+    previewLabel: string
+    sendWhatsappLabel: string
+    copySummaryLabel: string
+    copiedLabel: string
+    resetLabel: string
   }
   footer: {
     summary: string
@@ -222,131 +238,126 @@ const SITE_CONTENT: Record<Lang, SiteContentBundle> = {
     siteInfo: {
       brandName: 'HASHTAG',
       brandSubtitle: 'English Course Pare',
-      primaryCtaLabel: 'Daftar via WhatsApp',
-      phoneLocal: OFFICIAL_PHONE_LOCAL,
-      whatsappNumber: OFFICIAL_WHATSAPP_NUMBER,
-      whatsappUrl: OFFICIAL_WHATSAPP_BASE_URL,
+      phoneDisplay: OFFICIAL_PHONE_DISPLAY,
+      whatsappBaseUrl: OFFICIAL_WHATSAPP_BASE_URL,
       address: OFFICIAL_ADDRESS,
       facebook: OFFICIAL_FACEBOOK,
       instagram: OFFICIAL_INSTAGRAM,
-      copyrightText: `© 2026 HASHTAG English Course Pare. ${OFFICIAL_ADDRESS}.`,
+      primaryCtaLabel: 'Daftar via WhatsApp',
+      copyrightText: '© 2026 HASHTAG English Course Pare.',
     },
     floatingWhatsapp: {
       label: 'Chat WhatsApp',
-      ariaLabel: `Chat langsung ke WhatsApp resmi HASHTAG ${OFFICIAL_PHONE_LOCAL}`,
-      defaultMessage: `Halo Admin HASHTAG English Course Pare (${OFFICIAL_PHONE_LOCAL}), saya ingin tanya informasi program dan jadwal kelas.`,
+      ariaLabel: `Chat WhatsApp admin HASHTAG ${OFFICIAL_PHONE_DISPLAY}`,
+      defaultMessage:
+        'Halo Admin HASHTAG English Course Pare, saya ingin menanyakan informasi program dan pendaftaran.',
     },
     navbar: {
       links: [
-        { label: 'Metode & Materi', href: '#metode' },
-        { label: 'Paket & Harga', href: '#paket' },
-        { label: 'Alur & Jadwal', href: '#jadwal' },
-        { label: 'FAQ', href: '#faq' },
+        { href: '#metode', label: 'Metode & Materi' },
+        { href: '#paket', label: 'Paket & Harga' },
+        { href: '#jadwal', label: 'Jam & Alur' },
+        { href: '#faq', label: 'FAQ' },
       ],
+      skipToContentLabel: 'Lewati ke konten utama',
       desktopNavAriaLabel: 'Navigasi utama',
       mobileNavAriaLabel: 'Navigasi mobile',
       openMenuAriaLabel: 'Buka menu navigasi',
       closeMenuAriaLabel: 'Tutup menu navigasi',
-      skipToContentLabel: 'Langsung ke konten utama',
+      langSwitchLabelIdActive: 'Ganti bahasa ke English',
+      langSwitchLabelEnActive: 'Switch language to Bahasa Indonesia',
     },
     hero: {
-      headline: 'Belajar bahasa Inggris tatap muka di Pare, Kediri.',
+      headline: 'Kursus bahasa Inggris tatap muka di Pare, Kediri.',
       subtext:
-        'Pilih Program Holiday, Paket Umum dengan camp, atau General Class tanpa kost di Pare sebelum Anda mendaftar.',
+        'Pilih Program Holiday, Paket Umum dengan camp, atau General Class tanpa kost, lalu cek biayanya.',
       primaryCta: 'Daftar via WhatsApp',
       secondaryCta: 'Lihat Paket & Biaya',
       image: {
         src: '/images/hero-classroom.webp',
         width: 1200,
-        height: 806,
+        height: 900,
         alt: 'Suasana diskusi kelompok pada kelas bahasa Inggris offline HASHTAG di ruang kelas yang terang.',
       },
     },
     offlineMethod: {
       eyebrow: 'KELAS OFFLINE PARE, KEDIRI',
-      title: 'Belajar tatap muka sesuai ritme dan target Anda',
+      title: 'Belajar tatap muka sesuai target Anda',
       intro:
-        'Banyak orang sudah menghafal kosakata dari aplikasi, tetapi tetap berhenti di tengah kalimat saat diajak berbicara. Di kelas offline HASHTAG di Tulungrejo, Pare, Anda berlatih langsung bersama pengajar dan teman sekelas tanpa tombol mute.',
+        'Di kelas tatap muka HASHTAG di Tulungrejo, Pare, Anda langsung berlatih bicara bersama pengajar dan teman sekelas.',
       metrics: {
-        capacityValue: '3 Kategori',
+        capacityValue: '3 Jalur',
         capacityLabel: 'Holiday, Paket Umum, General Class',
         durationValue: 'Modul, Kaos, Camp',
-        durationLabel: 'termasuk di paket Holiday & Bulanan',
+        durationLabel: 'termasuk di Holiday & Bulanan',
       },
       image: {
         src: '/images/method-discussion.webp',
-        width: 900,
-        height: 604,
+        width: 1000,
+        height: 600,
         alt: 'Pengajar dan peserta berlatih pelafalan secara tatap muka di meja diskusi.',
       },
       items: [
         {
-          title: 'Latihan bicara langsung bersama teman sekelas',
-          description:
-            'Pada program Speaking dan Speaking For Job, Anda berlatih conversation langsung agar lebih berani berbicara sebelum bekerja maupun kuliah.',
+          title: 'Bicara langsung di kelas',
+          description: 'Latihan conversation tatap muka agar berani merespons tanpa ragu.',
         },
         {
-          title: 'Hafalan Daily Vocabulary dan Pronunciation di kelas',
-          description:
-            'Kosakata harian dihafalkan bersama-sama di kelas sambil memperbaiki pengucapan kata agar lebih cepat dipakai saat berbicara.',
+          title: 'Daily Vocabulary & Pronunciation',
+          description: 'Hafalan kosakata harian bersama di kelas disertai pembetulan pelafalan.',
         },
         {
-          title: 'Grammar Finger Method dan Grammar for Speaking',
+          title: 'Grammar Finger Method',
           description:
-            'Rumus grammar dipahami lewat Metode Jari untuk kalimat positif, negatif, interogatif, dan tanya, atau fokus ke rumus inti yang langsung dipakai bicara.',
+            'Pola kalimat positif, negatif, dan tanya dipahami cepat lewat Metode Jari.',
         },
         {
-          title: 'Pilihan dengan Camp atau General Class Tanpa Kost',
-          description:
-            'Peserta dari luar kota dapat memilih Program Holiday maupun Paket Umum dengan fasilitas Modul, Kaos, Camp, sedangkan warga sekitar Pare bisa ikut General Class harian tanpa kost.',
+          title: 'Grammar for Speaking',
+          description: 'Fokus rumus grammar inti yang langsung dipakai untuk berbicara.',
         },
       ],
-      coreTopicsTitle: '7 Pilihan Materi & Fokus Kelas HASHTAG',
+      coreTopicsTitle: '7 Fokus Materi & Kelas HASHTAG',
       coreTopicsSubtitle:
-        'Materi kelas tatap muka di HASHTAG English Course Pare, mulai dari latihan berbicara harian hingga persiapan kerja ke luar negeri dan kelas privat.',
+        'Tujuh materi dan kelas tatap muka di HASHTAG English Course Pare.',
     },
     pricingSection: {
-      title: 'Tiga kategori program dan estimasi biaya resmi',
+      title: 'Pilih jalur program dan hitung biayanya',
       subtitle:
-        'Bandingkan Program Holiday (1, 2, atau 3 minggu), Program Paket Umum (1, 2, atau 3 bulan, Speaking Class, Speaking for Job), dan General Class tanpa kost di Pare.',
-      trackStepLabel: '1. Pilih Kategori Program',
+        'Bandingkan Program Holiday, Program Paket Umum, atau General Class tanpa kost di Pare.',
+      trackStepLabel: '1. Pilih Jalur Program',
       packageStepLabel: '2. Pilih Paket atau Program',
       generalProgramsStepLabel: '2. Pilih Program General Class (7 Pilihan)',
+      studySlotStepLabel: '3. Pilih Jam Belajar',
       participantsStepLabel: '3. Jumlah Peserta',
-      studySlotStepLabel: '3. Pilih Jam Belajar (Sesuai Keinginan)',
-      additionalSpeakingLabel: 'Pilihan Kelas Speaking Tambahan (Paket Umum)',
-      tracks: {
-        holiday: {
-          shortLabel: 'Holiday',
-          label: 'Program Holiday',
-          badge: '1, 2 & 3 Minggu · Modul, Kaos, Camp',
-          description:
-            'Mulai pembelajaran menyesuaikan waktu libur peserta. Fasilitas paket resmi: Modul, Kaos, Camp.',
-          startNote: 'Mulai pembelajaran menyesuaikan waktu libur peserta.',
-        },
-        'general-package': {
-          shortLabel: 'Paket Umum',
-          label: 'Program Paket Umum',
-          badge: '1, 2 & 3 Bulan + Speaking',
-          description:
-            'Paket bulanan resmi sudah termasuk Modul, Kaos, dan Camp, ditambah pilihan kelas khusus Speaking Class dan Speaking for Job.',
-        },
-        'general-class': {
-          shortLabel: 'General Class',
-          label: 'General Class (Tanpa Kost)',
-          badge: '7 Program · 5 Slot Jam Pare',
-          description:
-            'Program kelas tatap muka harian tanpa asrama/kost, khusus untuk peserta di area Pare, Kediri dan sekitarnya dengan pilihan jam belajar fleksibel sesuai kebutuhan.',
-          rateNote: `Tarif General Class tanpa kost mengikuti konfirmasi admin via WhatsApp ${OFFICIAL_PHONE_LOCAL}.`,
-        },
-      },
-      inclusionLabel: 'Sudah termasuk',
-      inclusionItemsText: 'Modul, Kaos, Camp',
       decreaseParticipantsLabel: 'Kurangi jumlah peserta',
       increaseParticipantsLabel: 'Tambah jumlah peserta',
+      inclusionLabel: 'Sudah termasuk',
+      inclusionItemsText: 'Modul, Kaos, Camp',
+      additionalSpeakingLabel: 'Kelas Speaking Tambahan (Paket Umum)',
       inquiryLabel: 'Konsultasi Admin',
-      generalCardCta: 'Pilih & Konsultasi Program Ini',
+      generalCardCta: 'Pilih Program Ini',
       kidsSlotBadge: 'Khusus Kelas SD',
+      tracks: {
+        holiday: {
+          label: 'Program Holiday',
+          shortLabel: 'Holiday',
+          description:
+            'Mulai pembelajaran menyesuaikan waktu libur peserta. Sudah termasuk Modul, Kaos, dan Camp.',
+        },
+        'general-package': {
+          label: 'Program Paket Umum',
+          shortLabel: 'Paket Umum',
+          description:
+            'Paket bulanan resmi sudah termasuk Modul, Kaos, dan Camp, plus kelas khusus Speaking.',
+        },
+        'general-class': {
+          label: 'General Class (Tanpa Kost)',
+          shortLabel: 'General Class',
+          description:
+            'Kelas tatap muka harian tanpa asrama/kost untuk area Pare, Kediri dan sekitarnya.',
+          rateNote: '7 Program · 5 Slot Jam',
+        },
+      },
       summaryLabels: {
         total: 'Total Biaya Paket',
         perParticipant: 'Harga per peserta',
@@ -356,147 +367,136 @@ const SITE_CONTENT: Record<Lang, SiteContentBundle> = {
         monthUnit: 'bulan',
         savingsWeekLabel: 'Hemat dibanding paket 1 minggu',
         savingsMonthLabel: 'Hemat dibanding paket 1 bulan',
+        noSavingsLabel: 'Rp 0',
         savePrefix: 'Hemat',
-        noSavingsLabel: 'Rp 0 (tarif 1 periode)',
         included: 'Sudah termasuk',
         includedValue: 'Modul, Kaos, Camp',
-        holidayStartLine: 'Mulai belajar menyesuaikan waktu libur peserta.',
-        sourceNote: `Nominal sesuai brosur resmi HASHTAG. Konfirmasi tanggal masuk via WhatsApp ${OFFICIAL_PHONE_LOCAL} (${OFFICIAL_WHATSAPP_NUMBER}).`,
+        sourceNote:
+          'Tarif resmi brosur HASHTAG. Konfirmasi tanggal masuk lewat WhatsApp admin.',
         selectCta: 'Pilih Paket Ini',
-        topicsCta: 'Lihat Daftar Materi',
-        whatsappCta: `Chat WhatsApp ${OFFICIAL_PHONE_LOCAL}`,
-        inquiryNote: `Rincian biaya dan penyesuaian jadwal untuk pilihan ini dikonfirmasi langsung lewat WhatsApp ${OFFICIAL_PHONE_LOCAL}.`,
-        inquiryCta: 'Konsultasi Program Ini',
+        topicsCta: 'Lihat 7 Materi',
+        whatsappCta: `Chat WhatsApp ${OFFICIAL_PHONE_DISPLAY}`,
         chosenSlotLabel: 'Pilihan jam',
-        generalMetaNote: 'Pare, Kediri (Tanpa Kost) · Tarif sesuai konfirmasi admin',
+        generalMetaNote: 'Area Pare, Kediri (Tanpa Kost)',
+        inquiryNote:
+          'Tarif dan jadwal untuk pilihan ini dikonfirmasi lewat WhatsApp admin.',
+        inquiryCta: 'Pilih & Isi Form',
       },
     },
     materialsDrawer: {
-      title: 'Daftar Program & Materi Kelas HASHTAG',
+      title: '7 Fokus Materi & Fasilitas Paket',
       description:
-        'Ringkasan 7 fokus materi kelas tatap muka di HASHTAG English Course Pare serta fasilitas paket Holiday & Bulanan.',
+        'Materi tatap muka di HASHTAG English Course Pare serta fasilitas paket Holiday dan Paket Umum.',
       closePanelAriaLabel: 'Tutup panel materi',
-      includedHeading: 'Fasilitas Paket Holiday & Bulanan',
+      includedHeading: 'Fasilitas Paket Holiday (1-2 Minggu) & Paket Umum (1-3 Bulan)',
       includedDetail:
-        'Paket Holiday (1 & 2 minggu) dan Paket Umum bulanan (1, 2, & 3 bulan) sudah termasuk Modul belajar, Kaos HASHTAG, dan fasilitas Camp.',
-      topicsHeading: '7 Fokus Materi & Program General Class',
-      footerRateLabel: 'Pilihan aktif saat ini',
+        'Paket utama sudah mencakup Modul belajar, Kaos resmi HASHTAG, dan asrama Camp.',
+      topicsHeading: 'Daftar 7 Fokus Materi & Kelas',
+      footerRateLabel: 'Pilihan aktif',
       selectCta: 'Pilih Paket Ini',
-      inquiryCta: 'Konsultasi Program Ini',
+      inquiryCta: 'Pilih & Isi Form',
     },
     scheduleFlow: {
-      title: 'Pilihan jam belajar dan alur pendaftaran',
-      slotPanelTitle: 'Pilihan Jam Belajar General Class (Pare, Tanpa Kost)',
-      slotPanelSubtitle:
-        'Khusus area Pare, Kediri dan sekitarnya. Pilih slot jam yang sesuai dengan waktu luang Anda:',
-      kidsBadge: 'Khusus Kelas SD',
-      holidayNote: 'Program Holiday mulai menyesuaikan waktu libur peserta.',
-      addressLabel: OFFICIAL_ADDRESS,
-      whatsappActionLabel: `WhatsApp ${OFFICIAL_PHONE_LOCAL}`,
-      image: {
-        src: '/images/schedule-classroom.webp',
-        width: 1000,
-        height: 671,
-        alt: 'Ruang kelas tatap muka yang tertata rapi dengan pencahayaan alami.',
-      },
+      title: 'Pilihan jam belajar dan alur daftar',
       steps: [
         {
           step: '01',
-          title: 'Pilih kategori dan paket belajar',
+          title: 'Pilih jalur & paket',
           description:
-            'Tentukan Program Holiday, Program Paket Umum, atau General Class tanpa kost sesuai kebutuhan Anda.',
+            'Tentukan Program Holiday, Paket Umum, atau General Class di kalkulator.',
         },
         {
           step: '02',
-          title: 'Tentukan waktu mulai atau slot jam',
+          title: 'Atur jadwal atau slot jam',
           description:
-            'Peserta Holiday menyesuaikan waktu libur, sedangkan peserta General Class di Pare memilih salah satu dari 5 slot jam belajar.',
+            'Pilih durasi paket atau salah satu dari lima slot jam Pare.',
         },
         {
           step: '03',
-          title: `Kirim pilihan ke form atau WhatsApp ${OFFICIAL_PHONE_LOCAL}`,
+          title: 'Kirim ke WhatsApp admin',
           description:
-            'Klik Pilih Paket Ini agar rincian program langsung terisi di form dan siap dikirim ke WhatsApp admin.',
+            'Tekan Pilih Paket Ini untuk menyiapkan pesan daftar ke admin.',
         },
         {
           step: '04',
-          title: 'Datang ke Jl. Flamboyan No. 128, Pare',
+          title: 'Mulai kelas di Pare',
           description:
-            'Konfirmasi tanggal masuk bersama admin, lalu mulai kelas tatap muka di lokasi HASHTAG English Course Pare.',
+            'Konfirmasi tanggal masuk lalu datang ke ruang kelas HASHTAG.',
         },
       ],
+      slotPanelTitle: 'Jam Belajar General Class (Pare, Tanpa Kost)',
+      slotPanelSubtitle:
+        'Pilih slot harian yang sesuai untuk peserta di area Pare, Kediri:',
+      kidsBadge: 'Khusus Kelas SD',
+      holidayNote: 'Program Holiday mulai menyesuaikan waktu libur peserta.',
+      addressLabel: OFFICIAL_ADDRESS,
+      whatsappActionLabel: `Chat WhatsApp ${OFFICIAL_PHONE_DISPLAY}`,
+      image: {
+        src: '/images/schedule-classroom.webp',
+        width: 1200,
+        height: 500,
+        alt: 'Ruang kelas tatap muka yang tertata rapi dengan pencahayaan alami.',
+      },
     },
     faq: {
       title: 'Pertanyaan yang sering ditanyakan',
       subtitle:
-        'Ringkasan fasilitas Modul, Kaos, Camp, jadwal Holiday dan General Class, pilihan jam Kelas SD, serta kontak resmi di Pare.',
+        'Jawaban singkat soal isi paket, jam kelas SD, tarif konsultasi, dan lokasi di Pare.',
       image: {
         src: '/images/faq-workbook.webp',
         width: 800,
-        height: 800,
+        height: 600,
         alt: 'Modul belajar dan catatan peserta di ruang kelas HASHTAG.',
       },
       items: [
         {
-          id: 'faq-tracks',
-          question:
-            'Apa perbedaan Program Holiday, Program Paket Umum, dan General Class (Tanpa Kost)?',
+          id: 'faq-difference',
+          question: 'Apa beda Program Holiday, Paket Umum, dan General Class?',
           answer:
-            'Program Holiday (1, 2, dan 3 minggu) dan paket bulanan Program Paket Umum (1, 2, dan 3 bulan) sudah mencakup Modul, Kaos, dan Camp. General Class ditujukan untuk peserta di sekitar Pare, Kediri yang mengikuti kelas harian tatap muka tanpa kost.',
+            'Holiday dan Paket Umum bulanan sudah mencakup Modul, Kaos, dan Camp. General Class adalah kelas harian tanpa kost khusus area Pare, Kediri.',
         },
         {
           id: 'faq-holiday-start',
           question: 'Kapan jadwal mulai untuk Program Holiday?',
-          answer: `Waktu mulai pembelajaran Program Holiday menyesuaikan waktu libur peserta. Untuk Paket 3 Minggu atau pengaturan tanggal libur sekolah/kampus, silakan hubungi WhatsApp ${OFFICIAL_PHONE_LOCAL}.`,
+          answer: `Tanggal masuk mengikuti jadwal libur sekolah atau kuliah Anda. Konsultasikan tanggal mulai atau Paket 3 Minggu ke WhatsApp ${OFFICIAL_PHONE_DISPLAY}.`,
         },
         {
-          id: 'faq-included',
-          question:
-            'Apa saja fasilitas yang termasuk pada Program Holiday dan Paket Bulanan?',
+          id: 'faq-inclusions',
+          question: 'Apakah paket Holiday dan Bulanan sudah termasuk camp?',
           answer:
-            'Paket Holiday (1 dan 2 minggu) serta paket bulanan Program Paket Umum (1, 2, dan 3 bulan) sudah termasuk Modul belajar, Kaos HASHTAG, dan fasilitas Camp.',
+            'Ya, Holiday 1-2 Minggu dan Paket Umum 1-3 Bulan sudah termasuk Modul, Kaos, dan Camp.',
         },
         {
           id: 'faq-general-slots',
-          question:
-            'Jam berapa saja jadwal General Class dan apakah tersedia kelas untuk anak SD?',
+          question: 'Jam berapa jadwal General Class dan Kelas SD?',
           answer:
-            'General Class memiliki 5 slot jam belajar: 07:30 - 09:00 (Pagi awal), 09:30 - 11:00 (Pagi menjelang siang), 13:30 - 15:00 (Siang), 15:00 - 16:30 (Khusus Kelas SD), dan 18:30 - 20:00 (Malam).',
+            'Tersedia lima slot harian: 07:30 - 09:00, 09:30 - 11:00, 13:30 - 15:00, 15:00 - 16:30 (Khusus Kelas SD), dan 18:30 - 20:00.',
         },
         {
           id: 'faq-inquiry',
-          question: 'Mengapa beberapa program menampilkan label Konsultasi Admin?',
-          answer: `Holiday 3 Minggu, Speaking Class, Speaking for Job, serta seluruh 7 program General Class tanpa kost menyesuaikan target peserta dan jadwal, sehingga tarif pastinya dikonfirmasi langsung oleh admin di WhatsApp ${OFFICIAL_PHONE_LOCAL}.`,
+          question: 'Mengapa ada program berlabel Konsultasi Admin?',
+          answer: `Holiday 3 Minggu, Speaking Class, Speaking for Job, dan General Class tanpa kost menyesuaikan kebutuhan peserta, sehingga biayanya dikonfirmasi di WhatsApp ${OFFICIAL_PHONE_DISPLAY}.`,
         },
         {
           id: 'faq-address-social',
-          question:
-            'Di mana alamat HASHTAG English Course Pare dan akun media sosial resminya?',
-          answer: `Alamat kelas kami berada di ${OFFICIAL_ADDRESS}. Anda bisa menghubungi WhatsApp/telepon ${OFFICIAL_PHONE_LOCAL} (${OFFICIAL_WHATSAPP_NUMBER}), Facebook ${OFFICIAL_FACEBOOK}, atau Instagram ${OFFICIAL_INSTAGRAM}.`,
+          question: 'Di mana alamat HASHTAG dan media sosial resminya?',
+          answer: `Alamat kelas berada di ${OFFICIAL_ADDRESS}. Kontak resmi tersedia di WhatsApp ${OFFICIAL_PHONE_DISPLAY}, Facebook ${OFFICIAL_FACEBOOK}, dan Instagram ${OFFICIAL_INSTAGRAM}.`,
         },
       ],
     },
     booking: {
-      title: 'Daftar program atau konsultasi lewat WhatsApp',
-      intro: `Lengkapi data di bawah agar pilihan paket atau kelas Anda tersusun rapi sebelum dikirim ke WhatsApp ${OFFICIAL_PHONE_LOCAL}.`,
+      title: 'Siapkan pendaftaran ke WhatsApp',
+      intro:
+        'Lengkapi data di bawah agar ringkasan pilihan Anda siap dikirim ke WhatsApp admin.',
       selectedCardTitle: 'Ringkasan Pilihan Anda',
-      syncBadge: 'Tersinkron dari kalkulator',
+      syncBadge: 'Dari kalkulator',
       estimateLabel: 'Estimasi biaya',
       inquiryValueLabel: 'Konsultasi Admin',
       studySlotSummaryLabel: 'Pilihan jam',
-      addressLabel: 'Alamat Resmi',
-      whatsappLabel: 'Phone / WhatsApp',
+      addressLabel: 'Alamat Pare',
+      whatsappLabel: 'WhatsApp Admin',
       facebookLabel: 'Facebook',
       instagramLabel: 'Instagram',
-      helperText: 'Data juga tersimpan di perangkat ini sebelum Anda lanjut ke WhatsApp.',
-      submitLabel: 'Siapkan Pesan WhatsApp',
-      successHeadingPrefix: 'Ringkasan Pendaftaran Siap',
-      successMessage: `Ringkasan pilihan Anda siap dikirim ke Contact Person resmi HASHTAG English Course Pare (${OFFICIAL_PHONE_LOCAL}).`,
-      previewLabel: `Pesan siap kirim ke WhatsApp ${OFFICIAL_PHONE_LOCAL}`,
-      sendWhatsappLabel: 'Kirim via WhatsApp',
-      copySummaryLabel: 'Salin Ringkasan',
-      copiedLabel: 'Ringkasan Tersalin',
-      resetLabel: 'Ubah atau Buat Pengajuan Baru',
       fields: {
         fullNameLabel: 'Nama lengkap',
         fullNamePlaceholder: 'Contoh: Raka Pratama',
@@ -506,14 +506,13 @@ const SITE_CONTENT: Record<Lang, SiteContentBundle> = {
         emailPlaceholder: 'Contoh: nama@email.com',
         intentLabel: 'Tujuan pengajuan',
         programLabel: 'Program atau paket pilihan',
-        holidayGroupLabel: 'Program Holiday (Start menyesuaikan libur)',
+        holidayGroupLabel: 'Program Holiday',
         generalPackageGroupLabel: 'Program Paket Umum',
-        generalClassGroupLabel: 'General Class - Pare, Kediri (Tanpa Kost)',
+        generalClassGroupLabel: 'General Class (Pare, Tanpa Kost)',
         participantsLabel: 'Jumlah peserta',
         studySlotLabel: 'Pilihan jam belajar',
-        noteLabel: 'Catatan atau rencana masuk (opsional)',
-        notePlaceholder:
-          'Misal: mulai tanggal 20 Juni untuk Holiday 2 Minggu, atau ikut General Class jam 15:00 - 16:30',
+        noteLabel: 'Catatan tambahan (opsional)',
+        notePlaceholder: 'Misal: rencana tanggal masuk atau pertanyaan jadwal',
       },
       intentOptions: [
         { value: 'holiday', label: 'Daftar Program Holiday' },
@@ -523,14 +522,36 @@ const SITE_CONTENT: Record<Lang, SiteContentBundle> = {
           label: 'Daftar / Konsultasi General Class Pare (Tanpa Kost)',
         },
       ],
+      validation: {
+        nameRequired: 'Nama lengkap wajib diisi.',
+        nameTooShort: 'Nama minimal 2 karakter.',
+        nameTooLong: 'Nama maksimal 80 karakter.',
+        phoneRequired: 'Nomor WhatsApp aktif wajib diisi.',
+        phoneInvalid:
+          'Gunakan format nomor HP Indonesia yang valid (contoh: 081234567890).',
+        emailInvalid: 'Format email belum valid.',
+        programRequired: 'Pilih salah satu program terlebih dahulu.',
+        noteTooLong: 'Catatan maksimal 400 karakter.',
+        storageFailed: 'Gagal menyimpan ringkasan di perangkat ini. Silakan coba ulang.',
+      },
+      helperText: 'Ringkasan tersimpan di peramban sebelum membuka WhatsApp.',
+      submitLabel: 'Siapkan Pesan WhatsApp',
+      successHeadingPrefix: 'Ringkasan Siap Dikirim',
+      successMessage:
+        'Ringkasan pilihan Anda siap dikirim ke WhatsApp admin HASHTAG.',
+      previewLabel: 'Pratinjau pesan WhatsApp',
+      sendWhatsappLabel: `Chat WhatsApp ${OFFICIAL_PHONE_DISPLAY}`,
+      copySummaryLabel: 'Salin Ringkasan',
+      copiedLabel: 'Ringkasan Tersalin',
+      resetLabel: 'Ubah Pilihan',
     },
     footer: {
       summary:
-        'HASHTAG English Course Pare menyediakan Program Holiday, Program Paket Umum dengan Modul, Kaos, dan Camp, serta General Class harian tanpa kost di Pare, Kediri.',
+        'HASHTAG English Course Pare menyediakan Program Holiday, Paket Umum (+Camp), dan General Class tanpa kost di Pare, Kediri.',
       navigationHeading: 'Navigasi',
-      contactHeading: 'Alamat & Kontak Resmi',
+      contactHeading: 'Alamat & Kontak',
       addressLabel: 'Alamat',
-      contactLabel: 'Phone / WhatsApp',
+      contactLabel: 'WhatsApp',
       facebookLabel: 'Facebook',
       instagramLabel: 'Instagram',
     },
@@ -539,131 +560,128 @@ const SITE_CONTENT: Record<Lang, SiteContentBundle> = {
     siteInfo: {
       brandName: 'HASHTAG',
       brandSubtitle: 'English Course Pare',
-      primaryCtaLabel: 'Register on WhatsApp',
-      phoneLocal: OFFICIAL_PHONE_LOCAL,
-      whatsappNumber: OFFICIAL_WHATSAPP_NUMBER,
-      whatsappUrl: OFFICIAL_WHATSAPP_BASE_URL,
+      phoneDisplay: OFFICIAL_PHONE_DISPLAY,
+      whatsappBaseUrl: OFFICIAL_WHATSAPP_BASE_URL,
       address: OFFICIAL_ADDRESS,
       facebook: OFFICIAL_FACEBOOK,
       instagram: OFFICIAL_INSTAGRAM,
-      copyrightText: `© 2026 HASHTAG English Course Pare. ${OFFICIAL_ADDRESS}.`,
+      primaryCtaLabel: 'Register on WhatsApp',
+      copyrightText: '© 2026 HASHTAG English Course Pare.',
     },
     floatingWhatsapp: {
-      label: 'Chat on WhatsApp',
-      ariaLabel: `Chat directly on official HASHTAG WhatsApp ${OFFICIAL_PHONE_LOCAL}`,
-      defaultMessage: `Hello HASHTAG English Course Pare Admin (${OFFICIAL_PHONE_LOCAL}), I would like to ask about programs and class schedules.`,
+      label: 'Chat WhatsApp',
+      ariaLabel: `Chat with HASHTAG admin on WhatsApp ${OFFICIAL_PHONE_DISPLAY}`,
+      defaultMessage:
+        'Hello HASHTAG English Course Pare Admin, I would like to ask about programs and registration.',
     },
     navbar: {
       links: [
-        { label: 'Method & Topics', href: '#metode' },
-        { label: 'Packages & Pricing', href: '#paket' },
-        { label: 'Schedule & Flow', href: '#jadwal' },
-        { label: 'FAQ', href: '#faq' },
+        { href: '#metode', label: 'Method & Topics' },
+        { href: '#paket', label: 'Packages & Pricing' },
+        { href: '#jadwal', label: 'Slots & Flow' },
+        { href: '#faq', label: 'FAQ' },
       ],
+      skipToContentLabel: 'Skip to main content',
       desktopNavAriaLabel: 'Main navigation',
       mobileNavAriaLabel: 'Mobile navigation',
       openMenuAriaLabel: 'Open navigation menu',
       closeMenuAriaLabel: 'Close navigation menu',
-      skipToContentLabel: 'Skip to main content',
+      langSwitchLabelIdActive: 'Ganti bahasa ke English',
+      langSwitchLabelEnActive: 'Switch language to Bahasa Indonesia',
     },
     hero: {
       headline: 'Learn English offline in Pare, Kediri.',
       subtext:
-        'Choose a Holiday Program, General Package with camp, or non-boarding General Class in Pare, Kediri before registering.',
+        'Pick Holiday, General Package with camp, or non-boarding General Class, then check rates and slots.',
       primaryCta: 'Register on WhatsApp',
       secondaryCta: 'View Packages & Rates',
       image: {
         src: '/images/hero-classroom.webp',
         width: 1200,
-        height: 806,
+        height: 900,
         alt: 'A group of students practicing English together in a bright HASHTAG classroom in Pare.',
       },
     },
     offlineMethod: {
       eyebrow: 'OFFLINE CLASSES IN PARE, KEDIRI',
-      title: 'Learn face to face at your pace and goal',
+      title: 'Learn face to face toward your goal',
       intro:
-        'Many people memorize vocabulary from apps and still pause mid-sentence when someone speaks to them. In our offline classrooms in Tulungrejo, Pare, you practice face to face with teachers and classmates, with no mute button.',
+        "In HASHTAG's offline classrooms in Tulungrejo, Pare, you practice speaking directly with teachers and classmates.",
       metrics: {
         capacityValue: '3 Tracks',
-        capacityLabel: 'Holiday, General Package, Daily Class',
+        capacityLabel: 'Holiday, General Package, General Class',
         durationValue: 'Module, Shirt, Camp',
         durationLabel: 'included in Holiday & Monthly plans',
       },
       image: {
         src: '/images/method-discussion.webp',
-        width: 900,
-        height: 604,
+        width: 1000,
+        height: 600,
         alt: 'A teacher and students practicing pronunciation face to face at a discussion table.',
       },
       items: [
         {
-          title: 'Direct conversation with classmates',
+          title: 'Direct speaking in class',
           description:
-            'In Speaking and Speaking For Job classes, you practice conversation face to face so speaking becomes natural before work or study.',
+            'Face-to-face conversation drills so you respond naturally without hesitation.',
         },
         {
-          title: 'Daily Vocabulary and clear Pronunciation',
+          title: 'Daily Vocabulary & Pronunciation',
           description:
-            'Daily words are memorized together in class alongside pronunciation practice so new vocabulary shows up faster in speech.',
+            'Daily words memorized together in class alongside clear pronunciation practice.',
         },
         {
-          title: 'Grammar Finger Method and Grammar for Speaking',
+          title: 'Grammar Finger Method',
           description:
-            'Learn grammar formulas visually using the Finger Method for positive, negative, and question forms, or focus only on core patterns needed for speaking.',
+            'Positive, negative, and question patterns made easy with the Finger Method.',
         },
         {
-          title: 'Camp packages or non-boarding daily classes',
-          description:
-            'Out-of-town students can pick Holiday or General Package plans with Module, T-shirt, and Camp, while Pare residents can join non-boarding General Class.',
+          title: 'Grammar for Speaking',
+          description: 'Core grammar formulas focused directly on everyday speech.',
         },
       ],
-      coreTopicsTitle: '7 Core Programs & Focus Areas',
+      coreTopicsTitle: '7 Core Programs & Topics',
       coreTopicsSubtitle:
-        'Offline class subjects at HASHTAG English Course Pare, from daily speaking drills to overseas job readiness and private scheduling.',
+        'Seven offline subjects and class tracks at HASHTAG English Course Pare.',
     },
     pricingSection: {
-      title: 'Three program tracks and official pricing',
+      title: 'Choose a program track and check rates',
       subtitle:
-        'Compare Program Holiday (1, 2, or 3 weeks), General Package Program (1, 2, or 3 months, Speaking Class, Speaking for Job), and non-boarding General Class in Pare.',
+        'Compare Holiday Program, General Package, or non-boarding General Class in Pare.',
       trackStepLabel: '1. Choose Program Track',
       packageStepLabel: '2. Choose Package or Program',
-      generalProgramsStepLabel: '2. Choose a General Class Program (7 Options)',
+      generalProgramsStepLabel: '2. Choose General Class Program (7 Options)',
+      studySlotStepLabel: '3. Choose Study Slot',
       participantsStepLabel: '3. Number of Participants',
-      studySlotStepLabel: '3. Choose Preferred Study Slot',
-      additionalSpeakingLabel: 'Standalone Speaking Classes (General Package)',
-      tracks: {
-        holiday: {
-          shortLabel: 'Holiday',
-          label: 'Holiday Program',
-          badge: '1, 2 & 3 Weeks · Module, T-shirt, Camp',
-          description:
-            'Start dates adjust to your school or holiday break. Official brochure packages include Module, T-shirt, and Camp.',
-          startNote: 'Start date adjusts to your holiday schedule.',
-        },
-        'general-package': {
-          shortLabel: 'General Package',
-          label: 'General Package',
-          badge: '1, 2 & 3 Months + Speaking',
-          description:
-            'Monthly packages include Module, T-shirt, and Camp, alongside standalone Speaking Class and Speaking for Job options.',
-        },
-        'general-class': {
-          shortLabel: 'General Class',
-          label: 'General Class (Non-Boarding)',
-          badge: '7 Programs · 5 Pare Time Slots',
-          description:
-            'Daily face-to-face classes without boarding or camp, for students in Pare, Kediri and surrounding areas with flexible study slots.',
-          rateNote: `Non-boarding General Class fees are confirmed with admin on WhatsApp ${OFFICIAL_PHONE_LOCAL}.`,
-        },
-      },
-      inclusionLabel: 'Included',
-      inclusionItemsText: 'Module, T-shirt, Camp',
       decreaseParticipantsLabel: 'Decrease participants',
       increaseParticipantsLabel: 'Increase participants',
+      inclusionLabel: 'Included',
+      inclusionItemsText: 'Module, T-shirt, Camp',
+      additionalSpeakingLabel: 'Additional Speaking Programs (General Package)',
       inquiryLabel: 'By Inquiry',
-      generalCardCta: 'Select & Inquire',
+      generalCardCta: 'Select Program',
       kidsSlotBadge: 'Elementary School Class (Kelas SD)',
+      tracks: {
+        holiday: {
+          label: 'Holiday Program',
+          shortLabel: 'Holiday',
+          description:
+            'Start date adjusts to your holiday break. Includes Module, T-shirt, and Camp.',
+        },
+        'general-package': {
+          label: 'General Package',
+          shortLabel: 'General Pkg',
+          description:
+            'Monthly plans include Module, T-shirt, and Camp, plus standalone Speaking tracks.',
+        },
+        'general-class': {
+          label: 'General Class (Non-Boarding)',
+          shortLabel: 'General Class',
+          description:
+            'Daily offline classes without boarding for students around Pare, Kediri.',
+          rateNote: '7 Programs · 5 Time Slots',
+        },
+      },
       summaryLabels: {
         total: 'Total Package Cost',
         perParticipant: 'Rate per participant',
@@ -673,146 +691,136 @@ const SITE_CONTENT: Record<Lang, SiteContentBundle> = {
         monthUnit: 'month',
         savingsWeekLabel: 'Savings vs. 1-week rate',
         savingsMonthLabel: 'Savings vs. 1-month rate',
+        noSavingsLabel: 'Rp 0',
         savePrefix: 'Save',
-        noSavingsLabel: 'Rp 0 (single-period rate)',
         included: 'Included',
         includedValue: 'Module, T-shirt, Camp',
-        holidayStartLine: 'Start date adjusts to your holiday schedule.',
-        sourceNote: `Official HASHTAG brochure rates. Confirm start dates on WhatsApp ${OFFICIAL_PHONE_LOCAL} (${OFFICIAL_WHATSAPP_NUMBER}).`,
+        sourceNote:
+          'Official HASHTAG brochure rates. Confirm your start date with WhatsApp admin.',
         selectCta: 'Choose This Package',
-        topicsCta: 'View Program Topics',
-        whatsappCta: `Chat on WhatsApp ${OFFICIAL_PHONE_LOCAL}`,
-        inquiryNote: `Rates and schedules for this option are confirmed directly by admin on WhatsApp ${OFFICIAL_PHONE_LOCAL}.`,
-        inquiryCta: 'Inquire About This Option',
+        topicsCta: 'View 7 Topics',
+        whatsappCta: `Chat WhatsApp ${OFFICIAL_PHONE_DISPLAY}`,
         chosenSlotLabel: 'Chosen time slot',
-        generalMetaNote: 'Pare, Kediri (Non-Boarding) · Rates confirmed by admin',
+        generalMetaNote: 'Pare, Kediri (Non-Boarding)',
+        inquiryNote:
+          'Rates and schedules for this option are confirmed by WhatsApp admin.',
+        inquiryCta: 'Select & Fill Form',
       },
     },
     materialsDrawer: {
-      title: 'Program Topics & Package Inclusions',
+      title: '7 Core Programs & Package Inclusions',
       description:
-        'Overview of the 7 offline class programs at HASHTAG English Course Pare plus Holiday and Monthly inclusions.',
-      closePanelAriaLabel: 'Close program topics panel',
-      includedHeading: 'Holiday & Monthly Inclusions',
+        'Offline subjects at HASHTAG English Course Pare plus Holiday and General Package inclusions.',
+      closePanelAriaLabel: 'Close panel',
+      includedHeading: 'Included in Holiday (1-2 Weeks) & Monthly Packages (1-3 Months)',
       includedDetail:
-        'Holiday packages (1 & 2 weeks) and General Package monthly plans (1, 2, & 3 months) include your Module, HASHTAG T-shirt, and Camp.',
-      topicsHeading: '7 Core Topics & General Class Programs',
-      footerRateLabel: 'Current selection',
+        'Priced brochure packages include study Module, official HASHTAG T-shirt, and Camp.',
+      topicsHeading: '7 Core Programs & Topics',
+      footerRateLabel: 'Active selection',
       selectCta: 'Choose This Package',
-      inquiryCta: 'Inquire About This Option',
+      inquiryCta: 'Select & Fill Form',
     },
     scheduleFlow: {
-      title: 'Study time slots and registration flow',
-      slotPanelTitle: 'General Class Study Slots (Pare, Non-Boarding)',
-      slotPanelSubtitle:
-        'For students in Pare, Kediri and nearby areas. Pick the daily slot that fits your routine:',
-      kidsBadge: 'Elementary School Class (Kelas SD)',
-      holidayNote: 'Holiday Program start dates adjust to your holiday break.',
-      addressLabel: OFFICIAL_ADDRESS,
-      whatsappActionLabel: `WhatsApp ${OFFICIAL_PHONE_LOCAL}`,
-      image: {
-        src: '/images/schedule-classroom.webp',
-        width: 1000,
-        height: 671,
-        alt: 'A tidy face-to-face classroom with natural light.',
-      },
+      title: 'Study slots and registration flow',
       steps: [
         {
           step: '01',
-          title: 'Choose a track and program',
+          title: 'Choose track and package',
           description:
-            'Select Holiday Program, General Package, or non-boarding General Class in the calculator.',
+            'Pick Holiday, General Package, or General Class in the calculator.',
         },
         {
           step: '02',
-          title: 'Pick your start timing or time slot',
+          title: 'Set timing or time slot',
           description:
-            'Holiday students align with their break dates; General Class students in Pare pick from 5 daily time slots.',
+            'Select a package length or one of five Pare time slots.',
         },
         {
           step: '03',
-          title: `Submit or message WhatsApp ${OFFICIAL_PHONE_LOCAL}`,
+          title: 'Send to WhatsApp admin',
           description:
-            'Click Choose This Package to pre-fill the registration form and generate a ready-to-send WhatsApp message.',
+            'Click Choose This Package to prepare your registration message.',
         },
         {
           step: '04',
-          title: 'Visit Jl. Flamboyan No. 128, Pare',
+          title: 'Start class in Pare',
           description:
-            'Confirm your start date with admin and begin face-to-face classes at HASHTAG English Course Pare.',
+            'Confirm your start date and attend class at HASHTAG.',
         },
       ],
+      slotPanelTitle: 'General Class Study Slots (Pare, Non-Boarding)',
+      slotPanelSubtitle: 'Pick a daily slot that fits your routine in Pare, Kediri:',
+      kidsBadge: 'Elementary School Class (Kelas SD)',
+      holidayNote: 'Holiday Program start dates adjust to your break.',
+      addressLabel: OFFICIAL_ADDRESS,
+      whatsappActionLabel: `Chat WhatsApp ${OFFICIAL_PHONE_DISPLAY}`,
+      image: {
+        src: '/images/schedule-classroom.webp',
+        width: 1200,
+        height: 500,
+        alt: 'A tidy face-to-face classroom with natural light.',
+      },
     },
     faq: {
       title: 'Frequently asked questions',
       subtitle:
-        'Short answers about Module, T-shirt, and Camp inclusions, Holiday and General Class schedules, the Elementary School slot, and official contacts in Pare.',
+        'Quick answers on inclusions, Elementary School slots, inquiry rates, and our Pare location.',
       image: {
         src: '/images/faq-workbook.webp',
         width: 800,
-        height: 800,
+        height: 600,
         alt: 'A study module and notes in a HASHTAG classroom.',
       },
       items: [
         {
-          id: 'faq-tracks',
+          id: 'faq-difference',
           question:
             'What is the difference between Holiday Program, General Package, and General Class?',
           answer:
-            'Holiday Program (1, 2, and 3 weeks) and monthly plans in General Package (1, 2, and 3 months) include Module, T-shirt, and Camp. General Class is for students around Pare, Kediri taking daily offline classes without boarding.',
+            'Holiday and monthly General Package plans include Module, T-shirt, and Camp. General Class is a daily non-boarding class around Pare, Kediri.',
         },
         {
           id: 'faq-holiday-start',
           question: 'When does the Holiday Program start?',
-          answer: `Holiday Program start dates adjust to your holiday break. For the 3-Week package or custom break dates, message our admin on WhatsApp ${OFFICIAL_PHONE_LOCAL}.`,
+          answer: `Start dates follow your school or campus holiday schedule. Message WhatsApp ${OFFICIAL_PHONE_DISPLAY} for the 3-Week package or specific break dates.`,
         },
         {
-          id: 'faq-included',
-          question: 'Are Module, T-shirt, and Camp included in Holiday and Monthly packages?',
+          id: 'faq-inclusions',
+          question: 'Do Holiday and Monthly packages include camp?',
           answer:
-            'Yes. Official Holiday packages (1 and 2 weeks) and monthly packages in General Package (1, 2, and 3 months) include your Module, T-shirt, and Camp.',
+            'Yes. Holiday 1-2 Weeks and General Package 1-3 Months include Module, T-shirt, and Camp.',
         },
         {
           id: 'faq-general-slots',
-          question:
-            'What are the General Class time slots, and is there a class for elementary students?',
+          question: 'What are the General Class and Elementary School time slots?',
           answer:
-            'General Class runs in 5 daily slots: 07:30 - 09:00 (Early morning), 09:30 - 11:00 (Late morning), 13:30 - 15:00 (Afternoon), 15:00 - 16:30 (Elementary School Class / Kelas SD), and 18:30 - 20:00 (Evening).',
+            'Five daily slots run at 07:30 - 09:00, 09:30 - 11:00, 13:30 - 15:00, 15:00 - 16:30 (Elementary School Class / Kelas SD), and 18:30 - 20:00.',
         },
         {
           id: 'faq-inquiry',
-          question: 'Why do some options show By Inquiry instead of a fixed price?',
-          answer: `Holiday 3 Weeks, Speaking Class, Speaking for Job, and the 7 non-boarding General Class programs adapt to your learning goal and schedule, so rates are confirmed directly on WhatsApp ${OFFICIAL_PHONE_LOCAL}.`,
+          question: 'Why are some programs labeled By Inquiry?',
+          answer: `Holiday 3 Weeks, Speaking Class, Speaking for Job, and non-boarding General Class adapt to your goal and schedule, so rates are confirmed on WhatsApp ${OFFICIAL_PHONE_DISPLAY}.`,
         },
         {
           id: 'faq-address-social',
-          question:
-            'Where is HASHTAG English Course Pare located, and what are your official social accounts?',
-          answer: `Our classrooms are at ${OFFICIAL_ADDRESS}. Reach us on WhatsApp or phone at ${OFFICIAL_PHONE_LOCAL} (${OFFICIAL_WHATSAPP_NUMBER}), Facebook ${OFFICIAL_FACEBOOK}, and Instagram ${OFFICIAL_INSTAGRAM}.`,
+          question: 'Where is HASHTAG located, and what are your social accounts?',
+          answer: `Our classrooms are at ${OFFICIAL_ADDRESS}. Reach us on WhatsApp ${OFFICIAL_PHONE_DISPLAY}, Facebook ${OFFICIAL_FACEBOOK}, and Instagram ${OFFICIAL_INSTAGRAM}.`,
         },
       ],
     },
     booking: {
-      title: 'Register or ask about a class on WhatsApp',
-      intro: `Fill in your details below to format your package or class choice before sending it to WhatsApp ${OFFICIAL_PHONE_LOCAL}.`,
+      title: 'Prepare your WhatsApp registration',
+      intro:
+        'Fill in your details below to prepare your selection for WhatsApp admin.',
       selectedCardTitle: 'Your selected option',
-      syncBadge: 'Synced from calculator',
+      syncBadge: 'From calculator',
       estimateLabel: 'Estimated cost',
       inquiryValueLabel: 'By Inquiry',
       studySlotSummaryLabel: 'Study slot',
-      addressLabel: 'Official Address',
-      whatsappLabel: 'Phone / WhatsApp',
+      addressLabel: 'Pare Address',
+      whatsappLabel: 'WhatsApp Admin',
       facebookLabel: 'Facebook',
       instagramLabel: 'Instagram',
-      helperText: 'A copy is saved on this device before you continue to WhatsApp.',
-      submitLabel: 'Prepare WhatsApp Message',
-      successHeadingPrefix: 'Registration Summary Ready',
-      successMessage: `Your summary is ready to send to HASHTAG English Course Pare's official WhatsApp (${OFFICIAL_PHONE_LOCAL}).`,
-      previewLabel: `Message ready for WhatsApp ${OFFICIAL_PHONE_LOCAL}`,
-      sendWhatsappLabel: 'Send via WhatsApp',
-      copySummaryLabel: 'Copy Summary',
-      copiedLabel: 'Summary Copied',
-      resetLabel: 'Edit or Start a New Request',
       fields: {
         fullNameLabel: 'Full name',
         fullNamePlaceholder: 'Example: Raka Pratama',
@@ -822,31 +830,53 @@ const SITE_CONTENT: Record<Lang, SiteContentBundle> = {
         emailPlaceholder: 'Example: name@email.com',
         intentLabel: 'Request type',
         programLabel: 'Selected program or package',
-        holidayGroupLabel: 'Holiday Program (Starts around your holiday break)',
+        holidayGroupLabel: 'Holiday Program',
         generalPackageGroupLabel: 'General Package Program',
-        generalClassGroupLabel: 'General Class - Pare, Kediri (Non-Boarding)',
+        generalClassGroupLabel: 'General Class (Pare, Non-Boarding)',
         participantsLabel: 'Number of participants',
         studySlotLabel: 'Preferred study slot',
-        noteLabel: 'Notes or start date plan (optional)',
-        notePlaceholder:
-          'For example: starting June 20 for 2-Week Holiday, or General Class 15:00 - 16:30',
+        noteLabel: 'Additional notes (optional)',
+        notePlaceholder: 'For example: preferred start date or schedule question',
       },
       intentOptions: [
         { value: 'holiday', label: 'Register for Holiday Program' },
-        { value: 'general-package', label: 'Register / Inquire on General Package Program' },
+        { value: 'general-package', label: 'Register / Inquire on General Package' },
         {
           value: 'general-class',
           label: 'Register / Inquire on General Class Pare (Non-Boarding)',
         },
       ],
+      validation: {
+        nameRequired: 'Full name is required.',
+        nameTooShort: 'Name must be at least 2 characters.',
+        nameTooLong: 'Name must be 80 characters or fewer.',
+        phoneRequired: 'An active WhatsApp number is required.',
+        phoneInvalid:
+          'Use a valid Indonesian mobile number (example: 081234567890). The +62 format also works.',
+        emailInvalid: 'This email format looks invalid.',
+        programRequired: 'Please choose a program first.',
+        noteTooLong: 'Notes must be 400 characters or fewer.',
+        storageFailed:
+          'We could not save your summary on this device. Please try again.',
+      },
+      helperText: 'Saved locally in your browser before opening WhatsApp.',
+      submitLabel: 'Prepare WhatsApp Message',
+      successHeadingPrefix: 'Summary Ready',
+      successMessage:
+        'Your summary is saved and ready to send to HASHTAG WhatsApp admin.',
+      previewLabel: 'WhatsApp message preview',
+      sendWhatsappLabel: `Chat WhatsApp ${OFFICIAL_PHONE_DISPLAY}`,
+      copySummaryLabel: 'Copy Summary',
+      copiedLabel: 'Summary Copied',
+      resetLabel: 'Change Selection',
     },
     footer: {
       summary:
-        'HASHTAG English Course Pare offers Holiday Programs, General Package plans with Module, T-shirt, and Camp, and daily non-boarding General Classes in Pare, Kediri.',
+        'HASHTAG English Course Pare offers Holiday, General Package (+Camp), and non-boarding General Class in Pare, Kediri.',
       navigationHeading: 'Navigation',
-      contactHeading: 'Address & Official Contact',
+      contactHeading: 'Address & Contact',
       addressLabel: 'Address',
-      contactLabel: 'Phone / WhatsApp',
+      contactLabel: 'WhatsApp',
       facebookLabel: 'Facebook',
       instagramLabel: 'Instagram',
     },

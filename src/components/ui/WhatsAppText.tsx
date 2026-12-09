@@ -1,9 +1,9 @@
 import { Fragment } from 'react'
 
 import { useLanguage } from '@/context/language-store'
-import { OFFICIAL_PHONE_LOCAL, buildWhatsAppUrl } from '@/lib/pricing'
+import { OFFICIAL_PHONE_DISPLAY, buildWhatsAppUrl } from '@/lib/pricing'
 
-const PHONE_PATTERN = /(085790240414(?:\s*\(\+62 857-9024-0414\))?)/g
+const PHONE_PATTERN = /(0857-9024-0414)/g
 
 export interface WhatsAppTextProps {
   text: string
@@ -21,15 +21,15 @@ export function WhatsAppText({ text, message }: WhatsAppTextProps) {
   const defaultMsg =
     message ??
     (lang === 'en'
-      ? `Hello HASHTAG English Course Pare Admin (${OFFICIAL_PHONE_LOCAL}), I would like to ask about programs and registration.`
-      : `Halo Admin HASHTAG English Course Pare (${OFFICIAL_PHONE_LOCAL}), saya ingin menanyakan informasi program dan pendaftaran.`)
+      ? 'Hello HASHTAG English Course Pare Admin, I would like to ask about programs and registration.'
+      : 'Halo Admin HASHTAG English Course Pare, saya ingin menanyakan informasi program dan pendaftaran.')
 
   const href = buildWhatsAppUrl(defaultMsg)
 
   return (
     <>
       {parts.map((part, index) => {
-        if (part.startsWith(OFFICIAL_PHONE_LOCAL)) {
+        if (part === OFFICIAL_PHONE_DISPLAY) {
           return (
             <a
               key={`${part}-${index}`}

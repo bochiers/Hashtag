@@ -85,7 +85,7 @@ export function PricingWorkbenchSection({
   onApplyToBooking,
 }: PricingWorkbenchSectionProps) {
   const { lang } = useLanguage()
-  const { pricingSection, siteInfo } = getSiteContent(lang)
+  const { pricingSection } = getSiteContent(lang)
   const pricedPackages = getPricedPackages(lang)
   const inquiryPackages = getInquiryPackages(lang)
   const generalPrograms = getGeneralClassPrograms(lang)
@@ -137,18 +137,18 @@ export function PricingWorkbenchSection({
   const quickWhatsAppMessage = (() => {
     if (selectedTrack === 'general-class') {
       return lang === 'en'
-        ? `Hello HASHTAG English Course Pare Admin (${siteInfo.phoneLocal}), I would like to inquire about General Class (${activeGeneralClass.name}) at ${activeSlotObj.fullLabel} for ${participantText}.`
-        : `Halo Admin HASHTAG English Course Pare (${siteInfo.phoneLocal}), saya ingin berkonsultasi mengenai General Class (${activeGeneralClass.name}) jam ${activeSlotObj.fullLabel} untuk ${participantText}.`
+        ? `Hello HASHTAG English Course Pare Admin, I would like to inquire about General Class (${activeGeneralClass.name}) at ${activeSlotObj.fullLabel} for ${participantText}.`
+        : `Halo Admin HASHTAG English Course Pare, saya ingin berkonsultasi mengenai General Class (${activeGeneralClass.name}) jam ${activeSlotObj.fullLabel} untuk ${participantText}.`
     }
     if (activePricedPackage && breakdown) {
       return lang === 'en'
-        ? `Hello HASHTAG English Course Pare Admin (${siteInfo.phoneLocal}), I would like to register for ${activePricedPackage.name} (${participantText}, estimate ${formatRupiah(breakdown.totalPrice)}).`
-        : `Halo Admin HASHTAG English Course Pare (${siteInfo.phoneLocal}), saya ingin mendaftar ${activePricedPackage.name} (${participantText}, estimasi ${formatRupiah(breakdown.totalPrice)}).`
+        ? `Hello HASHTAG English Course Pare Admin, I would like to register for ${activePricedPackage.name} (${participantText}, estimate ${formatRupiah(breakdown.totalPrice)}).`
+        : `Halo Admin HASHTAG English Course Pare, saya ingin mendaftar ${activePricedPackage.name} (${participantText}, estimasi ${formatRupiah(breakdown.totalPrice)}).`
     }
     const targetName = activeInquiryPackage?.name ?? holidayThreeWeeks.name
     return lang === 'en'
-      ? `Hello HASHTAG English Course Pare Admin (${siteInfo.phoneLocal}), I would like to ask about ${targetName} (${participantText}).`
-      : `Halo Admin HASHTAG English Course Pare (${siteInfo.phoneLocal}), saya ingin menanyakan ${targetName} (${participantText}).`
+      ? `Hello HASHTAG English Course Pare Admin, I would like to ask about ${targetName} (${participantText}).`
+      : `Halo Admin HASHTAG English Course Pare, saya ingin menanyakan ${targetName} (${participantText}).`
   })()
 
   const quickWhatsAppUrl = buildWhatsAppUrl(quickWhatsAppMessage)
@@ -422,7 +422,7 @@ export function PricingWorkbenchSection({
                   </div>
                 </div>
 
-                {/* Inclusion Bar + Start Note */}
+                {/* Inclusion Bar */}
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--color-accent)]/15 bg-[var(--color-accent-soft)]/50 px-4 py-3 text-sm">
                   <div className="inline-flex items-center gap-2 font-medium text-[var(--color-ink)]">
                     <Check
@@ -438,9 +438,6 @@ export function PricingWorkbenchSection({
                       </strong>
                     </span>
                   </div>
-                  <span className="text-xs text-[var(--color-muted)]">
-                    {pricingSection.tracks.holiday.startNote}
-                  </span>
                 </div>
 
                 {renderParticipantStepper()}
@@ -830,12 +827,7 @@ export function PricingWorkbenchSection({
                     </div>
                   </dl>
 
-                  <div className="space-y-1.5 text-xs leading-relaxed text-[var(--color-muted)]">
-                    {selectedTrack === 'holiday' ? (
-                      <p className="font-medium text-[var(--color-ink)]">
-                        {pricingSection.summaryLabels.holidayStartLine}
-                      </p>
-                    ) : null}
+                  <div className="text-xs leading-relaxed text-[var(--color-muted)]">
                     <p>
                       <WhatsAppText
                         text={pricingSection.summaryLabels.sourceNote}

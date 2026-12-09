@@ -8,8 +8,7 @@ import type {
 } from '@/types/course'
 import type { Lang } from '@/types/i18n'
 
-export const OFFICIAL_PHONE_LOCAL = '085790240414'
-export const OFFICIAL_WHATSAPP_NUMBER = '+62 857-9024-0414'
+export const OFFICIAL_PHONE_DISPLAY = '0857-9024-0414'
 export const OFFICIAL_WHATSAPP_BASE_URL = 'https://wa.me/6285790240414'
 export const OFFICIAL_ADDRESS =
   'Jl. Flamboyan No. 128, Tulungrejo, Pare - Kediri, Jawa Timur'
@@ -19,8 +18,7 @@ export const OFFICIAL_INSTAGRAM = '@Hashtag_Englishcourse'
 export const MIN_PARTICIPANTS = 1
 export const MAX_PARTICIPANTS = 10
 
-export interface OfficialPackageRate {
-  id: PricedPackageId
+export interface OfficialPackageRateMeta {
   track: 'holiday' | 'general-package'
   unitCount: number
   unitType: DurationUnit
@@ -28,9 +26,8 @@ export interface OfficialPackageRate {
   baselineSingleUnitPrice: number
 }
 
-export const OFFICIAL_PACKAGE_RATES: Record<PricedPackageId, OfficialPackageRate> = {
+export const OFFICIAL_PACKAGE_RATES: Record<PricedPackageId, OfficialPackageRateMeta> = {
   'holiday-1w': {
-    id: 'holiday-1w',
     track: 'holiday',
     unitCount: 1,
     unitType: 'week',
@@ -38,7 +35,6 @@ export const OFFICIAL_PACKAGE_RATES: Record<PricedPackageId, OfficialPackageRate
     baselineSingleUnitPrice: 400_000,
   },
   'holiday-2w': {
-    id: 'holiday-2w',
     track: 'holiday',
     unitCount: 2,
     unitType: 'week',
@@ -46,7 +42,6 @@ export const OFFICIAL_PACKAGE_RATES: Record<PricedPackageId, OfficialPackageRate
     baselineSingleUnitPrice: 400_000,
   },
   'monthly-1m': {
-    id: 'monthly-1m',
     track: 'general-package',
     unitCount: 1,
     unitType: 'month',
@@ -54,7 +49,6 @@ export const OFFICIAL_PACKAGE_RATES: Record<PricedPackageId, OfficialPackageRate
     baselineSingleUnitPrice: 1_050_000,
   },
   'monthly-2m': {
-    id: 'monthly-2m',
     track: 'general-package',
     unitCount: 2,
     unitType: 'month',
@@ -62,7 +56,6 @@ export const OFFICIAL_PACKAGE_RATES: Record<PricedPackageId, OfficialPackageRate
     baselineSingleUnitPrice: 1_050_000,
   },
   'monthly-3m': {
-    id: 'monthly-3m',
     track: 'general-package',
     unitCount: 3,
     unitType: 'month',
@@ -71,13 +64,13 @@ export const OFFICIAL_PACKAGE_RATES: Record<PricedPackageId, OfficialPackageRate
   },
 }
 
-const INQUIRY_PACKAGE_IDS: ReadonlySet<InquiryPackageId> = new Set([
+export const INQUIRY_PACKAGE_IDS: ReadonlySet<InquiryPackageId> = new Set([
   'holiday-3w',
   'speaking-class',
   'speaking-for-job-umum',
 ])
 
-const GENERAL_CLASS_PROGRAM_IDS: ReadonlySet<GeneralClassProgramId> = new Set([
+export const GENERAL_CLASS_PROGRAM_IDS: ReadonlySet<GeneralClassProgramId> = new Set([
   'gc-speaking',
   'gc-speaking-for-job',
   'gc-vocabulary',
@@ -87,31 +80,21 @@ const GENERAL_CLASS_PROGRAM_IDS: ReadonlySet<GeneralClassProgramId> = new Set([
   'gc-private',
 ])
 
-export function isPricedPackageId(value: string): value is PricedPackageId {
-  return Object.prototype.hasOwnProperty.call(OFFICIAL_PACKAGE_RATES, value)
+export function isPricedPackageId(id: ProgramOptionId): id is PricedPackageId {
+  return Object.prototype.hasOwnProperty.call(OFFICIAL_PACKAGE_RATES, id)
 }
 
-export function isInquiryPackageId(value: string): value is InquiryPackageId {
-  return INQUIRY_PACKAGE_IDS.has(value as InquiryPackageId)
+export function isInquiryPackageId(id: ProgramOptionId): id is InquiryPackageId {
+  return INQUIRY_PACKAGE_IDS.has(id as InquiryPackageId)
 }
 
-export function isGeneralClassProgramId(value: string): value is GeneralClassProgramId {
-  return GENERAL_CLASS_PROGRAM_IDS.has(value as GeneralClassProgramId)
+export function isGeneralClassProgramId(id: ProgramOptionId): id is GeneralClassProgramId {
+  return GENERAL_CLASS_PROGRAM_IDS.has(id as GeneralClassProgramId)
 }
 
-export function isValidProgramOptionId(value: string): value is ProgramOptionId {
-  return (
-    isPricedPackageId(value) ||
-    isInquiryPackageId(value) ||
-    isGeneralClassProgramId(value)
-  )
-}
-
-export function clampParticipants(raw: number): number {
-  if (!Number.isFinite(raw)) {
-    return MIN_PARTICIPANTS
-  }
-  const rounded = Math.round(raw)
+export function clampParticipants(value: number): number {
+  if (!Number.isFinite(value)) return MIN_PARTICIPANTS
+  const rounded = Math.round(value)
   return Math.min(MAX_PARTICIPANTS, Math.max(MIN_PARTICIPANTS, rounded))
 }
 
@@ -129,7 +112,6 @@ export function calculatePackageBreakdown(
 ): PriceBreakdown {
   const rate = OFFICIAL_PACKAGE_RATES[packageId]
   const count = clampParticipants(participants)
-
   const unitPrice = rate.officialPrice
   const totalPrice = unitPrice * count
   const baselineUnitTotal = rate.baselineSingleUnitPrice * rate.unitCount
@@ -138,7 +120,7 @@ export function calculatePackageBreakdown(
   const equivalentPerUnit = Math.round(unitPrice / rate.unitCount)
 
   return {
-    packageId: rate.id,
+    packageId,
     track: rate.track,
     participants: count,
     unitPrice,
@@ -151,12 +133,11 @@ export function calculatePackageBreakdown(
   }
 }
 
-/**
- * Format Rupiah Indonesia (`Rp 400.000`) agar konsisten pada tampilan ID maupun EN.
- */
 export function formatRupiah(amount: number): string {
-  const rounded = Math.round(amount)
-  return `Rp ${new Intl.NumberFormat('id-ID').format(rounded)}`
+  const formatted = new Intl.NumberFormat('id-ID', {
+    maximumFractionDigits: 0,
+  }).format(Math.round(amount))
+  return `Rp ${formatted}`
 }
 
 export function buildWhatsAppUrl(message: string): string {

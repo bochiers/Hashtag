@@ -243,7 +243,7 @@ export function BookingSection({ booking, hasAppliedFromCalculator }: BookingSec
                       rel="noopener noreferrer"
                       className="font-mono text-sm font-semibold text-[var(--color-accent)] underline decoration-[var(--color-accent)]/40 underline-offset-2 hover:decoration-[var(--color-accent)]"
                     >
-                      {siteInfo.phoneLocal} ({siteInfo.whatsappNumber})
+                      {siteInfo.phoneDisplay}
                     </a>
                   </dd>
                 </div>

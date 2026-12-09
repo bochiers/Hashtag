@@ -10,8 +10,8 @@ export function Footer() {
 
   const footerWaUrl = buildWhatsAppUrl(
     lang === 'en'
-      ? `Hello HASHTAG English Course Pare Admin (${siteInfo.phoneLocal}), I would like to ask about programs and class schedules.`
-      : `Halo Admin HASHTAG English Course Pare (${siteInfo.phoneLocal}), saya ingin menanyakan informasi program dan jadwal kelas.`,
+      ? 'Hello HASHTAG English Course Pare Admin, I would like to ask about programs and class schedules.'
+      : 'Halo Admin HASHTAG English Course Pare, saya ingin menanyakan informasi program dan jadwal kelas.',
   )
 
   return (
@@ -78,9 +78,7 @@ export function Footer() {
                     className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-accent)] underline decoration-[var(--color-accent)]/40 underline-offset-2 hover:decoration-[var(--color-accent)]"
                   >
                     <WhatsappLogo size={15} weight="duotone" aria-hidden="true" />
-                    <span>
-                      {siteInfo.phoneLocal} ({siteInfo.whatsappNumber})
-                    </span>
+                    <span>{siteInfo.phoneDisplay}</span>
                   </a>
                 </dd>
               </div>

@@ -2,234 +2,174 @@ import { useCallback, useMemo, useState } from 'react'
 
 import { getBookingStudySlotOptions } from '@/data/courses'
 import {
-  OFFICIAL_PHONE_LOCAL,
   buildWhatsAppUrl,
   clampParticipants,
   formatParticipantCount,
   formatRupiah,
-  isValidProgramOptionId,
 } from '@/lib/pricing'
 import type {
-  BookingFieldName,
   BookingFormErrors,
   BookingFormValues,
   BookingPayload,
-  BookingStatus,
   EnrollmentIntent,
   ProgramOptionId,
   StudySlotId,
 } from '@/types/course'
+import { getSiteContent } from '@/data/siteContent'
 import type { Lang } from '@/types/i18n'
 
 const STORAGE_KEY = 'hashtag.booking.submissions.v3'
+const PHONE_REGEX = /^(?:\+?62|0)8[1-9][0-9]{6,11}$/
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-export interface ProgramSummary {
-  programName: string
-  /** Total Rupiah untuk paket bernominal resmi, atau null untuk Konsultasi Admin / By Inquiry. */
-  quotedTotal: number | null
-}
-
-export interface UseBookingFormOptions {
-  lang?: Lang
+interface UseBookingFormOptions {
+  lang: Lang
   initialProgramId: ProgramOptionId
-  initialParticipants?: number
+  initialParticipants: number
   resolveProgramSummary: (
     programId: ProgramOptionId,
     participants: number,
-  ) => ProgramSummary | null
+  ) => { programName: string; quotedTotal: number | null } | null
 }
 
-const VALIDATION_MESSAGES: Record<
-  Lang,
-  {
-    nameRequired: string
-    nameTooShort: string
-    nameTooLong: string
-    phoneRequired: string
-    phoneInvalid: string
-    emailInvalid: string
-    programRequired: string
-    noteTooLong: string
-    saveError: string
-  }
-> = {
-  id: {
-    nameRequired: 'Nama lengkap wajib diisi.',
-    nameTooShort: 'Nama minimal 2 karakter.',
-    nameTooLong: 'Nama maksimal 80 karakter.',
-    phoneRequired: 'Nomor WhatsApp aktif wajib diisi.',
-    phoneInvalid: 'Gunakan format nomor HP Indonesia yang valid (contoh: 081234567890).',
-    emailInvalid: 'Format email belum valid.',
-    programRequired: 'Pilih salah satu program terlebih dahulu.',
-    noteTooLong: 'Catatan maksimal 400 karakter.',
-    saveError: 'Gagal menyimpan ringkasan di perangkat ini. Silakan coba ulang.',
-  },
-  en: {
-    nameRequired: 'Full name is required.',
-    nameTooShort: 'Name must be at least 2 characters.',
-    nameTooLong: 'Name must be 80 characters or fewer.',
-    phoneRequired: 'An active WhatsApp number is required.',
-    phoneInvalid:
-      'Use a valid Indonesian mobile number (example: 081234567890). The +62 format also works.',
-    emailInvalid: 'This email format looks invalid.',
-    programRequired: 'Please choose a program first.',
-    noteTooLong: 'Notes must be 400 characters or fewer.',
-    saveError: 'We could not save your summary on this device. Please try again.',
-  },
+function normalizePhone(raw: string): string {
+  return raw.replace(/[\s\-().]/g, '')
 }
 
-const INTENT_WA_PHRASE: Record<Lang, Record<EnrollmentIntent, string>> = {
-  id: {
-    holiday: 'mendaftar Program Holiday',
-    'general-package': 'mendaftar atau berkonsultasi mengenai Program Paket Umum',
-    'general-class': 'mendaftar atau berkonsultasi mengenai General Class Pare (Tanpa Kost)',
-  },
-  en: {
-    holiday: 'register for a Holiday Program',
-    'general-package': 'register or inquire about a General Package Program',
-    'general-class': 'register or inquire about non-boarding General Class in Pare',
-  },
-}
-
-export function normalizeIndonesianPhone(raw: string): string {
-  const digits = raw.replace(/[^\d+]/g, '')
-  if (digits.startsWith('+62')) {
-    return `0${digits.slice(3)}`
-  }
-  if (digits.startsWith('62') && digits.length >= 10) {
-    return `0${digits.slice(2)}`
-  }
-  return digits
-}
-
-export function isValidIndonesianPhone(raw: string): boolean {
-  const normalized = normalizeIndonesianPhone(raw.trim())
-  return /^08\d{7,11}$/.test(normalized)
-}
-
-export function validateBookingForm(
+function validateValues(
   values: BookingFormValues,
-  lang: Lang = 'id',
+  lang: Lang,
 ): BookingFormErrors {
-  const msg = VALIDATION_MESSAGES[lang]
+  const { validation } = getSiteContent(lang).booking
   const errors: BookingFormErrors = {}
+  const trimmedName = values.fullName.trim()
 
-  const name = values.fullName.trim()
-  if (!name) {
-    errors.fullName = msg.nameRequired
-  } else if (name.length < 2) {
-    errors.fullName = msg.nameTooShort
-  } else if (name.length > 80) {
-    errors.fullName = msg.nameTooLong
+  if (!trimmedName) {
+    errors.fullName = validation.nameRequired
+  } else if (trimmedName.length < 2) {
+    errors.fullName = validation.nameTooShort
+  } else if (trimmedName.length > 80) {
+    errors.fullName = validation.nameTooLong
   }
 
-  const phone = values.phone.trim()
-  if (!phone) {
-    errors.phone = msg.phoneRequired
-  } else if (!isValidIndonesianPhone(phone)) {
-    errors.phone = msg.phoneInvalid
+  const normalizedPhone = normalizePhone(values.phone)
+  if (!normalizedPhone) {
+    errors.phone = validation.phoneRequired
+  } else if (!PHONE_REGEX.test(normalizedPhone)) {
+    errors.phone = validation.phoneInvalid
   }
 
-  const email = values.email.trim()
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-    errors.email = msg.emailInvalid
+  const trimmedEmail = values.email.trim()
+  if (trimmedEmail && !EMAIL_REGEX.test(trimmedEmail)) {
+    errors.email = validation.emailInvalid
   }
 
-  if (!isValidProgramOptionId(values.programId)) {
-    errors.programId = msg.programRequired
+  if (!values.programId) {
+    errors.programId = validation.programRequired
   }
 
   if (values.note.trim().length > 400) {
-    errors.note = msg.noteTooLong
+    errors.note = validation.noteTooLong
   }
 
   return errors
 }
 
-function getStudySlotLabel(studySlot: StudySlotId, lang: Lang): string {
-  const options = getBookingStudySlotOptions(lang)
-  return options.find((opt) => opt.value === studySlot)?.fullLabel ?? options[0].fullLabel
-}
-
-export function buildWhatsAppPreviewMessage(
-  values: BookingFormValues,
-  summary: ProgramSummary | null,
-  lang: Lang = 'id',
-): string {
-  const countText = formatParticipantCount(values.participants, lang)
-  const slotLabel = getStudySlotLabel(values.studySlot, lang)
-
-  if (lang === 'en') {
-    const intentText = INTENT_WA_PHRASE.en[values.intent]
-    const programLine = summary?.programName ?? values.programId
-    const costLine =
-      summary && summary.quotedTotal !== null ? formatRupiah(summary.quotedTotal) : 'By Inquiry'
-    const lines = [
-      `Hello HASHTAG English Course Pare Admin (${OFFICIAL_PHONE_LOCAL}), I would like to ${intentText}.`,
-      '',
-      `Name: ${values.fullName.trim() || '-'}`,
-      `WhatsApp: ${values.phone.trim() || '-'}`,
-      `Program: ${programLine}`,
-      `Participants: ${countText}`,
-      `Estimated cost: ${costLine}`,
-      `Study slot: ${slotLabel}`,
-    ]
-    if (values.note.trim()) {
-      lines.push(`Notes: ${values.note.trim()}`)
-    }
-    return lines.join('\n')
-  }
-
-  const intentText = INTENT_WA_PHRASE.id[values.intent]
-  const programLine = summary?.programName ?? values.programId
-  const costLine =
-    summary && summary.quotedTotal !== null ? formatRupiah(summary.quotedTotal) : 'Konsultasi Admin'
-  const lines = [
-    `Halo Admin HASHTAG English Course Pare (${OFFICIAL_PHONE_LOCAL}), saya ingin ${intentText}.`,
-    '',
-    `Nama: ${values.fullName.trim() || '-'}`,
-    `No. WhatsApp: ${values.phone.trim() || '-'}`,
-    `Program: ${programLine}`,
-    `Jumlah peserta: ${countText}`,
-    `Estimasi biaya: ${costLine}`,
-    `Pilihan jam: ${slotLabel}`,
-  ]
-  if (values.note.trim()) {
-    lines.push(`Catatan: ${values.note.trim()}`)
-  }
-
-  return lines.join('\n')
-}
-
-function createSubmissionId(): string {
-  const stamp = Date.now().toString(36).toUpperCase().slice(-5)
-  const rand = Math.random().toString(36).toUpperCase().slice(2, 5)
-  return `HTG-${stamp}${rand}`
-}
-
-function persistSubmissionLocally(payload: BookingPayload): boolean {
-  if (typeof window === 'undefined') {
-    return true
-  }
+function saveSubmissionToStorage(payload: BookingPayload): void {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
     const parsed: unknown = raw ? JSON.parse(raw) : []
-    const history = Array.isArray(parsed) ? (parsed as BookingPayload[]) : []
-    const nextHistory = [payload, ...history].slice(0, 10)
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextHistory))
-    return true
+    const list = Array.isArray(parsed) ? parsed : []
+    const updated = [payload, ...list].slice(0, 20)
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated))
   } catch {
-    return false
+    throw new Error('STORAGE_UNAVAILABLE')
   }
 }
 
+export function buildWhatsAppPreviewMessage(params: {
+  lang: Lang
+  intent: EnrollmentIntent
+  fullName: string
+  phone: string
+  programName: string
+  participants: number
+  quotedTotal: number | null
+  studySlotLabel: string
+  note: string
+}): string {
+  const {
+    lang,
+    intent,
+    fullName,
+    phone,
+    programName,
+    participants,
+    quotedTotal,
+    studySlotLabel,
+    note,
+  } = params
+
+  const participantText = formatParticipantCount(participants, lang)
+
+  if (lang === 'en') {
+    const intentPhrase =
+      intent === 'holiday'
+        ? 'register for a Holiday Program'
+        : intent === 'general-package'
+          ? 'register or inquire about a General Package Program'
+          : 'register or inquire about General Class Pare (Non-Boarding)'
+    const estimateText =
+      quotedTotal !== null ? formatRupiah(quotedTotal) : 'By Inquiry'
+    const cleanName = fullName.trim() || '(Your Name)'
+    const cleanPhone = phone.trim() || '(WhatsApp Number)'
+    const cleanNote = note.trim() || '-'
+
+    return [
+      `Hello HASHTAG English Course Pare Admin, I would like to ${intentPhrase}.`,
+      '',
+      `Name: ${cleanName}`,
+      `WhatsApp: ${cleanPhone}`,
+      `Program: ${programName}`,
+      `Participants: ${participantText}`,
+      `Estimated cost: ${estimateText}`,
+      `Study slot: ${studySlotLabel}`,
+      `Notes: ${cleanNote}`,
+    ].join('\n')
+  }
+
+  const intentPhrase =
+    intent === 'holiday'
+      ? 'mendaftar Program Holiday'
+      : intent === 'general-package'
+        ? 'mendaftar / berkonsultasi mengenai Program Paket Umum'
+        : 'mendaftar / berkonsultasi mengenai General Class Pare (Tanpa Kost)'
+  const estimateText =
+    quotedTotal !== null ? formatRupiah(quotedTotal) : 'Konsultasi Admin'
+  const cleanName = fullName.trim() || '(Nama Anda)'
+  const cleanPhone = phone.trim() || '(Nomor WhatsApp)'
+  const cleanNote = note.trim() || '-'
+
+  return [
+    `Halo Admin HASHTAG English Course Pare, saya ingin ${intentPhrase}.`,
+    '',
+    `Nama: ${cleanName}`,
+    `No. WhatsApp: ${cleanPhone}`,
+    `Program: ${programName}`,
+    `Jumlah peserta: ${participantText}`,
+    `Estimasi biaya: ${estimateText}`,
+    `Pilihan jam: ${studySlotLabel}`,
+    `Catatan: ${cleanNote}`,
+  ].join('\n')
+}
+
 export function useBookingForm({
-  lang = 'id',
+  lang,
   initialProgramId,
-  initialParticipants = 1,
+  initialParticipants,
   resolveProgramSummary,
 }: UseBookingFormOptions) {
-  const [values, setValues] = useState<BookingFormValues>({
+  const [values, setValues] = useState<BookingFormValues>(() => ({
     fullName: '',
     phone: '',
     email: '',
@@ -238,42 +178,47 @@ export function useBookingForm({
     participants: clampParticipants(initialParticipants),
     studySlot: 'flexible',
     note: '',
-  })
+  }))
 
-  const [touched, setTouched] = useState<Partial<Record<BookingFieldName, boolean>>>({})
-  const [submitAttempted, setSubmitAttempted] = useState(false)
-  const [status, setStatus] = useState<BookingStatus>('idle')
-  const [hasStorageError, setHasStorageError] = useState(false)
-  const [submittedPayload, setSubmittedPayload] = useState<BookingPayload | null>(null)
-
-  const allErrors = useMemo(() => validateBookingForm(values, lang), [lang, values])
-
-  const visibleErrors = useMemo<BookingFormErrors>(() => {
-    const next: BookingFormErrors = {}
-    for (const key of Object.keys(allErrors) as BookingFieldName[]) {
-      if (submitAttempted || touched[key]) {
-        next[key] = allErrors[key]
-      }
-    }
-    return next
-  }, [allErrors, submitAttempted, touched])
-
-  const setField = useCallback(
-    <K extends BookingFieldName>(field: K, value: BookingFormValues[K]) => {
-      setValues((prev) => ({
-        ...prev,
-        [field]: field === 'participants' ? clampParticipants(Number(value)) : value,
-      }))
-      if (status === 'error') {
-        setStatus('idle')
-        setHasStorageError(false)
-      }
-    },
-    [status],
+  const [touched, setTouched] = useState<
+    Partial<Record<keyof BookingFormValues, boolean>>
+  >({})
+  const [hasSubmittedOnce, setHasSubmittedOnce] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [submittedPayload, setSubmittedPayload] = useState<BookingPayload | null>(
+    null,
   )
 
-  const markTouched = useCallback((field: BookingFieldName) => {
-    setTouched((prev) => (prev[field] ? prev : { ...prev, [field]: true }))
+  const allErrors = useMemo(() => validateValues(values, lang), [values, lang])
+
+  const visibleErrors = useMemo(() => {
+    if (hasSubmittedOnce) return allErrors
+    const filtered: BookingFormErrors = {}
+    for (const key of Object.keys(allErrors) as Array<keyof BookingFormErrors>) {
+      if (touched[key]) {
+        filtered[key] = allErrors[key]
+      }
+    }
+    return filtered
+  }, [allErrors, hasSubmittedOnce, touched])
+
+  const setField = useCallback(
+    <K extends keyof BookingFormValues>(field: K, value: BookingFormValues[K]) => {
+      setValues((prev) => ({
+        ...prev,
+        [field]:
+          field === 'participants'
+            ? (clampParticipants(value as number) as BookingFormValues[K])
+            : value,
+      }))
+      setSubmitError(null)
+    },
+    [],
+  )
+
+  const markTouched = useCallback((field: keyof BookingFormValues) => {
+    setTouched((prev) => ({ ...prev, [field]: true }))
   }, [])
 
   const applyProgramSelection = useCallback(
@@ -290,91 +235,114 @@ export function useBookingForm({
         intent: selection.intent,
         studySlot: selection.studySlot ?? prev.studySlot,
       }))
-      if (status === 'success') {
-        setStatus('idle')
-        setSubmittedPayload(null)
-      }
+      setSubmittedPayload(null)
+      setSubmitError(null)
     },
-    [status],
+    [],
   )
 
-  const programSummary = useMemo(
+  const studySlotLabel = useMemo(() => {
+    const slots = getBookingStudySlotOptions(lang)
+    return (
+      slots.find((slot) => slot.value === values.studySlot)?.fullLabel ??
+      slots[0].fullLabel
+    )
+  }, [lang, values.studySlot])
+
+  const activeSummary = useMemo(
     () => resolveProgramSummary(values.programId, values.participants),
     [resolveProgramSummary, values.participants, values.programId],
   )
 
-  const whatsappPreviewText = useMemo(
-    () => buildWhatsAppPreviewMessage(values, programSummary, lang),
-    [lang, programSummary, values],
+  const whatsappPreviewText = useMemo(() => {
+    const programName = activeSummary?.programName ?? values.programId
+    const quotedTotal = activeSummary?.quotedTotal ?? null
+    return buildWhatsAppPreviewMessage({
+      lang,
+      intent: values.intent,
+      fullName: values.fullName,
+      phone: values.phone,
+      programName,
+      participants: values.participants,
+      quotedTotal,
+      studySlotLabel,
+      note: values.note,
+    })
+  }, [
+    activeSummary,
+    lang,
+    studySlotLabel,
+    values.fullName,
+    values.intent,
+    values.note,
+    values.participants,
+    values.phone,
+    values.programId,
+  ])
+
+  const whatsappUrl = useMemo(
+    () => buildWhatsAppUrl(whatsappPreviewText),
+    [whatsappPreviewText],
   )
 
-  const whatsappUrl = useMemo(() => buildWhatsAppUrl(whatsappPreviewText), [whatsappPreviewText])
-
-  const submitError = hasStorageError ? VALIDATION_MESSAGES[lang].saveError : null
-
   const handleSubmit = useCallback(
-    (event?: { preventDefault?: () => void }) => {
-      event?.preventDefault?.()
-      setSubmitAttempted(true)
+    async (event: React.FormEvent<HTMLFormElement>) => {
+      event.preventDefault()
+      setHasSubmittedOnce(true)
+      setSubmitError(null)
 
-      const validation = validateBookingForm(values, lang)
-      if (Object.keys(validation).length > 0) {
-        setStatus('error')
-        setHasStorageError(false)
-        return false
+      const currentErrors = validateValues(values, lang)
+      if (Object.keys(currentErrors).length > 0) {
+        return
       }
 
-      setStatus('submitting')
-      setHasStorageError(false)
+      setIsSubmitting(true)
+      await new Promise<void>((resolve) => {
+        window.setTimeout(resolve, 180)
+      })
 
-      const summary = resolveProgramSummary(values.programId, values.participants)
+      try {
+        const payload: BookingPayload = {
+          id: `HTG-${Date.now().toString(36).toUpperCase()}`,
+          submittedAt: new Date().toISOString(),
+          fullName: values.fullName.trim(),
+          phone: normalizePhone(values.phone),
+          email: values.email.trim() || null,
+          intent: values.intent,
+          programId: values.programId,
+          participants: clampParticipants(values.participants),
+          studySlot: values.studySlot,
+          note: values.note.trim() || null,
+          quotedTotal: activeSummary?.quotedTotal ?? null,
+        }
 
-      const payload: BookingPayload = {
-        id: createSubmissionId(),
-        submittedAt: new Date().toISOString(),
-        fullName: values.fullName.trim(),
-        phone: normalizeIndonesianPhone(values.phone.trim()),
-        email: values.email.trim() || null,
-        intent: values.intent,
-        programId: values.programId,
-        participants: clampParticipants(values.participants),
-        studySlot: values.studySlot,
-        note: values.note.trim() || null,
-        quotedTotal: summary?.quotedTotal ?? null,
+        saveSubmissionToStorage(payload)
+        setSubmittedPayload(payload)
+      } catch {
+        setSubmitError(getSiteContent(lang).booking.validation.storageFailed)
+      } finally {
+        setIsSubmitting(false)
       }
-
-      const saved = persistSubmissionLocally(payload)
-      if (!saved) {
-        setStatus('error')
-        setHasStorageError(true)
-        return false
-      }
-
-      setSubmittedPayload(payload)
-      setStatus('success')
-      return true
     },
-    [lang, resolveProgramSummary, values],
+    [activeSummary, lang, values],
   )
 
   const reset = useCallback(() => {
-    setStatus('idle')
     setSubmittedPayload(null)
-    setSubmitAttempted(false)
+    setHasSubmittedOnce(false)
     setTouched({})
-    setHasStorageError(false)
+    setSubmitError(null)
   }, [])
 
   return {
     values,
     errors: visibleErrors,
-    status,
+    isSubmitting,
     submitError,
     submittedPayload,
+    isSuccess: submittedPayload !== null,
     whatsappPreviewText,
     whatsappUrl,
-    isSubmitting: status === 'submitting',
-    isSuccess: status === 'success',
     setField,
     markTouched,
     applyProgramSelection,
