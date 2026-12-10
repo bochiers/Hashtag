@@ -180,7 +180,8 @@
     }
 
     .calm-hover-elevate {
-      transition: box-shadow 200ms var(--ease-out), transform 200ms var(--ease-out);
+      /* Hanya box-shadow: transform kartu dikendalikan GSAP, transisi CSS transform akan bentrok. */
+      transition: box-shadow 200ms var(--ease-out);
     }
 
     .calm-hover-elevate:hover {
@@ -188,12 +189,18 @@
     }
 
     .module-row-hover {
-      transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out);
+      /* Geser hover memakai properti `translate` (terpisah dari `transform` milik GSAP), jadi tidak bentrok. */
+      transition: translate 200ms var(--ease-out), border-color 200ms var(--ease-out),
+        background-color 200ms var(--ease-out);
     }
 
     .module-row-hover:hover {
-      transform: translateX(4px);
+      translate: 4px 0;
       border-color: rgba(27, 77, 62, 0.35);
+    }
+
+    .module-row-hover .gsap-ruled-line {
+      transition: background-color 200ms var(--ease-out);
     }
 
     .module-row-hover:hover .gsap-ruled-line {
@@ -217,9 +224,12 @@
 
   .pressable:active,
   .parallax-layer,
-  .gsap-ruled-line,
-  .module-row-hover:hover {
+  .gsap-ruled-line {
     transform: none !important;
+  }
+
+  .module-row-hover:hover {
+    translate: none !important;
   }
 
   .pointer-sheen::before {

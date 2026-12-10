@@ -104,7 +104,11 @@ export function ParallaxLayer({
 
       return () => mm.revert()
     },
-    { scope: localRef, dependencies: [zeroAt, maxPx, speed, mouseDepthPx] },
+    {
+      scope: localRef,
+      dependencies: [zeroAt, maxPx, speed, mouseDepthPx],
+      revertOnUpdate: true,
+    },
   )
 
   return (

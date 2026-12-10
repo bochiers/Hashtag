@@ -61,7 +61,7 @@ export function AnimatedPrice({
 
       return () => mm.revert()
     },
-    { scope: textRef, dependencies: [value] },
+    { scope: textRef, dependencies: [value], revertOnUpdate: true },
   )
 
   return (

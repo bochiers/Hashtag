@@ -60,24 +60,26 @@ export function OfflineMethodSection() {
             },
           )
 
-          const bentoCards = gsap.utils.toArray<HTMLElement>('.bento-card', sectionEl)
+          // Hanya kartu yang belum melewati garis start (top 90%) yang diberi posisi awal,
+          // supaya kartu di atas fold tidak melompat. Posisi awal 0.92/y20 tetap terbaca (zero invisible trap).
+          const revealLine = window.innerHeight * 0.9
+          const bentoCards = gsap.utils
+            .toArray<HTMLElement>('.bento-card', sectionEl)
+            .filter((card) => card.getBoundingClientRect().top > revealLine)
           if (bentoCards.length > 0) {
+            gsap.set(bentoCards, { opacity: 0.92, y: 20 })
             ScrollTrigger.batch(bentoCards, {
               start: 'top 90%',
               once: true,
               onEnter: (batch) => {
-                gsap.fromTo(
-                  batch,
-                  { opacity: 0.92, y: 20 },
-                  {
-                    opacity: 1,
-                    y: 0,
-                    stagger: 0.08,
-                    duration: 0.55,
-                    clearProps: 'transform,opacity',
-                    overwrite: 'auto',
-                  },
-                )
+                gsap.to(batch, {
+                  opacity: 1,
+                  y: 0,
+                  stagger: 0.08,
+                  duration: 0.55,
+                  clearProps: 'transform,opacity',
+                  overwrite: 'auto',
+                })
               },
             })
           }

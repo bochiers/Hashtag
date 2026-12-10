@@ -69,7 +69,7 @@ export function MagneticButton({
 
       return () => mm.revert()
     },
-    { scope: wrapRef, dependencies: [cap] },
+    { scope: wrapRef, dependencies: [cap], revertOnUpdate: true },
   )
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
