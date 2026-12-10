@@ -139,6 +139,19 @@
     will-change: transform;
   }
 
+  .gsap-progress-bar {
+    transform-origin: left center;
+    will-change: transform;
+  }
+
+  .gsap-ruled-line {
+    display: block;
+    height: 1px;
+    width: 100%;
+    background-color: var(--color-border);
+    transform-origin: left center;
+  }
+
   .pointer-sheen {
     position: relative;
   }
@@ -173,6 +186,19 @@
     .calm-hover-elevate:hover {
       box-shadow: var(--shadow-elevated);
     }
+
+    .module-row-hover {
+      transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out);
+    }
+
+    .module-row-hover:hover {
+      transform: translateX(4px);
+      border-color: rgba(27, 77, 62, 0.35);
+    }
+
+    .module-row-hover:hover .gsap-ruled-line {
+      background-color: rgba(27, 77, 62, 0.35);
+    }
   }
 }
 
@@ -190,7 +216,9 @@
   }
 
   .pressable:active,
-  .parallax-layer {
+  .parallax-layer,
+  .gsap-ruled-line,
+  .module-row-hover:hover {
     transform: none !important;
   }
 

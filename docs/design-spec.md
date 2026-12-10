@@ -366,7 +366,52 @@ Aturan durasi Emil Kowalski: interaksi UI rutin (`button`, `pill`, `price tick`,
 
 ---
 
-## 8. Visual Asset Slots (Local Compressed Photography)
+## 8. GSAP Choreography & Card/Module Motion Spec (`gsap` 3.15.1 + `@gsap/react` 2.1.2)
+
+Bagian ini melengkapi Section 7 sebagai kontrak arsitektur untuk migrasi koreografi motion dari dual/manual hook ke **GSAP 3.15.1 + ScrollTrigger + `useGSAP()`**, tetap setia pada tema *Clean & Calm* HASHTAG (ring-shadow tipis, ruang bernapas luas, dan keterbacaan penuh).
+
+### 8.1 Arsitektur & Fondasi GSAP (`src/lib/gsap.ts`)
+
+1. **Single Primary Engine & Registrasi Terpusat**:
+   - Daftarkan `ScrollTrigger` dan `useGSAP` tepat satu kali di `src/lib/gsap.ts` (`gsap.registerPlugin(ScrollTrigger, useGSAP)`), lalu atur `gsap.defaults({ ease: 'power3.out', duration: 0.65 })`.
+   - Ekspor konstanta `GSAP_MEDIA_QUERIES` (`isDesktop: '(min-width: 1024px)'`, `isMobile: '(max-width: 1023px)'`, `isFinePointer: '(hover: hover) and (pointer: fine)'`, `reduceMotion: '(prefers-reduced-motion: reduce)'`) untuk `gsap.matchMedia()`.
+2. **React Scope, Cleanup & Context-Safe Callbacks**:
+   - Seluruh animasi GSAP di komponen dibungkus `useGSAP(..., { scope: containerRef })` atau `gsap.matchMedia()` di dalam `useGSAP` agar seluruh tween dan `ScrollTrigger` otomatis bersih saat unmount (jangan menumpuk `gsap.context()` di dalam `gsap.matchMedia()`).
+   - Handler event pasca-mount (`pointermove`, `pointerleave`, klik kontrol) wajib memakai `contextSafe(...)` dari `useGSAP`.
+   - Urutan pembuatan `ScrollTrigger` harus mengikuti urutan DOM dari atas ke bawah (Hero -> `#metode` -> `#paket` -> `#jadwal` -> `#faq` -> `#daftar`), atau menetapkan `refreshPriority` bila ada inisialisasi dinamis.
+3. **Sinkronisasi Layout (`ScrollTrigger.refresh()`)**:
+   - Panggil `ScrollTrigger.refresh()` (setelah frame layout stabil via `requestAnimationFrame`) setiap kali `selectedTrack` (`Holiday` | `Paket Umum` | `General Class`) atau `lang` (`id` | `en`) berubah agar koordinat trigger di section bawah selalu akurat.
+
+### 8.2 Guardrails Performa, Sticky Layout & Zero Invisible Trap
+
+1. **Zero Invisible Trap**: Elemen reveal di bawah fold DILARANG dimulai di `opacity: 0` tanpa jaminan tampil. Gunakan `gsap.fromTo(..., { opacity: 0.92, y: 18 }, { opacity: 1, y: 0, duration: 0.55, clearProps: 'transform,opacity', scrollTrigger: { start: 'top 92%', once: true } })`. Pembersihan `clearProps: 'transform,opacity'` memastikan inline transform tidak menghalangi interaksi CSS hover sesudah reveal.
+2. **GPU-Only Properties & `will-change` Hemat**: Hanya animasikan `x`, `y`, `scaleX`, `scaleY`, `rotationX`, `rotationY`, `autoAlpha`, atau `opacity`. Dilarang menganimasikan `width`, `height`, `top`, `left`, `margin`, atau `padding`. Gunakan `will-change: transform` hanya pada elemen yang terus bergerak saat scroll (`.parallax-layer`, `.gsap-progress-bar`), bukan pada seluruh kartu statis.
+3. **`overflow-clip` & `position: sticky`**: Semua `<section>` wajib tetap menggunakan `overflow-clip` (bukan `overflow-hidden`) agar sticky Live Summary Card di `#paket` dan kolom kiri `#faq` tetap berfungsi mulus.
+4. **Reduced Motion & Touch**: Saat `reduceMotion` aktif pada `gsap.matchMedia()`, nonaktifkan seluruh scrub parallax, tilt, magnetic pull, dan line-drawing scrub (`duration: 0` atau skip registrasi `ScrollTrigger`). Pada layar sentuh (`!isFinePointer`), nonaktifkan pointer tilt, magnetic pull, dan `.pointer-sheen`, serta pangkas jarak scrub parallax menjadi `0.5x`.
+5. **Transisi UI Ringan yang Boleh Tetap Statis/CSS/Motion**: Accordion FAQ (`AnimatePresence` height reveal) atau indikator pill switcher (`layoutId` spring) boleh tetap ringkas selama tidak ada dua engine yang menganimasikan node DOM dan properti yang sama secara bersamaan.
+
+### 8.3 Koreografi GSAP per Section, Cards & 7 Modul Kurikulum
+
+| Target & File | Mekanisme GSAP | Parameter & Batas Clean & Calm |
+|---|---|---|
+| **Global Scroll Progress** (`ScrollProgressBar.tsx`) | `gsap.to(barRef, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: document.documentElement, start: 'top top', end: 'bottom bottom', scrub: 0.15 } })` | Gunakan `.gsap-progress-bar` (`transform-origin: left center; will-change: transform;`), tinggi `2px`, disembunyikan saat `reduceMotion`. |
+| **Hero Entrance & Parallax** (`HeroSection.tsx`) | `gsap.timeline()` saat mount (scoped `useGSAP`) + `ScrollTrigger` (`scrub: 0.5`, `zeroAt: 'start'`) | Urutan mount: headline -> subtext -> dual CTA -> visual classroom (`<0.12` stagger). Saat scroll, foto classroom `y: 0 -> -24` berlawanan dengan frame `#1B4D3E` di belakangnya (`y: 0 -> +16`). |
+| **Hero Stage Tilt & CTA Magnet** (`PointerTiltCard.tsx`, `MagneticButton.tsx`) | `gsap.quickTo()` (fine-pointer desktop only, bukan `reduceMotion`) | `PointerTiltCard`: `quickTo` `rotationX` / `rotationY` maks `+-3.2 deg` (`duration: 0.35, ease: 'power3.out'`). `MagneticButton`: `quickTo` `x` / `y` maks `8px`, `overwrite: 'auto'`, kembali ke `0` saat `pointerleave`. |
+| **Bento Cards `#metode`** (`OfflineMethodSection.tsx`) | `ScrollTrigger.batch()` / staggered `fromTo` + scrub parallax foto | 4 bento card masuk `y: 20 -> 0, opacity: 0.92 -> 1`, `stagger: 0.08`, `start: 'top 90%'`, `once: true`, `clearProps: 'transform,opacity'`. Foto diskusi: scrub `y: -14 -> +14, scale: 1.07 -> 1.01, ease: 'none'`. Hover desktop tetap tenang via `.calm-hover-elevate` + `.pointer-sheen`. |
+| **7 Modul Kurikulum (`01`-`07`)** (`OfflineMethodSection.tsx`) | `gsap.timeline({ scrollTrigger: { trigger: listRef, start: 'top 86%', once: true } })` | Tiap baris modul (`01 Vocabulary` s.d. `07 Finger Method`) masuk berurutan `x: -14 -> 0, opacity: 0.92 -> 1, stagger: 0.06, clearProps: 'transform,opacity'`. Garis pemisah `.gsap-ruled-line` menggambar `scaleX: 0 -> 1` (`transformOrigin: 'left center'`, `stagger: 0.05`, `clearProps: 'transform'`). Hover desktop memakai `.module-row-hover` (`translateX(4px)` + aksen border tenang). Zero text parallax. |
+| **Kalkulator & Kartu Harga `#paket`** (`PricingWorkbenchSection.tsx`, `AnimatedPrice.tsx`) | `useGSAP(..., { scope: sectionRef, dependencies: [selectedTrack] })` + `gsap.to` numeric counter | Saat tab `Holiday` / `Paket Umum` / `General Class` berganti, panel kiri & kartu opsi settle ringan (`y: 12 -> 0, opacity: 0.92 -> 1, stagger: 0.05, duration: 0.32, clearProps: 'transform,opacity'`) lalu panggil `ScrollTrigger.refresh()`. `AnimatedPrice` melakukan interpolasi angka (`{ val: targetPrice }`, `duration: 0.35`, `ease: 'power2.out'`) dalam `tabular-nums` tanpa flicker. |
+| **Alur & 5 Slot Jadwal `#jadwal`** (`ScheduleFlowSection.tsx`) | `ScrollTrigger` timeline line draw (`scrub: 0.4`) + staggered grid reveal + foto parallax | Garis konektor horizontal (`lg:`) menggambar `scaleX: 0 -> 1, ease: 'none'`. 4 langkah (`01`-`04`) dan 5 kartu slot jam (`07:30 - 09:00` s.d. `18:30 - 20:00`, termasuk `15:00 - 16:30 Khusus Kelas SD`) masuk `y: 14 -> 0, opacity: 0.92 -> 1, stagger: 0.07, clearProps: 'transform,opacity'`. Foto ruang kelas scrub `y: -16 -> +16, ease: 'none'`. |
+| **FAQ `#faq` & Booking `#daftar`** (`FaqSection.tsx`, `BookingSection.tsx`) | Scrub parallax lembut pada foto/frame + `MagneticButton` submit | Foto FAQ `y: -12 -> +12` (`scrub: 0.5`); frame di belakang Selected Package Banner `#daftar` bergerak `y: -10 -> +10` (`scrub: 0.5`). Form input dan success panel tidak diberi animasi scroll yang menghambat pengisian. |
+
+### 8.4 Utility CSS Ringan di `src/index.css`
+
+- `.gsap-progress-bar`: `transform-origin: left center; will-change: transform;` untuk satu-satunya bar progres scroll global.
+- `.gsap-ruled-line`: `display: block; height: 1px; width: 100%; background-color: var(--color-border); transform-origin: left center;` untuk animasi garis pemisah `scaleX: 0 -> 1` pada 7 modul kurikulum tanpa `will-change` permanen.
+- `.module-row-hover`: aktif hanya pada `@media (hover: hover) and (pointer: fine)` untuk memberi geser halus `translateX(4px)` dan aksen hairline `rgba(27, 77, 62, 0.35)` setelah `clearProps: 'transform'` dijalankan; dinonaktifkan otomatis oleh `@media (prefers-reduced-motion: reduce)`.
+
+---
+
+## 9. Visual Asset Slots (Local Compressed Photography)
 
 Seluruh slot menggunakan foto lokal terkompresi `.webp` di `public/images/` (total ~271KB) dengan `object-cover`, `decoding="async"` (`fetchPriority="high"` untuk hero), dan dimensi `width`/`height` eksplisit untuk menjaga CLS `0`:
 
@@ -391,7 +436,7 @@ Catatan keras gambar: Dilarang menaruh pill/label/tag di atas foto, dan dilarang
 
 ---
 
-## 9. Pre-Flight Checklist untuk Implementasi & Audit
+## 10. Pre-Flight Checklist untuk Implementasi & Audit
 
 Sebelum setiap fase atau motion round dinyatakan selesai, `uiux`, `fullstack`, dan `lead` memverifikasi:
 1. Nol karakter em-dash (`U+2014`) dan en-dash (`U+2013`) di seluruh `src/` dan `docs/design-spec.md`.
@@ -399,4 +444,4 @@ Sebelum setiap fase atau motion round dinyatakan selesai, `uiux`, `fullstack`, d
 3. Tidak ada 2 CTA dengan intent sama yang memakai label berbeda (`Daftar Trial Offline` konsisten di Navbar dan Hero; `Pilih Paket Ini`, `Lihat Silabus`, `Hitung Biaya Paket`, dan `Simpan Pengajuan Trial` memiliki intent masing-masing dan seluruhnya muat 1 baris di desktop).
 4. Semua label form berada di atas input, kontras tombol & form >= 4.5:1.
 5. Language Switcher: berada di kanan Navbar sebelum CTA (desktop) dan sebelum tombol menu (mobile), tidak masuk drawer, kontras aktif dan tidak aktif >= 4.5:1, `aria-pressed` + `lang` + `aria-label` per opsi, `document.documentElement.lang` ikut berubah, Navbar tetap 1 baris `h-16` di 320px, 768px, 1024px, dan 1440px untuk ID maupun EN, CTA ID dan EN tidak wrap.
-6. Motion & Parallax Verification: Hero di `scrollY=0` tepat `0px` (`zeroAt: 'start'`), `scrollWidth === innerWidth` (`overflow-clip` tanpa patah sticky), elemen bawah fold tidak terjebak di `opacity: 0`, reduced motion membersihkan seluruh transformasi, serta `npx tsc -b`, `pnpm lint`, dan `pnpm build` hijau dengan 0 error.
+6. GSAP & Parallax Verification: `useGSAP()` scoped dengan `gsap.matchMedia()` tanpa leak saat unmount, `ScrollTrigger.refresh()` berjalan saat `selectedTrack` atau `lang` berubah, pointer tilt & magnetic memakai `gsap.quickTo()` khusus fine-pointer, Hero di `scrollY=0` tepat `0px` (`zeroAt: 'start'`), `scrollWidth === innerWidth` (`overflow-clip` tanpa patah sticky), elemen bawah fold tidak terjebak di `opacity: 0`, reduced motion membersihkan seluruh transformasi, serta `npx tsc -b`, `pnpm lint`, dan `pnpm build` hijau dengan 0 error.
