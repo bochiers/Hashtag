@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 
 import { FloatingWhatsAppButton, ScrollProgressBar } from '@/components/motion'
@@ -22,6 +22,7 @@ import {
 } from '@/data/courses'
 import { getSiteContent } from '@/data/siteContent'
 import { useBookingForm } from '@/hooks/useBookingForm'
+import { ScrollTrigger, refreshScrollTriggersSoon } from '@/lib/gsap'
 import { calculatePackageBreakdown, isPricedPackageId } from '@/lib/pricing'
 import type {
   GeneralClassProgramId,
@@ -51,6 +52,23 @@ function HashtagLandingPage() {
   const [participants, setParticipants] = useState<number>(1)
   const [topicsDrawerOpen, setTopicsDrawerOpen] = useState(false)
   const [hasAppliedFromCalculator, setHasAppliedFromCalculator] = useState(false)
+
+  useEffect(() => {
+    const cancel = refreshScrollTriggersSoon()
+    return cancel
+  }, [lang])
+
+  useEffect(() => {
+    let active = true
+    document.fonts?.ready.then(() => {
+      if (active) {
+        ScrollTrigger.refresh()
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const resolveProgramSummary = useCallback(
     (programId: ProgramOptionId, count: number) => {

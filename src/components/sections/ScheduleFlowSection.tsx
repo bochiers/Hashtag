@@ -1,38 +1,145 @@
 import { useRef } from 'react'
-import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react'
 import { Clock, MapPin, WhatsappLogo } from '@phosphor-icons/react'
 
-import { ParallaxLayer } from '@/components/motion'
 import { Badge } from '@/components/ui'
 import { WhatsAppText } from '@/components/ui/WhatsAppText'
 import { useLanguage } from '@/context/language-store'
 import { getGeneralStudySlots } from '@/data/courses'
 import { getSiteContent } from '@/data/siteContent'
+import { GSAP_MEDIA_QUERIES, gsap, useGSAP } from '@/lib/gsap'
 import { buildWhatsAppUrl } from '@/lib/pricing'
 import { cn } from '@/lib/utils'
-
-const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
 export function ScheduleFlowSection() {
   const { lang } = useLanguage()
   const { scheduleFlow } = getSiteContent(lang)
   const studySlots = getGeneralStudySlots(lang)
-  const reduceMotion = useReducedMotion()
 
+  const sectionRef = useRef<HTMLElement>(null)
   const timelineRef = useRef<HTMLDivElement>(null)
+  const slotsGridRef = useRef<HTMLDivElement>(null)
   const photoFrameRef = useRef<HTMLDivElement>(null)
 
-  // Garis konektor tergambar progresif mengikuti scroll timeline (transform-only).
-  const { scrollYProgress: timelineProgress } = useScroll({
-    target: timelineRef,
-    offset: ['start 85%', 'end 55%'],
-  })
-  const lineProgress = useSpring(timelineProgress, {
-    stiffness: 120,
-    damping: 18,
-    mass: 0.8,
-    restDelta: 0.001,
-  })
+  useGSAP(
+    () => {
+      const sectionEl = sectionRef.current
+      if (!sectionEl) return
+
+      const mm = gsap.matchMedia()
+
+      mm.add(
+        {
+          isDesktop: GSAP_MEDIA_QUERIES.isDesktop,
+          always: GSAP_MEDIA_QUERIES.always,
+          reduceMotion: GSAP_MEDIA_QUERIES.reduceMotion,
+        },
+        (context) => {
+          const { isDesktop, reduceMotion } = context.conditions ?? {}
+
+          if (reduceMotion) {
+            gsap.set(
+              '[data-schedule-line-x], [data-schedule-line-y], [data-schedule-step], [data-schedule-slot], [data-schedule-photo]',
+              { clearProps: 'transform,opacity' },
+            )
+            return
+          }
+
+          if (timelineRef.current) {
+            gsap.fromTo(
+              '[data-schedule-line-x]',
+              { scaleX: 0 },
+              {
+                scaleX: 1,
+                transformOrigin: 'left center',
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: timelineRef.current,
+                  start: 'top 85%',
+                  end: 'bottom 55%',
+                  scrub: 0.4,
+                  invalidateOnRefresh: true,
+                },
+              },
+            )
+
+            gsap.fromTo(
+              '[data-schedule-line-y]',
+              { scaleY: 0 },
+              {
+                scaleY: 1,
+                transformOrigin: 'top center',
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: timelineRef.current,
+                  start: 'top 85%',
+                  end: 'bottom 55%',
+                  scrub: 0.4,
+                  invalidateOnRefresh: true,
+                },
+              },
+            )
+
+            gsap.fromTo(
+              '[data-schedule-step]',
+              { y: 14, opacity: 0.92 },
+              {
+                y: 0,
+                opacity: 1,
+                stagger: 0.07,
+                duration: 0.45,
+                clearProps: 'transform,opacity',
+                scrollTrigger: {
+                  trigger: timelineRef.current,
+                  start: 'top 88%',
+                  once: true,
+                },
+              },
+            )
+          }
+
+          if (slotsGridRef.current) {
+            gsap.fromTo(
+              '[data-schedule-slot]',
+              { y: 14, opacity: 0.92 },
+              {
+                y: 0,
+                opacity: 1,
+                stagger: 0.07,
+                duration: 0.45,
+                clearProps: 'transform,opacity',
+                scrollTrigger: {
+                  trigger: slotsGridRef.current,
+                  start: 'top 90%',
+                  once: true,
+                },
+              },
+            )
+          }
+
+          if (photoFrameRef.current) {
+            gsap.fromTo(
+              '[data-schedule-photo]',
+              { y: isDesktop ? -16 : -8 },
+              {
+                y: isDesktop ? 16 : 8,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: photoFrameRef.current,
+                  start: 'top bottom',
+                  end: 'bottom top',
+                  scrub: 0.5,
+                  invalidateOnRefresh: true,
+                },
+              },
+            )
+          }
+        },
+      )
+
+      return () => mm.revert()
+    },
+    { scope: sectionRef },
+  )
 
   const whatsappDirectUrl = buildWhatsAppUrl(
     lang === 'en'
@@ -42,6 +149,7 @@ export function ScheduleFlowSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="jadwal"
       aria-labelledby="jadwal-heading"
       className="relative overflow-clip py-16 md:py-24 border-t border-[var(--color-border)]"
@@ -62,34 +170,21 @@ export function ScheduleFlowSection() {
             aria-hidden="true"
             className="hidden md:block absolute top-5 left-6 right-6 h-px bg-[var(--color-border)]"
           >
-            <motion.div
-              style={{ scaleX: reduceMotion ? 1 : lineProgress, transformOrigin: '0% 50%' }}
-              className="h-full w-full bg-[var(--color-accent)]/60"
-            />
+            <div data-schedule-line-x className="h-full w-full bg-[var(--color-accent)]/60" />
           </div>
           {/* Mobile: garis vertikal (scaleY) di belakang nomor langkah. */}
           <div
             aria-hidden="true"
             className="md:hidden absolute top-5 bottom-5 left-5 w-px bg-[var(--color-border)]"
           >
-            <motion.div
-              style={{ scaleY: reduceMotion ? 1 : lineProgress, transformOrigin: '50% 0%' }}
-              className="h-full w-full bg-[var(--color-accent)]/60"
-            />
+            <div data-schedule-line-y className="h-full w-full bg-[var(--color-accent)]/60" />
           </div>
 
           <ol className="grid grid-cols-1 gap-6 md:grid-cols-4">
-            {scheduleFlow.steps.map((item, idx) => (
-              <motion.li
+            {scheduleFlow.steps.map((item) => (
+              <li
                 key={item.step}
-                initial={reduceMotion ? false : { opacity: 0.92, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.05 }}
-                transition={{
-                  duration: reduceMotion ? 0 : 0.4,
-                  delay: reduceMotion ? 0 : Math.min(idx, 3) * 0.04,
-                  ease: EASE_OUT,
-                }}
+                data-schedule-step
                 className="relative space-y-3 pl-14 md:pl-0"
               >
                 <span className="absolute left-0 top-0 md:relative z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-accent)]/25 bg-[var(--color-accent-soft)] font-mono text-sm font-semibold text-[var(--color-accent)]">
@@ -101,7 +196,7 @@ export function ScheduleFlowSection() {
                 <p className="text-sm leading-relaxed text-[var(--color-muted)]">
                   <WhatsAppText text={item.description} />
                 </p>
-              </motion.li>
+              </li>
             ))}
           </ol>
         </div>
@@ -117,10 +212,11 @@ export function ScheduleFlowSection() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
+          <div ref={slotsGridRef} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
             {studySlots.map((slot, index) => (
               <div
                 key={slot.value}
+                data-schedule-slot
                 className={cn(
                   'rounded-xl border p-4 sm:p-5 space-y-2.5 shadow-[var(--shadow-calm)]',
                   index < 3 ? 'lg:col-span-2' : 'lg:col-span-3',
@@ -154,7 +250,7 @@ export function ScheduleFlowSection() {
             ref={photoFrameRef}
             className="relative overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] md:col-span-7"
           >
-            <ParallaxLayer targetRef={photoFrameRef} zeroAt="center" maxPx={18} speed={-1}>
+            <div data-schedule-photo className="parallax-layer">
               <img
                 src={scheduleFlow.image.src}
                 width={scheduleFlow.image.width}
@@ -163,7 +259,7 @@ export function ScheduleFlowSection() {
                 decoding="async"
                 className="aspect-[16/9] md:aspect-[12/5] w-full scale-[1.12] object-cover"
               />
-            </ParallaxLayer>
+            </div>
           </div>
 
           <div className="space-y-4 md:col-span-5 md:px-2">

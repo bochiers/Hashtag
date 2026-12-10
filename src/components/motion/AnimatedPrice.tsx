@@ -1,6 +1,6 @@
-import { useEffect } from 'react'
-import { motion, animate, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
+import { useEffect, useRef } from 'react'
 
+import { GSAP_MEDIA_QUERIES, gsap, useGSAP } from '@/lib/gsap'
 import { formatRupiah } from '@/lib/pricing'
 import { cn } from '@/lib/utils'
 
@@ -15,29 +15,58 @@ export function AnimatedPrice({
   formatter = formatRupiah,
   className,
 }: AnimatedPriceProps) {
-  const reduceMotion = useReducedMotion()
-  const motionNumber = useMotionValue(value)
-  const formatted = useTransform(motionNumber, (latest) => formatter(Math.round(latest)))
+  const textRef = useRef<HTMLSpanElement>(null)
+  const counterRef = useRef<{ val: number }>({ val: value })
+  const formatterRef = useRef(formatter)
 
   useEffect(() => {
-    if (reduceMotion) {
-      motionNumber.set(value)
-      return
-    }
+    formatterRef.current = formatter
+  }, [formatter])
 
-    const controls = animate(motionNumber, value, {
-      duration: 0.28,
-      ease: [0.23, 1, 0.32, 1],
-    })
+  useGSAP(
+    () => {
+      const el = textRef.current
+      if (!el) return
 
-    return () => {
-      controls.stop()
-    }
-  }, [motionNumber, reduceMotion, value])
+      const mm = gsap.matchMedia()
 
-  if (reduceMotion) {
-    return <span className={cn('tabular-nums', className)}>{formatter(value)}</span>
-  }
+      mm.add(
+        {
+          always: GSAP_MEDIA_QUERIES.always,
+          reduceMotion: GSAP_MEDIA_QUERIES.reduceMotion,
+        },
+        (context) => {
+          const { reduceMotion } = context.conditions ?? {}
 
-  return <motion.span className={cn('tabular-nums', className)}>{formatted}</motion.span>
+          if (reduceMotion) {
+            counterRef.current.val = value
+            el.textContent = formatterRef.current(value)
+            return
+          }
+
+          gsap.to(counterRef.current, {
+            val: value,
+            duration: 0.35,
+            ease: 'power2.out',
+            overwrite: 'auto',
+            onUpdate: () => {
+              el.textContent = formatterRef.current(Math.round(counterRef.current.val))
+            },
+            onComplete: () => {
+              el.textContent = formatterRef.current(value)
+            },
+          })
+        },
+      )
+
+      return () => mm.revert()
+    },
+    { scope: textRef, dependencies: [value] },
+  )
+
+  return (
+    <span ref={textRef} className={cn('tabular-nums', className)}>
+      {formatter(value)}
+    </span>
+  )
 }

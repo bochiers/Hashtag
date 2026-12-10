@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { CaretDown } from '@phosphor-icons/react'
 
@@ -6,6 +6,7 @@ import { ParallaxLayer } from '@/components/motion'
 import { WhatsAppText } from '@/components/ui/WhatsAppText'
 import { useLanguage } from '@/context/language-store'
 import { getSiteContent } from '@/data/siteContent'
+import { refreshScrollTriggersSoon } from '@/lib/gsap'
 import { cn } from '@/lib/utils'
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
@@ -20,6 +21,13 @@ export function FaqSection() {
   const toggleItem = (id: string) => {
     setOpenId((prev) => (prev === id ? null : id))
   }
+
+  useEffect(() => {
+    const timerId = window.setTimeout(() => {
+      refreshScrollTriggersSoon()
+    }, 240)
+    return () => window.clearTimeout(timerId)
+  }, [openId])
 
   return (
     <section

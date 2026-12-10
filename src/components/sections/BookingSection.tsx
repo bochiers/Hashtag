@@ -155,7 +155,7 @@ export function BookingSection({ booking, hasAppliedFromCalculator }: BookingSec
               <ParallaxLayer
                 targetRef={bannerWrapRef}
                 zeroAt="center"
-                maxPx={14}
+                maxPx={10}
                 speed={1}
                 className="pointer-events-none absolute inset-0 translate-x-2.5 translate-y-2.5"
               >

@@ -1,71 +1,108 @@
-import { type PointerEvent as ReactPointerEvent, type ReactNode, useEffect } from 'react'
-import { motion, useMotionValue, useSpring } from 'motion/react'
+import { type PointerEvent as ReactPointerEvent, type ReactNode, useRef } from 'react'
 
-import { useFinePointer } from '@/hooks/useFinePointer'
+import { GSAP_MEDIA_QUERIES, gsap, useGSAP } from '@/lib/gsap'
 import { cn } from '@/lib/utils'
 
 export interface PointerTiltCardProps {
   children: ReactNode
   className?: string
-  /** Batas sudut rotasi maksimum (derajat), default 3.5 deg agar tetap tenang. */
+  /** Batas sudut rotasi maksimum (derajat), default 3.2 deg agar tetap Clean & Calm. */
   maxTiltDeg?: number
 }
 
-/** Tilt 3D halus (perspective 1100, origin center bottom), hanya pada fine pointer. */
+/** Tilt 3D halus berbasis gsap.quickTo (perspective 1100, origin center bottom), fine-pointer only. */
 export function PointerTiltCard({
   children,
   className,
-  maxTiltDeg = 3.5,
+  maxTiltDeg = 3.2,
 }: PointerTiltCardProps) {
-  const enabled = useFinePointer()
+  const cardRef = useRef<HTMLDivElement>(null)
+  const quickTiltRef = useRef<{
+    rotateX: gsap.QuickToFunc
+    rotateY: gsap.QuickToFunc
+  } | null>(null)
 
-  const rawRotateX = useMotionValue(0)
-  const rawRotateY = useMotionValue(0)
+  useGSAP(
+    () => {
+      const cardEl = cardRef.current
+      if (!cardEl) return
 
-  const rotateX = useSpring(rawRotateX, { stiffness: 130, damping: 18 })
-  const rotateY = useSpring(rawRotateY, { stiffness: 130, damping: 18 })
+      const mm = gsap.matchMedia()
 
-  useEffect(() => {
-    if (!enabled) {
-      rawRotateX.set(0)
-      rawRotateY.set(0)
-    }
-  }, [enabled, rawRotateX, rawRotateY])
+      mm.add(
+        {
+          isFinePointer: GSAP_MEDIA_QUERIES.isFinePointer,
+          always: GSAP_MEDIA_QUERIES.always,
+          reduceMotion: GSAP_MEDIA_QUERIES.reduceMotion,
+        },
+        (context) => {
+          const { isFinePointer, reduceMotion } = context.conditions ?? {}
+
+          if (!isFinePointer || reduceMotion) {
+            quickTiltRef.current = null
+            gsap.set(cardEl, { clearProps: 'transform,transformPerspective,transformOrigin' })
+            return
+          }
+
+          gsap.set(cardEl, {
+            transformPerspective: 1100,
+            transformOrigin: '50% 100%',
+            rotationX: 0,
+            rotationY: 0,
+          })
+
+          quickTiltRef.current = {
+            rotateX: gsap.quickTo(cardEl, 'rotationX', {
+              duration: 0.35,
+              ease: 'power3.out',
+              overwrite: 'auto',
+            }),
+            rotateY: gsap.quickTo(cardEl, 'rotationY', {
+              duration: 0.35,
+              ease: 'power3.out',
+              overwrite: 'auto',
+            }),
+          }
+
+          return () => {
+            quickTiltRef.current = null
+          }
+        },
+      )
+
+      return () => mm.revert()
+    },
+    { scope: cardRef },
+  )
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!enabled) return
+    const tilt = quickTiltRef.current
+    if (!tilt) return
     const rect = event.currentTarget.getBoundingClientRect()
     if (rect.width === 0 || rect.height === 0) return
 
     const nx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - 0.5) * 2))
     const ny = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - 0.5) * 2))
 
-    rawRotateX.set(-ny * maxTiltDeg)
-    rawRotateY.set(nx * maxTiltDeg)
+    tilt.rotateX(-ny * maxTiltDeg)
+    tilt.rotateY(nx * maxTiltDeg)
   }
 
   const handlePointerLeave = () => {
-    rawRotateX.set(0)
-    rawRotateY.set(0)
+    const tilt = quickTiltRef.current
+    if (!tilt) return
+    tilt.rotateX(0)
+    tilt.rotateY(0)
   }
 
   return (
-    <motion.div
-      onPointerMove={enabled ? handlePointerMove : undefined}
-      onPointerLeave={enabled ? handlePointerLeave : undefined}
-      style={
-        enabled
-          ? {
-              transformPerspective: 1100,
-              transformOrigin: '50% 100%',
-              rotateX,
-              rotateY,
-            }
-          : undefined
-      }
-      className={cn(enabled && 'will-change-transform', className)}
+    <div
+      ref={cardRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className={cn('parallax-layer', className)}
     >
       {children}
-    </motion.div>
+    </div>
   )
 }

@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import {
   ArrowRight,
@@ -22,6 +23,7 @@ import {
 } from '@/data/courses'
 import { getSiteContent } from '@/data/siteContent'
 import { usePointerSheen } from '@/hooks/usePointerSheen'
+import { GSAP_MEDIA_QUERIES, gsap, refreshScrollTriggersSoon, useGSAP } from '@/lib/gsap'
 import {
   MAX_PARTICIPANTS,
   MIN_PARTICIPANTS,
@@ -92,6 +94,68 @@ export function PricingWorkbenchSection({
   const studySlots = getGeneralStudySlots(lang)
   const reduceMotion = useReducedMotion()
   const sheen = usePointerSheen()
+  const sectionRef = useRef<HTMLElement>(null)
+
+  useGSAP(
+    () => {
+      const sectionEl = sectionRef.current
+      if (!sectionEl) return
+
+      const mm = gsap.matchMedia()
+
+      mm.add(
+        {
+          always: GSAP_MEDIA_QUERIES.always,
+          reduceMotion: GSAP_MEDIA_QUERIES.reduceMotion,
+        },
+        (context) => {
+          const { reduceMotion: isReduced } = context.conditions ?? {}
+
+          if (isReduced) {
+            gsap.set('[data-track-panel], [data-pricing-option]', {
+              clearProps: 'transform,opacity',
+            })
+            return
+          }
+
+          gsap.fromTo(
+            '[data-track-panel]',
+            { opacity: 0.92, y: 12 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.32,
+              clearProps: 'transform,opacity',
+            },
+          )
+
+          const optionCards = gsap.utils.toArray<HTMLElement>('[data-pricing-option]', sectionEl)
+          if (optionCards.length > 0) {
+            gsap.fromTo(
+              optionCards,
+              { opacity: 0.92, y: 12 },
+              {
+                opacity: 1,
+                y: 0,
+                stagger: 0.05,
+                duration: 0.32,
+                clearProps: 'transform,opacity',
+                overwrite: 'auto',
+              },
+            )
+          }
+        },
+      )
+
+      const cancelRefresh = refreshScrollTriggersSoon()
+
+      return () => {
+        cancelRefresh()
+        mm.revert()
+      }
+    },
+    { scope: sectionRef, dependencies: [selectedTrack], revertOnUpdate: true },
+  )
 
   const safeParticipants = clampParticipants(participants)
   const participantText = formatParticipantCount(safeParticipants, lang)
@@ -214,6 +278,7 @@ export function PricingWorkbenchSection({
 
   return (
     <section
+      ref={sectionRef}
       id="paket"
       aria-labelledby="paket-heading"
       className="relative overflow-clip py-16 md:py-24 border-t border-[var(--color-border)]"
@@ -288,7 +353,7 @@ export function PricingWorkbenchSection({
 
             {selectedTrack === 'holiday' ? (
               /* KATEGORI 1: Program Holiday (1 Minggu 400k, 2 Minggu 750k, 3 Minggu Konsultasi Admin) */
-              <>
+              <div data-track-panel className="space-y-7">
                 <div className="space-y-3">
                   <p className="text-sm font-semibold text-[var(--color-ink)]">
                     {pricingSection.packageStepLabel}
@@ -302,6 +367,7 @@ export function PricingWorkbenchSection({
                       return (
                         <button
                           key={pkg.id}
+                          data-pricing-option
                           type="button"
                           aria-pressed={isActive}
                           onClick={() => onSelectHolidayOption(pkg.id)}
@@ -365,6 +431,7 @@ export function PricingWorkbenchSection({
 
                     {/* Holiday 3 Minggu -> Konsultasi Admin */}
                     <button
+                      data-pricing-option
                       type="button"
                       aria-pressed={selectedHolidayOptionId === 'holiday-3w'}
                       onClick={() => onSelectHolidayOption('holiday-3w')}
@@ -441,10 +508,10 @@ export function PricingWorkbenchSection({
                 </div>
 
                 {renderParticipantStepper()}
-              </>
+              </div>
             ) : selectedTrack === 'general-package' ? (
               /* KATEGORI 2: Program Paket Umum (1/2/3 Bulan + 2-Column Inquiry Strip Speaking Class & Speaking for Job) */
-              <>
+              <div data-track-panel className="space-y-7">
                 <div className="space-y-3">
                   <p className="text-sm font-semibold text-[var(--color-ink)]">
                     {pricingSection.packageStepLabel}
@@ -458,6 +525,7 @@ export function PricingWorkbenchSection({
                       return (
                         <button
                           key={pkg.id}
+                          data-pricing-option
                           type="button"
                           aria-pressed={isActive}
                           onClick={() => onSelectGeneralPackage(pkg.id)}
@@ -550,6 +618,7 @@ export function PricingWorkbenchSection({
                       return (
                         <button
                           key={item.id}
+                          data-pricing-option
                           type="button"
                           aria-pressed={isSelected}
                           onClick={() =>
@@ -597,10 +666,10 @@ export function PricingWorkbenchSection({
                 </div>
 
                 {renderParticipantStepper()}
-              </>
+              </div>
             ) : (
               /* KATEGORI 3: General Class - Pare, Kediri (Tanpa Kost): 7 Program + 5 Slot Jam */
-              <>
+              <div data-track-panel className="space-y-7">
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="text-sm font-semibold text-[var(--color-ink)]">
@@ -621,6 +690,7 @@ export function PricingWorkbenchSection({
                       return (
                         <div
                           key={prog.id}
+                          data-pricing-option
                           className={cn(
                             'flex flex-col justify-between rounded-xl border transition-colors duration-150',
                             prog.fullSpan && 'sm:col-span-2',
@@ -736,7 +806,7 @@ export function PricingWorkbenchSection({
                 </div>
 
                 {renderParticipantStepper()}
-              </>
+              </div>
             )}
           </div>
 

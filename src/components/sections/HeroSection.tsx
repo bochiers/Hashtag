@@ -1,20 +1,105 @@
 import { useRef } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, Calculator } from '@phosphor-icons/react'
 
-import { MagneticButton, ParallaxLayer, PointerTiltCard } from '@/components/motion'
+import { MagneticButton, PointerTiltCard } from '@/components/motion'
 import { buttonVariants } from '@/components/ui'
 import { useLanguage } from '@/context/language-store'
 import { getSiteContent } from '@/data/siteContent'
+import { GSAP_MEDIA_QUERIES, gsap, useGSAP } from '@/lib/gsap'
 import { cn } from '@/lib/utils'
-
-const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
 export function HeroSection() {
   const { lang } = useLanguage()
   const { hero } = getSiteContent(lang)
-  const reduceMotion = useReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
+
+  useGSAP(
+    () => {
+      const sectionEl = sectionRef.current
+      if (!sectionEl) return
+
+      const mm = gsap.matchMedia()
+
+      mm.add(
+        {
+          isDesktop: GSAP_MEDIA_QUERIES.isDesktop,
+          always: GSAP_MEDIA_QUERIES.always,
+          reduceMotion: GSAP_MEDIA_QUERIES.reduceMotion,
+        },
+        (context) => {
+          const { isDesktop, reduceMotion } = context.conditions ?? {}
+
+          if (reduceMotion) {
+            gsap.set(
+              '[data-hero-title], [data-hero-subtext], [data-hero-actions], [data-hero-visual], [data-hero-photo], [data-hero-frame]',
+              { clearProps: 'transform,opacity' },
+            )
+            return
+          }
+
+          const tl = gsap.timeline()
+          tl.fromTo(
+            '[data-hero-title]',
+            { opacity: 0.92, y: 18 },
+            { opacity: 1, y: 0, duration: 0.55, clearProps: 'transform,opacity' },
+          )
+            .fromTo(
+              '[data-hero-subtext]',
+              { opacity: 0.92, y: 14 },
+              { opacity: 1, y: 0, duration: 0.5, clearProps: 'transform,opacity' },
+              '-=0.38',
+            )
+            .fromTo(
+              '[data-hero-actions]',
+              { opacity: 0.92, y: 14 },
+              { opacity: 1, y: 0, duration: 0.45, clearProps: 'transform,opacity' },
+              '-=0.34',
+            )
+            .fromTo(
+              '[data-hero-visual]',
+              { opacity: 0.92, y: 18 },
+              { opacity: 1, y: 0, duration: 0.55, clearProps: 'transform,opacity' },
+              '<0.12',
+            )
+
+          gsap.fromTo(
+            '[data-hero-photo]',
+            { y: 0 },
+            {
+              y: isDesktop ? -24 : -12,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: sectionEl,
+                start: 'top top',
+                end: 'bottom top',
+                scrub: 0.5,
+                invalidateOnRefresh: true,
+              },
+            },
+          )
+
+          gsap.fromTo(
+            '[data-hero-frame]',
+            { y: 0 },
+            {
+              y: isDesktop ? 16 : 8,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: sectionEl,
+                start: 'top top',
+                end: 'bottom top',
+                scrub: 0.5,
+                invalidateOnRefresh: true,
+              },
+            },
+          )
+        },
+      )
+
+      return () => mm.revert()
+    },
+    { scope: sectionRef },
+  )
 
   return (
     <section
@@ -24,25 +109,24 @@ export function HeroSection() {
     >
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Copy: zero text parallax, hanya entry reveal sekali saat load. */}
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.45, ease: EASE_OUT }}
-            className="lg:col-span-6 space-y-6"
-          >
+          {/* Copy: zero text parallax, hanya timeline reveal sekali saat load. */}
+          <div className="lg:col-span-6 space-y-6">
             <h1
               id="hero-heading"
+              data-hero-title
               className="text-4xl font-semibold tracking-[-0.025em] leading-[1.12] text-[var(--color-ink)] sm:text-5xl lg:text-[2.5rem] xl:text-[2.75rem]"
             >
               {hero.headline}
             </h1>
 
-            <p className="max-w-[52ch] text-base leading-relaxed text-[var(--color-muted)] sm:text-lg">
+            <p
+              data-hero-subtext
+              className="max-w-[52ch] text-base leading-relaxed text-[var(--color-muted)] sm:text-lg"
+            >
               {hero.subtext}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div data-hero-actions className="flex flex-wrap items-center gap-3 pt-1">
               <MagneticButton>
                 <a
                   href="#daftar"
@@ -67,26 +151,13 @@ export function HeroSection() {
                 <span>{hero.secondaryCta}</span>
               </a>
             </div>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: reduceMotion ? 0 : 0.5,
-              delay: reduceMotion ? 0 : 0.08,
-              ease: EASE_OUT,
-            }}
-            className="relative lg:col-span-6"
-          >
-            {/* Frame aksen arsitektural (non-bulat) di belakang foto, bergerak berlawanan arah. */}
-            <ParallaxLayer
-              targetRef={sectionRef}
-              zeroAt="start"
-              maxPx={18}
-              speed={1}
-              mouseDepthPx={-6}
-              className="pointer-events-none absolute inset-0 translate-x-3 translate-y-3 sm:translate-x-5 sm:translate-y-5"
+          <div data-hero-visual className="relative lg:col-span-6">
+            {/* Frame aksen arsitektural (non-bulat) di belakang foto, bergeser berlawanan arah saat scroll. */}
+            <div
+              data-hero-frame
+              className="parallax-layer pointer-events-none absolute inset-0 translate-x-3 translate-y-3 sm:translate-x-5 sm:translate-y-5"
             >
               <div
                 aria-hidden="true"
@@ -95,17 +166,10 @@ export function HeroSection() {
                 <div className="absolute top-4 right-4 h-10 w-10 border-t border-r border-[var(--color-accent)]/35" />
                 <div className="absolute bottom-4 left-4 h-10 w-10 border-b border-l border-[var(--color-accent)]/35" />
               </div>
-            </ParallaxLayer>
+            </div>
 
-            <ParallaxLayer
-              targetRef={sectionRef}
-              zeroAt="start"
-              maxPx={14}
-              speed={-1}
-              mouseDepthPx={4}
-              className="relative"
-            >
-              <PointerTiltCard maxTiltDeg={3.5}>
+            <div data-hero-photo className="parallax-layer relative">
+              <PointerTiltCard maxTiltDeg={3.2}>
                 <div className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-elevated)]">
                   <img
                     src={hero.image.src}
@@ -119,8 +183,8 @@ export function HeroSection() {
                   />
                 </div>
               </PointerTiltCard>
-            </ParallaxLayer>
-          </motion.div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

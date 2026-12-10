@@ -1,43 +1,184 @@
 import { useRef } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
 import { ChatsCircle, Notebook } from '@phosphor-icons/react'
 
-import { ParallaxLayer } from '@/components/motion'
 import { useLanguage } from '@/context/language-store'
 import { getCoreTopics } from '@/data/courses'
 import { getSiteContent } from '@/data/siteContent'
 import { usePointerSheen } from '@/hooks/usePointerSheen'
+import { GSAP_MEDIA_QUERIES, ScrollTrigger, gsap, useGSAP } from '@/lib/gsap'
 import { cn } from '@/lib/utils'
-
-const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
 export function OfflineMethodSection() {
   const { lang } = useLanguage()
   const { offlineMethod } = getSiteContent(lang)
   const coreTopics = getCoreTopics(lang)
-  const reduceMotion = useReducedMotion()
   const sheen = usePointerSheen()
+
+  const sectionRef = useRef<HTMLElement>(null)
   const photoFrameRef = useRef<HTMLDivElement>(null)
   const metricsCardRef = useRef<HTMLDivElement>(null)
+  const curriculumListRef = useRef<HTMLOListElement>(null)
   const [firstItem, secondItem, thirdItem, fourthItem] = offlineMethod.items
 
-  const reveal = (delay = 0) => ({
-    initial: reduceMotion ? false : { opacity: 0.92, y: 18 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, amount: 0.05 },
-    transition: { duration: reduceMotion ? 0 : 0.45, delay: reduceMotion ? 0 : delay, ease: EASE_OUT },
-  })
+  useGSAP(
+    () => {
+      const sectionEl = sectionRef.current
+      if (!sectionEl) return
+
+      const mm = gsap.matchMedia()
+
+      mm.add(
+        {
+          isDesktop: GSAP_MEDIA_QUERIES.isDesktop,
+          always: GSAP_MEDIA_QUERIES.always,
+          reduceMotion: GSAP_MEDIA_QUERIES.reduceMotion,
+        },
+        (context) => {
+          const { isDesktop, reduceMotion } = context.conditions ?? {}
+
+          if (reduceMotion) {
+            gsap.set(
+              '[data-method-header], .bento-card, [data-method-photo], [data-method-metrics], .curriculum-row, .gsap-ruled-line',
+              { clearProps: 'transform,opacity' },
+            )
+            return
+          }
+
+          gsap.fromTo(
+            '[data-method-header]',
+            { opacity: 0.92, y: 16 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.5,
+              clearProps: 'transform,opacity',
+              scrollTrigger: {
+                trigger: sectionEl,
+                start: 'top 90%',
+                once: true,
+              },
+            },
+          )
+
+          const bentoCards = gsap.utils.toArray<HTMLElement>('.bento-card', sectionEl)
+          if (bentoCards.length > 0) {
+            ScrollTrigger.batch(bentoCards, {
+              start: 'top 90%',
+              once: true,
+              onEnter: (batch) => {
+                gsap.fromTo(
+                  batch,
+                  { opacity: 0.92, y: 20 },
+                  {
+                    opacity: 1,
+                    y: 0,
+                    stagger: 0.08,
+                    duration: 0.55,
+                    clearProps: 'transform,opacity',
+                    overwrite: 'auto',
+                  },
+                )
+              },
+            })
+          }
+
+          if (photoFrameRef.current) {
+            gsap.fromTo(
+              '[data-method-photo]',
+              { y: isDesktop ? -14 : -7, scale: 1.07 },
+              {
+                y: isDesktop ? 14 : 7,
+                scale: 1.01,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: photoFrameRef.current,
+                  start: 'top bottom',
+                  end: 'bottom top',
+                  scrub: 0.5,
+                  invalidateOnRefresh: true,
+                },
+              },
+            )
+          }
+
+          if (metricsCardRef.current) {
+            gsap.fromTo(
+              '[data-method-metrics]',
+              { y: isDesktop ? -8 : -4 },
+              {
+                y: isDesktop ? 8 : 4,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: metricsCardRef.current,
+                  start: 'top bottom',
+                  end: 'bottom top',
+                  scrub: 0.5,
+                  invalidateOnRefresh: true,
+                },
+              },
+            )
+          }
+
+          if (curriculumListRef.current) {
+            const rows = gsap.utils.toArray<HTMLElement>('.curriculum-row', curriculumListRef.current)
+            const lines = gsap.utils.toArray<HTMLElement>('.gsap-ruled-line', curriculumListRef.current)
+
+            const tl = gsap.timeline({
+              scrollTrigger: {
+                trigger: curriculumListRef.current,
+                start: 'top 86%',
+                once: true,
+              },
+            })
+
+            if (rows.length > 0) {
+              tl.fromTo(
+                rows,
+                { x: -14, opacity: 0.92 },
+                {
+                  x: 0,
+                  opacity: 1,
+                  stagger: 0.06,
+                  duration: 0.45,
+                  clearProps: 'transform,opacity',
+                },
+              )
+            }
+
+            if (lines.length > 0) {
+              tl.fromTo(
+                lines,
+                { scaleX: 0 },
+                {
+                  scaleX: 1,
+                  transformOrigin: 'left center',
+                  stagger: 0.05,
+                  duration: 0.45,
+                  clearProps: 'transform',
+                },
+                '<0.08',
+              )
+            }
+          }
+        },
+      )
+
+      return () => mm.revert()
+    },
+    { scope: sectionRef },
+  )
 
   const cardSheen = sheen.enabled ? 'pointer-sheen calm-hover-elevate' : undefined
 
   return (
     <section
+      ref={sectionRef}
       id="metode"
       aria-labelledby="metode-heading"
       className="relative overflow-clip py-16 md:py-24 border-t border-[var(--color-border)]"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-        <motion.header {...reveal()} className="space-y-4 max-w-[65ch]">
+        <header data-method-header className="space-y-4 max-w-[65ch]">
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--color-accent)]">
             {offlineMethod.eyebrow}
           </p>
@@ -50,14 +191,13 @@ export function OfflineMethodSection() {
           <p className="text-base leading-relaxed text-[var(--color-muted)]">
             {offlineMethod.intro}
           </p>
-        </motion.header>
+        </header>
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
-          <motion.article
-            {...reveal()}
+          <article
             onPointerMove={sheen.onPointerMove}
             className={cn(
-              'md:col-span-7 flex flex-col justify-between gap-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:p-7',
+              'bento-card md:col-span-7 flex flex-col justify-between gap-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:p-7',
               cardSheen,
             )}
           >
@@ -73,34 +213,30 @@ export function OfflineMethodSection() {
               ref={photoFrameRef}
               className="relative overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)]"
             >
-              <ParallaxLayer targetRef={photoFrameRef} zeroAt="center" maxPx={16} speed={-1}>
+              <div data-method-photo className="parallax-layer">
                 <img
                   src={offlineMethod.image.src}
                   width={offlineMethod.image.width}
                   height={offlineMethod.image.height}
                   alt={offlineMethod.image.alt}
                   decoding="async"
-                  className="aspect-[5/3] w-full scale-[1.08] object-cover"
+                  className="aspect-[5/3] w-full object-cover"
                 />
-              </ParallaxLayer>
+              </div>
             </div>
-          </motion.article>
+          </article>
 
-          <motion.article
-            {...reveal(0.05)}
+          <article
             onPointerMove={sheen.onPointerMove}
             className={cn(
-              'md:col-span-5 flex flex-col justify-start gap-6 rounded-xl border border-[var(--color-accent)]/15 bg-[var(--color-accent-soft)] p-6 md:p-7',
+              'bento-card md:col-span-5 flex flex-col justify-start gap-6 rounded-xl border border-[var(--color-accent)]/15 bg-[var(--color-accent-soft)] p-6 md:p-7',
               cardSheen,
             )}
           >
             <div ref={metricsCardRef}>
-              <ParallaxLayer
-                targetRef={metricsCardRef}
-                zeroAt="center"
-                maxPx={12}
-                speed={1}
-                className="relative flex flex-wrap items-baseline gap-x-6 gap-y-2 border-b border-[var(--color-accent)]/15 pb-5"
+              <div
+                data-method-metrics
+                className="parallax-layer relative flex flex-wrap items-baseline gap-x-6 gap-y-2 border-b border-[var(--color-accent)]/15 pb-5"
               >
                 <div>
                   <p className="font-mono text-xl font-medium tabular-nums text-[var(--color-accent)] sm:text-2xl">
@@ -118,7 +254,7 @@ export function OfflineMethodSection() {
                     {offlineMethod.metrics.durationLabel}
                   </p>
                 </div>
-              </ParallaxLayer>
+              </div>
             </div>
 
             <div className="relative space-y-2.5">
@@ -129,13 +265,12 @@ export function OfflineMethodSection() {
                 {secondItem.description}
               </p>
             </div>
-          </motion.article>
+          </article>
 
-          <motion.article
-            {...reveal()}
+          <article
             onPointerMove={sheen.onPointerMove}
             className={cn(
-              'md:col-span-5 flex flex-col justify-between gap-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-6 md:p-7',
+              'bento-card md:col-span-5 flex flex-col justify-between gap-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-6 md:p-7',
               cardSheen,
             )}
           >
@@ -151,13 +286,12 @@ export function OfflineMethodSection() {
                 {thirdItem.description}
               </p>
             </div>
-          </motion.article>
+          </article>
 
-          <motion.article
-            {...reveal(0.05)}
+          <article
             onPointerMove={sheen.onPointerMove}
             className={cn(
-              'md:col-span-7 flex flex-col justify-between gap-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:p-7 sm:flex-row sm:items-center',
+              'bento-card md:col-span-7 flex flex-col justify-between gap-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:p-7 sm:flex-row sm:items-center',
               cardSheen,
             )}
           >
@@ -173,10 +307,10 @@ export function OfflineMethodSection() {
                 {fourthItem.description}
               </p>
             </div>
-          </motion.article>
+          </article>
         </div>
 
-        {/* 12-Column Ruled Curriculum Index (Section 5.8B): 0 card clutter, zero text parallax. */}
+        {/* 12-Column Ruled Curriculum Index (Section 5.8B & Section 8.3): zero text parallax. */}
         <div className="border-t border-[var(--color-border)] pt-10 mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
           <div className="lg:col-span-4 space-y-2.5">
             <h3 className="text-xl font-semibold leading-snug tracking-[-0.015em] text-[var(--color-ink)]">
@@ -187,12 +321,12 @@ export function OfflineMethodSection() {
             </p>
           </div>
 
-          <ol className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8">
+          <ol ref={curriculumListRef} className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8">
             {coreTopics.map((topic, idx) => (
               <li
                 key={topic.number}
                 className={cn(
-                  'border-b border-[var(--color-border)] py-3.5 space-y-1',
+                  'curriculum-row module-row-hover relative pt-3.5 space-y-1',
                   idx === coreTopics.length - 1 && 'sm:col-span-2',
                 )}
               >
@@ -204,9 +338,10 @@ export function OfflineMethodSection() {
                     {topic.name}
                   </span>
                 </div>
-                <p className="pl-8 text-xs leading-relaxed text-[var(--color-muted)]">
+                <p className="pl-8 pb-3 text-xs leading-relaxed text-[var(--color-muted)]">
                   {topic.description}
                 </p>
+                <span aria-hidden="true" className="gsap-ruled-line" />
               </li>
             ))}
           </ol>

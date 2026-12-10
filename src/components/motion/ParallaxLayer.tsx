@@ -1,9 +1,9 @@
 import { type ReactNode, type RefObject, useRef } from 'react'
-import { motion, useTransform } from 'motion/react'
 
-import { type ParallaxZeroAt, useParallax } from '@/hooks/useParallax'
-import { usePointerMotion } from '@/hooks/usePointerMotion'
+import { GSAP_MEDIA_QUERIES, gsap, useGSAP } from '@/lib/gsap'
 import { cn } from '@/lib/utils'
+
+export type ParallaxZeroAt = 'start' | 'center'
 
 export interface ParallaxLayerProps {
   children: ReactNode
@@ -13,7 +13,7 @@ export interface ParallaxLayerProps {
   zeroAt?: ParallaxZeroAt
   maxPx?: number
   speed?: number
-  /** Pergeseran halus mengikuti kursor (px), hanya aktif di hover:hover + pointer:fine. */
+  /** Pergeseran horizontal halus mengikuti kursor (px), hanya aktif di hover:hover + pointer:fine. */
   mouseDepthPx?: number
 }
 
@@ -27,32 +27,89 @@ export function ParallaxLayer({
   mouseDepthPx = 0,
 }: ParallaxLayerProps) {
   const localRef = useRef<HTMLDivElement>(null)
-  const effectiveTarget = targetRef ?? localRef
 
-  const scrollY = useParallax(effectiveTarget, { zeroAt, maxPx, speed })
-  const pointer = usePointerMotion()
+  useGSAP(
+    (_context, contextSafe) => {
+      const layerEl = localRef.current
+      const triggerEl = targetRef?.current ?? layerEl
+      if (!layerEl || !triggerEl) return
 
-  const pointerX = useTransform(pointer.x, (val) =>
-    pointer.enabled && mouseDepthPx !== 0 ? val * mouseDepthPx : 0,
+      const mm = gsap.matchMedia()
+
+      mm.add(
+        {
+          isDesktop: GSAP_MEDIA_QUERIES.isDesktop,
+          isFinePointer: GSAP_MEDIA_QUERIES.isFinePointer,
+          always: GSAP_MEDIA_QUERIES.always,
+          reduceMotion: GSAP_MEDIA_QUERIES.reduceMotion,
+        },
+        (context) => {
+          const { isDesktop, isFinePointer, reduceMotion } = context.conditions ?? {}
+
+          if (reduceMotion) {
+            gsap.set(layerEl, { clearProps: 'transform' })
+            return
+          }
+
+          const distance = maxPx * (isDesktop ? 1 : 0.5)
+          const fromY = zeroAt === 'start' ? 0 : -speed * distance
+          const toY = speed * distance
+
+          gsap.fromTo(
+            layerEl,
+            { y: fromY },
+            {
+              y: toY,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: triggerEl,
+                start: zeroAt === 'start' ? 'top top' : 'top bottom',
+                end: 'bottom top',
+                scrub: 0.5,
+                invalidateOnRefresh: true,
+              },
+            },
+          )
+
+          if (isFinePointer && mouseDepthPx !== 0) {
+            const xTo = gsap.quickTo(layerEl, 'x', {
+              duration: 0.45,
+              ease: 'power3.out',
+              overwrite: 'auto',
+            })
+
+            const wrapSafe = contextSafe ?? ((fn: (event: PointerEvent) => void) => fn)
+
+            const onPointerMove = wrapSafe((event: PointerEvent) => {
+              const nx = (event.clientX / window.innerWidth - 0.5) * 2
+              xTo(nx * mouseDepthPx)
+            })
+
+            const onPointerLeave = () => {
+              xTo(0)
+            }
+
+            window.addEventListener('pointermove', onPointerMove, { passive: true })
+            document.addEventListener('mouseleave', onPointerLeave, { passive: true })
+
+            return () => {
+              window.removeEventListener('pointermove', onPointerMove)
+              document.removeEventListener('mouseleave', onPointerLeave)
+            }
+          }
+
+          return undefined
+        },
+      )
+
+      return () => mm.revert()
+    },
+    { scope: localRef, dependencies: [zeroAt, maxPx, speed, mouseDepthPx] },
   )
-  const pointerY = useTransform(pointer.y, (val) =>
-    pointer.enabled && mouseDepthPx !== 0 ? val * mouseDepthPx : 0,
-  )
-
-  const combinedY = useTransform([scrollY, pointerY], ([sy, py]) => {
-    return (typeof sy === 'number' ? sy : 0) + (typeof py === 'number' ? py : 0)
-  })
 
   return (
-    <motion.div
-      ref={localRef}
-      style={{
-        x: pointerX,
-        y: combinedY,
-      }}
-      className={cn('will-change-transform', className)}
-    >
+    <div ref={localRef} className={cn('parallax-layer', className)}>
       {children}
-    </motion.div>
+    </div>
   )
 }

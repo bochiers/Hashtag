@@ -1,7 +1,6 @@
-import { type PointerEvent as ReactPointerEvent, type ReactNode, useEffect } from 'react'
-import { motion, useMotionValue, useSpring } from 'motion/react'
+import { type PointerEvent as ReactPointerEvent, type ReactNode, useRef } from 'react'
 
-import { useFinePointer } from '@/hooks/useFinePointer'
+import { GSAP_MEDIA_QUERIES, gsap, useGSAP } from '@/lib/gsap'
 import { cn } from '@/lib/utils'
 
 export interface MagneticButtonProps {
@@ -13,52 +12,92 @@ export interface MagneticButtonProps {
   strength?: number
 }
 
-/** Tarikan magnet halus ke arah kursor, hanya pada fine pointer dan non reduced-motion. */
+/** Tarikan magnet halus berbasis gsap.quickTo, hanya pada fine pointer dan non reduced-motion. */
 export function MagneticButton({
   children,
   className,
   maxOffsetPx = 8,
   strength = 0.28,
 }: MagneticButtonProps) {
-  const enabled = useFinePointer()
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const quickMoveRef = useRef<{
+    x: gsap.QuickToFunc
+    y: gsap.QuickToFunc
+  } | null>(null)
   const cap = Math.min(8, Math.max(0, maxOffsetPx))
 
-  const rawX = useMotionValue(0)
-  const rawY = useMotionValue(0)
+  useGSAP(
+    () => {
+      const wrapEl = wrapRef.current
+      if (!wrapEl) return
 
-  const x = useSpring(rawX, { stiffness: 320, damping: 24, mass: 0.25 })
-  const y = useSpring(rawY, { stiffness: 320, damping: 24, mass: 0.25 })
+      const mm = gsap.matchMedia()
 
-  useEffect(() => {
-    if (!enabled) {
-      rawX.set(0)
-      rawY.set(0)
-    }
-  }, [enabled, rawX, rawY])
+      mm.add(
+        {
+          isFinePointer: GSAP_MEDIA_QUERIES.isFinePointer,
+          always: GSAP_MEDIA_QUERIES.always,
+          reduceMotion: GSAP_MEDIA_QUERIES.reduceMotion,
+        },
+        (context) => {
+          const { isFinePointer, reduceMotion } = context.conditions ?? {}
+
+          if (!isFinePointer || reduceMotion || cap === 0) {
+            quickMoveRef.current = null
+            gsap.set(wrapEl, { clearProps: 'transform' })
+            return
+          }
+
+          quickMoveRef.current = {
+            x: gsap.quickTo(wrapEl, 'x', {
+              duration: 0.28,
+              ease: 'power3.out',
+              overwrite: 'auto',
+            }),
+            y: gsap.quickTo(wrapEl, 'y', {
+              duration: 0.28,
+              ease: 'power3.out',
+              overwrite: 'auto',
+            }),
+          }
+
+          return () => {
+            quickMoveRef.current = null
+          }
+        },
+      )
+
+      return () => mm.revert()
+    },
+    { scope: wrapRef, dependencies: [cap] },
+  )
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!enabled || cap === 0) return
+    const move = quickMoveRef.current
+    if (!move || cap === 0) return
     const rect = event.currentTarget.getBoundingClientRect()
     const dx = event.clientX - (rect.left + rect.width / 2)
     const dy = event.clientY - (rect.top + rect.height / 2)
 
-    rawX.set(Math.max(-cap, Math.min(cap, dx * strength)))
-    rawY.set(Math.max(-cap, Math.min(cap, dy * strength)))
+    move.x(Math.max(-cap, Math.min(cap, dx * strength)))
+    move.y(Math.max(-cap, Math.min(cap, dy * strength)))
   }
 
   const handlePointerLeave = () => {
-    rawX.set(0)
-    rawY.set(0)
+    const move = quickMoveRef.current
+    if (!move) return
+    move.x(0)
+    move.y(0)
   }
 
   return (
-    <motion.div
-      onPointerMove={enabled ? handlePointerMove : undefined}
-      onPointerLeave={enabled ? handlePointerLeave : undefined}
-      style={enabled ? { x, y } : undefined}
-      className={cn('inline-flex', enabled && 'will-change-transform', className)}
+    <div
+      ref={wrapRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className={cn('inline-flex', className)}
     >
       {children}
-    </motion.div>
+    </div>
   )
 }
