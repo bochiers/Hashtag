@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
   Check,
   CheckCircle,
@@ -29,6 +28,7 @@ import {
 import { getSiteContent } from '@/data/siteContent'
 import type { useBookingForm } from '@/hooks/useBookingForm'
 import { usePointerSheen } from '@/hooks/usePointerSheen'
+import { GSAP_MEDIA_QUERIES, gsap, useGSAP } from '@/lib/gsap'
 import {
   MAX_PARTICIPANTS,
   MIN_PARTICIPANTS,
@@ -44,8 +44,6 @@ import type {
   StudySlotId,
 } from '@/types/course'
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const
-
 export interface BookingSectionProps {
   booking: ReturnType<typeof useBookingForm>
   hasAppliedFromCalculator: boolean
@@ -59,10 +57,51 @@ export function BookingSection({ booking, hasAppliedFromCalculator }: BookingSec
   const generalPrograms = getGeneralClassPrograms(lang)
   const studySlotOptions = getBookingStudySlotOptions(lang)
 
-  const reduceMotion = useReducedMotion()
   const sheen = usePointerSheen()
   const bannerWrapRef = useRef<HTMLDivElement>(null)
+  const viewRef = useRef<HTMLDivElement>(null)
   const [copied, setCopied] = useState(false)
+
+  const view: 'form' | 'success' =
+    booking.isSuccess && booking.submittedPayload ? 'success' : 'form'
+
+  // Crossfade halus saat berpindah form <-> success, tanpa layout shift.
+  useGSAP(
+    () => {
+      const el = viewRef.current
+      if (!el) return
+
+      const mm = gsap.matchMedia()
+      mm.add(
+        {
+          always: GSAP_MEDIA_QUERIES.always,
+          reduceMotion: GSAP_MEDIA_QUERIES.reduceMotion,
+        },
+        (context) => {
+          const { reduceMotion } = context.conditions ?? {}
+
+          if (reduceMotion) {
+            gsap.set(el, { autoAlpha: 1, clearProps: 'transform' })
+            return
+          }
+
+          gsap.fromTo(
+            el,
+            { autoAlpha: 0, scale: 0.97 },
+            {
+              autoAlpha: 1,
+              scale: 1,
+              duration: 0.22,
+              ease: 'power3.out',
+              clearProps: 'transform',
+            },
+          )
+        },
+      )
+      return () => mm.revert()
+    },
+    { scope: viewRef, dependencies: [view] },
+  )
 
   const selectedPriced = isPricedPackageId(booking.values.programId)
     ? pricedPackages.find((item) => item.id === booking.values.programId) ?? pricedPackages[0]
@@ -282,19 +321,10 @@ export function BookingSection({ booking, hasAppliedFromCalculator }: BookingSec
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:p-8 shadow-[var(--shadow-calm)]">
-              <AnimatePresence mode="wait" initial={false}>
-                {booking.isSuccess && booking.submittedPayload ? (
-                  <motion.div
-                    key="booking-success"
-                    initial={reduceMotion ? false : { opacity: 0, scale: 0.97 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={
-                      reduceMotion
-                        ? { opacity: 0, transition: { duration: 0 } }
-                        : { opacity: 0, scale: 0.97 }
-                    }
-                    transition={{ duration: reduceMotion ? 0 : 0.22, ease: EASE_OUT }}
+            <div className="overflow-clip rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:p-8 shadow-[var(--shadow-calm)]">
+              <div ref={viewRef}>
+                {view === 'success' && booking.submittedPayload ? (
+                  <div
                     className="space-y-5"
                     role="status"
                     aria-live="polite"
@@ -362,18 +392,9 @@ export function BookingSection({ booking, hasAppliedFromCalculator }: BookingSec
                         {bookingContent.resetLabel}
                       </Button>
                     </div>
-                  </motion.div>
+                  </div>
                 ) : (
-                  <motion.form
-                    key="booking-form"
-                    initial={reduceMotion ? false : { opacity: 0, scale: 0.97 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={
-                      reduceMotion
-                        ? { opacity: 0, transition: { duration: 0 } }
-                        : { opacity: 0, scale: 0.97 }
-                    }
-                    transition={{ duration: reduceMotion ? 0 : 0.22, ease: EASE_OUT }}
+                  <form
                     onSubmit={booking.handleSubmit}
                     noValidate
                     className="space-y-5"
@@ -539,9 +560,9 @@ export function BookingSection({ booking, hasAppliedFromCalculator }: BookingSec
                         </Button>
                       </MagneticButton>
                     </div>
-                  </motion.form>
+                  </form>
                 )}
-              </AnimatePresence>
+              </div>
             </div>
           </div>
         </div>

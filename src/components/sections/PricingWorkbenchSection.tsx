@@ -1,5 +1,4 @@
-import { useRef } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import { useCallback, useEffect, useRef } from 'react'
 import {
   ArrowRight,
   BookOpenText,
@@ -92,9 +91,129 @@ export function PricingWorkbenchSection({
   const inquiryPackages = getInquiryPackages(lang)
   const generalPrograms = getGeneralClassPrograms(lang)
   const studySlots = getGeneralStudySlots(lang)
-  const reduceMotion = useReducedMotion()
   const sheen = usePointerSheen()
   const sectionRef = useRef<HTMLElement>(null)
+
+  // Single measured pill per segmented control (menggantikan layoutId framer).
+  const trackRailRef = useRef<HTMLDivElement>(null)
+  const trackPillRef = useRef<HTMLSpanElement>(null)
+  const trackBtnRefs = useRef<Partial<Record<ProgramTrack, HTMLButtonElement | null>>>({})
+  const holidayGridRef = useRef<HTMLDivElement>(null)
+  const holidayPillRef = useRef<HTMLSpanElement>(null)
+  const holidayBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const monthlyGridRef = useRef<HTMLDivElement>(null)
+  const monthlyPillRef = useRef<HTMLSpanElement>(null)
+  const monthlyBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const pillsDidInitRef = useRef(false)
+  const prevTrackRef = useRef<ProgramTrack>(selectedTrack)
+
+  const placePill = useCallback(
+    (
+      container: HTMLElement | null,
+      pill: HTMLElement | null,
+      btn: HTMLElement | null | undefined,
+      instant: boolean,
+    ) => {
+      if (!container || !pill) return
+      if (!btn) {
+        gsap.set(pill, { autoAlpha: 0 })
+        return
+      }
+      const cRect = container.getBoundingClientRect()
+      const bRect = btn.getBoundingClientRect()
+      const vars = {
+        x: bRect.left - cRect.left,
+        y: bRect.top - cRect.top,
+        width: bRect.width,
+        height: bRect.height,
+        autoAlpha: 1,
+      }
+      if (instant) {
+        gsap.set(pill, vars)
+      } else {
+        gsap.to(pill, { ...vars, duration: 0.3, ease: 'power3.out' })
+      }
+    },
+    [],
+  )
+
+  // Diletakkan SEBELUM useGSAP entrance agar pengukuran rect terjadi sebelum
+  // fromTo entrance menerapkan transform y pada kartu.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add(
+        {
+          always: GSAP_MEDIA_QUERIES.always,
+          reduceMotion: GSAP_MEDIA_QUERIES.reduceMotion,
+        },
+        (context) => {
+          const { reduceMotion: isReduced } = context.conditions ?? {}
+          const trackChanged = prevTrackRef.current !== selectedTrack
+          const instantAll = Boolean(isReduced) || !pillsDidInitRef.current
+
+          placePill(
+            trackRailRef.current,
+            trackPillRef.current,
+            trackBtnRefs.current[selectedTrack],
+            instantAll,
+          )
+
+          if (selectedTrack === 'holiday') {
+            placePill(
+              holidayGridRef.current,
+              holidayPillRef.current,
+              holidayBtnRefs.current[selectedHolidayOptionId],
+              instantAll || trackChanged,
+            )
+          }
+
+          if (selectedTrack === 'general-package') {
+            placePill(
+              monthlyGridRef.current,
+              monthlyPillRef.current,
+              monthlyBtnRefs.current[selectedGeneralPackageId],
+              instantAll || trackChanged,
+            )
+          }
+
+          prevTrackRef.current = selectedTrack
+          pillsDidInitRef.current = true
+        },
+      )
+      return () => mm.revert()
+    },
+    {
+      scope: sectionRef,
+      dependencies: [selectedTrack, selectedHolidayOptionId, selectedGeneralPackageId],
+    },
+  )
+
+  // Jaga posisi pill tetap benar saat viewport berubah / ScrollTrigger.refresh().
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const onResize = () => {
+      placePill(trackRailRef.current, trackPillRef.current, trackBtnRefs.current[selectedTrack], true)
+      if (selectedTrack === 'holiday') {
+        placePill(
+          holidayGridRef.current,
+          holidayPillRef.current,
+          holidayBtnRefs.current[selectedHolidayOptionId],
+          true,
+        )
+      }
+      if (selectedTrack === 'general-package') {
+        placePill(
+          monthlyGridRef.current,
+          monthlyPillRef.current,
+          monthlyBtnRefs.current[selectedGeneralPackageId],
+          true,
+        )
+      }
+    }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [placePill, selectedTrack, selectedHolidayOptionId, selectedGeneralPackageId])
 
   useGSAP(
     () => {
@@ -191,10 +310,6 @@ export function PricingWorkbenchSection({
   const breakdown = activePricedPackage
     ? calculatePackageBreakdown(activePricedPackage.id, safeParticipants)
     : null
-
-  const springTransition = reduceMotion
-    ? { duration: 0 }
-    : { type: 'spring' as const, stiffness: 380, damping: 32 }
 
   const activeTrackMeta = pricingSection.tracks[selectedTrack]
 
@@ -305,10 +420,17 @@ export function PricingWorkbenchSection({
               </p>
 
               <div
+                ref={trackRailRef}
                 role="tablist"
                 aria-label={pricingSection.trackStepLabel}
-                className="grid grid-cols-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-1"
+                className="relative grid grid-cols-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-1"
               >
+                <span
+                  ref={trackPillRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 left-0 rounded-[10px] bg-[var(--color-accent)] shadow-[var(--shadow-calm)]"
+                  style={{ opacity: 0 }}
+                />
                 {TRACK_ORDER.map((track) => {
                   const isActive = selectedTrack === track
                   const meta = pricingSection.tracks[track]
@@ -316,12 +438,15 @@ export function PricingWorkbenchSection({
                   return (
                     <button
                       key={track}
+                      ref={(node) => {
+                        trackBtnRefs.current[track] = node
+                      }}
                       type="button"
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => onSelectTrack(track)}
                       className={cn(
-                        'relative rounded-[10px] px-1.5 py-2.5 text-center transition-colors duration-150 cursor-pointer select-none',
+                        'relative z-10 rounded-[10px] px-1.5 py-2.5 text-center transition-colors duration-150 cursor-pointer select-none',
                         'active:scale-[0.97] motion-reduce:active:scale-100',
                         'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-accent)]',
                         isActive
@@ -329,14 +454,6 @@ export function PricingWorkbenchSection({
                           : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]',
                       )}
                     >
-                      {isActive ? (
-                        <motion.span
-                          layoutId={reduceMotion ? undefined : 'program-track-pill'}
-                          transition={springTransition}
-                          aria-hidden="true"
-                          className="absolute inset-0 rounded-[10px] bg-[var(--color-accent)] shadow-[var(--shadow-calm)]"
-                        />
-                      ) : null}
                       <span className="relative z-10 block text-[11px] sm:text-sm font-semibold whitespace-nowrap truncate">
                         <span className="sm:hidden">{meta.shortLabel}</span>
                         <span className="hidden sm:inline">{meta.label}</span>
@@ -359,7 +476,13 @@ export function PricingWorkbenchSection({
                     {pricingSection.packageStepLabel}
                   </p>
 
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div ref={holidayGridRef} className="relative grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <span
+                      ref={holidayPillRef}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-0 left-0 z-10 rounded-xl bg-[var(--color-accent-soft)]/45"
+                      style={{ opacity: 0 }}
+                    />
                     {holidayPriced.map((pkg) => {
                       const isActive = selectedHolidayOptionId === pkg.id
                       const pkgBreakdown = calculatePackageBreakdown(pkg.id, 1)
@@ -367,6 +490,9 @@ export function PricingWorkbenchSection({
                       return (
                         <button
                           key={pkg.id}
+                          ref={(node) => {
+                            holidayBtnRefs.current[pkg.id] = node
+                          }}
                           data-pricing-option
                           type="button"
                           aria-pressed={isActive}
@@ -380,15 +506,6 @@ export function PricingWorkbenchSection({
                               : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border-strong)]',
                           )}
                         >
-                          {isActive ? (
-                            <motion.span
-                              layoutId={reduceMotion ? undefined : 'active-holiday-bg'}
-                              transition={springTransition}
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-0 rounded-xl bg-[var(--color-accent-soft)]/45"
-                            />
-                          ) : null}
-
                           <div className="relative z-10 flex items-start justify-between gap-2">
                             <span
                               className={cn(
@@ -431,6 +548,9 @@ export function PricingWorkbenchSection({
 
                     {/* Holiday 3 Minggu -> Konsultasi Admin */}
                     <button
+                      ref={(node) => {
+                        holidayBtnRefs.current['holiday-3w'] = node
+                      }}
                       data-pricing-option
                       type="button"
                       aria-pressed={selectedHolidayOptionId === 'holiday-3w'}
@@ -444,15 +564,6 @@ export function PricingWorkbenchSection({
                           : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border-strong)]',
                       )}
                     >
-                      {selectedHolidayOptionId === 'holiday-3w' ? (
-                        <motion.span
-                          layoutId={reduceMotion ? undefined : 'active-holiday-bg'}
-                          transition={springTransition}
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 rounded-xl bg-[var(--color-accent-soft)]/45"
-                        />
-                      ) : null}
-
                       <div className="relative z-10 flex items-start justify-between gap-2">
                         <span
                           className={cn(
@@ -517,7 +628,13 @@ export function PricingWorkbenchSection({
                     {pricingSection.packageStepLabel}
                   </p>
 
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div ref={monthlyGridRef} className="relative grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <span
+                      ref={monthlyPillRef}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-0 left-0 z-10 rounded-xl bg-[var(--color-accent-soft)]/45"
+                      style={{ opacity: 0 }}
+                    />
                     {monthlyPriced.map((pkg) => {
                       const isActive = selectedGeneralPackageId === pkg.id
                       const pkgBreakdown = calculatePackageBreakdown(pkg.id, 1)
@@ -525,6 +642,9 @@ export function PricingWorkbenchSection({
                       return (
                         <button
                           key={pkg.id}
+                          ref={(node) => {
+                            monthlyBtnRefs.current[pkg.id] = node
+                          }}
                           data-pricing-option
                           type="button"
                           aria-pressed={isActive}
@@ -538,15 +658,6 @@ export function PricingWorkbenchSection({
                               : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border-strong)]',
                           )}
                         >
-                          {isActive ? (
-                            <motion.span
-                              layoutId={reduceMotion ? undefined : 'active-monthly-bg'}
-                              transition={springTransition}
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-0 rounded-xl bg-[var(--color-accent-soft)]/45"
-                            />
-                          ) : null}
-
                           <div className="relative z-10 flex items-start justify-between gap-2">
                             <span
                               className={cn(

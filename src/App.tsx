@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { MotionConfig } from 'motion/react'
 
 import { FloatingWhatsAppButton, ScrollProgressBar } from '@/components/motion'
 import {
@@ -157,8 +156,7 @@ function HashtagLandingPage() {
   const drawerActivePrice = activePriced ? activePriced.officialPrice : null
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="min-h-[100dvh] flex flex-col bg-[var(--color-canvas)] text-[var(--color-ink)]">
+    <div className="min-h-[100dvh] flex flex-col bg-[var(--color-canvas)] text-[var(--color-ink)]">
         <a
           href="#konten-utama"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-[var(--color-accent)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--color-accent-ink)]"
@@ -215,8 +213,7 @@ function HashtagLandingPage() {
             )
           }
         />
-      </div>
-    </MotionConfig>
+    </div>
   )
 }
 

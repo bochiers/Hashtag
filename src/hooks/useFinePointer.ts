@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useReducedMotion } from 'motion/react'
+
+import { useReducedMotion } from '@/hooks/useReducedMotion'
 
 const FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)'
 

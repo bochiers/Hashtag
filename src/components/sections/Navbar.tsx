@@ -1,20 +1,52 @@
-import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
 import { Hash, List, X } from '@phosphor-icons/react'
 
 import { LangFade } from '@/components/motion'
 import { LanguageSwitcher, buttonVariants } from '@/components/ui'
 import { useLanguage } from '@/context/language-store'
 import { getSiteContent } from '@/data/siteContent'
+import { GSAP_MEDIA_QUERIES, gsap, useGSAP } from '@/lib/gsap'
 import { cn } from '@/lib/utils'
-
-const EASE_DRAWER = [0.32, 0.72, 0, 1] as const
 
 export function Navbar() {
   const { lang } = useLanguage()
   const content = getSiteContent(lang)
-  const reduceMotion = useReducedMotion()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const panelRef = useRef<HTMLDivElement>(null)
+
+  useGSAP(
+    () => {
+      const el = panelRef.current
+      if (!el) return
+
+      const mm = gsap.matchMedia()
+      mm.add(
+        {
+          always: GSAP_MEDIA_QUERIES.always,
+          reduceMotion: GSAP_MEDIA_QUERIES.reduceMotion,
+        },
+        (context) => {
+          const { reduceMotion } = context.conditions ?? {}
+
+          if (mobileOpen) {
+            if (reduceMotion) {
+              gsap.set(el, { autoAlpha: 1, y: 0 })
+              return
+            }
+            gsap.to(el, { autoAlpha: 1, y: 0, duration: 0.26, ease: 'power3.out' })
+          } else {
+            if (reduceMotion) {
+              gsap.set(el, { autoAlpha: 0, y: -8 })
+              return
+            }
+            gsap.to(el, { autoAlpha: 0, y: -6, duration: 0.2, ease: 'power2.out' })
+          }
+        },
+      )
+      return () => mm.revert()
+    },
+    { scope: panelRef, dependencies: [mobileOpen] },
+  )
 
   useEffect(() => {
     if (!mobileOpen) return
@@ -93,44 +125,37 @@ export function Navbar() {
         </div>
       </div>
 
-      <AnimatePresence initial={false}>
-        {mobileOpen ? (
-          <motion.div
-            id="mobile-nav-panel"
-            key="mobile-nav-panel"
-            initial={reduceMotion ? false : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -6 }}
-            transition={{ duration: reduceMotion ? 0 : 0.26, ease: EASE_DRAWER }}
-            className="border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-4 lg:hidden"
-          >
-            <nav aria-label={content.navbar.mobileNavAriaLabel} className="flex flex-col gap-1">
-              {content.navbar.links.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={handleLinkClick}
-                  className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface-alt)] transition-colors duration-150"
-                >
-                  {link.label}
-                </a>
-              ))}
-              <div className="pt-3 mt-2 border-t border-[var(--color-border)]">
-                <a
-                  href="#daftar"
-                  onClick={handleLinkClick}
-                  className={cn(
-                    buttonVariants({ variant: 'primary', size: 'md' }),
-                    'w-full whitespace-nowrap',
-                  )}
-                >
-                  {content.siteInfo.primaryCtaLabel}
-                </a>
-              </div>
-            </nav>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+      <div
+        ref={panelRef}
+        id="mobile-nav-panel"
+        style={{ opacity: 0, visibility: 'hidden' }}
+        className="border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-4 lg:hidden"
+      >
+        <nav aria-label={content.navbar.mobileNavAriaLabel} className="flex flex-col gap-1">
+          {content.navbar.links.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              onClick={handleLinkClick}
+              className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface-alt)] transition-colors duration-150"
+            >
+              {link.label}
+            </a>
+          ))}
+          <div className="pt-3 mt-2 border-t border-[var(--color-border)]">
+            <a
+              href="#daftar"
+              onClick={handleLinkClick}
+              className={cn(
+                buttonVariants({ variant: 'primary', size: 'md' }),
+                'w-full whitespace-nowrap',
+              )}
+            >
+              {content.siteInfo.primaryCtaLabel}
+            </a>
+          </div>
+        </nav>
+      </div>
     </header>
   )
 }
