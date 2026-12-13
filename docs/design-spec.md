@@ -8,10 +8,10 @@ Aturan keras lintas dokumen: **zero em-dash dan zero en-dash** di seluruh UI, to
 ## 1. Design Read & Dials
 
 - **Design Read**:
-  `Reading this as: offline English course company profile and dynamic pricing showcase for Indonesian students and young professionals, with a clean and calm architectural-editorial language, leaning toward Tailwind v4 CSS tokens + Plus Jakarta Sans + restrained Motion.`
+  `Reading this as: offline English course company profile and dynamic pricing showcase for Indonesian students and young professionals, with a clean and calm architectural-editorial language, leaning toward Tailwind v4 CSS tokens + Plus Jakarta Sans + restrained GSAP motion.`
 - **Dials**:
   - `DESIGN_VARIANCE: 6` (offset dan asimetris terkendali antar section; seluruh layout multi-kolom collapse ke single-column `w-full` pada viewport `< 768px`)
-  - `MOTION_INTENSITY: 5` (transisi fluid bermakna via `motion/react`: hero entrance, scroll-reveal `whileInView` sekali, `layoutId` tab/format indicator, accordion smooth, tactile `:active` scale; tanpa loop tak terbatas, tanpa `window.addEventListener('scroll')`, wajib hormati `useReducedMotion()`)
+  - `MOTION_INTENSITY: 5` (transisi fluid bermakna via `gsap` + `ScrollTrigger` + `useGSAP` sebagai engine tunggal: hero entrance timeline, scroll-reveal sekali (`scrollTrigger: { once: true }`), single measured pill untuk indikator tab/format, accordion height `0<->auto`, tactile `:active` scale; tanpa loop tak terbatas, tanpa `window.addEventListener('scroll')`, reduced-motion dihormati via `gsap.matchMedia()`)
   - `VISUAL_DENSITY: 3` (lega, ruang bernapas luas `py-16 md:py-24`, body `max-w-[65ch]`, kontras jelas tanpa clutter)
 - **Page Theme Lock**: Light mode utama (`#F6F8F6`) terkunci konsisten dari Navbar hingga Footer. Tidak ada section gelap mendadak di tengah halaman atau footer hitam pekat.
 
@@ -136,7 +136,7 @@ Switcher tidak diduplikasi di drawer (satu kontrol, satu sumber state, tanpa dua
 | Tidak aktif, hover | `--color-surface-alt` `#EDF1ED` | `--color-ink` `#141A17` | 15.47:1 |
 | Fokus keyboard | outline `2px` `--color-accent`, offset `2px` | sama | 9.04:1 terhadap canvas |
 
-Hanya warna aksen tunggal yang dipakai (Color Lock). Tanpa titik status, tanpa bendera, tanpa ikon globe tambahan. Indikator aktif memakai satu `motion.span` dengan `layoutId="lang-active-pill"` (spring `stiffness: 380, damping: 32`) di belakang teks; saat `useReducedMotion()` aktif, pindah instan tanpa spring. Label tetap terbaca tanpa warna karena `aria-pressed` dan perbedaan bobot kontras tinggi (bukan hanya warna).
+Hanya warna aksen tunggal yang dipakai (Color Lock). Tanpa titik status, tanpa bendera, tanpa ikon globe tambahan. Indikator aktif memakai **satu pill terukur** (`<span>` absolut tunggal) di belakang teks: `LanguageSwitcher` mengukur rect tombol aktif via `getBoundingClientRect()` lalu `gsap.to(pill, { x, width, autoAlpha: 1, duration: 0.3, ease: 'power3.out' })` (bukan `layoutId`, tanpa Flip plugin); saat `reduceMotion` aktif pada `gsap.matchMedia()` atau pada render pertama posisi diset instan via `gsap.set`, dan pill diukur ulang saat `resize`. Label tetap terbaca tanpa warna karena `aria-pressed` dan perbedaan bobot kontras tinggi (bukan hanya warna).
 
 **Perilaku**:
 1. Default bahasa awal: `localStorage` kunci `hashtag.lang` jika ada, jika tidak `navigator.language` yang diawali `en` menjadi `en`, selain itu `id` (audiens utama Indonesia).
@@ -190,7 +190,7 @@ Perhitungan kasus terburuk `lg` 1024px (konten 960px setelah `px-8`): 105 + 450 
      - Nama program, rentang level (`A1-B1`, dll.), ringkasan 1 kalimat, serta baseline tarif per sesi (`tabular-nums`).
      - Status aktif: border `2px solid var(--color-accent)`, latar `bg-[var(--color-accent-soft)]/55`, dan indikator checkmark halus.
      - Tombol link inline `Lihat Silabus` (menggunakan `stopPropagation` agar tidak membingungkan seleksi, atau tombol terpisah di footer kartu) untuk membuka Drawer Silabus.
-  2. **2. Format Kelas Offline**: Segmented selector 3 kolom (`grid-cols-1 sm:grid-cols-3 gap-3`) untuk `Small Group` (1.0x), `Semi-Private` (1.5x), dan `Private 1-on-1` (2.2x). Menggunakan `motion` `layoutId="active-format-bg"` saat berpindah pilihan. Jika program `custom-intensive` dipilih, opsi `Small Group` dan `Semi-Private` menjadi disabled (`opacity-45 cursor-not-allowed`) disertai catatan pendek jujur: `Program ini khusus menggunakan format Private 1-on-1.`
+  2. **2. Format Kelas Offline**: Segmented selector 3 kolom (`grid-cols-1 sm:grid-cols-3 gap-3`) untuk `Small Group` (1.0x), `Semi-Private` (1.5x), dan `Private 1-on-1` (2.2x). Indikator aktif memakai satu pill terukur per kontrol (ukur rect tombol aktif lalu `gsap.to(pill, { x, width })`, bukan `layoutId`, tanpa Flip) saat berpindah pilihan. Jika program `custom-intensive` dipilih, opsi `Small Group` dan `Semi-Private` menjadi disabled (`opacity-45 cursor-not-allowed`) disertai catatan pendek jujur: `Program ini khusus menggunakan format Private 1-on-1.`
   3. **3. Durasi Paket**: Segmented control 3 kolom (`grid-cols-3 gap-3`): `1 Bulan` (tanpa ikatan panjang), `3 Bulan` (badge `Hemat 10%`), `6 Bulan` (badge `Hemat 15%`).
   4. **4. Jumlah Pertemuan**: 2-option toggle (`grid-cols-1 sm:grid-cols-2 gap-3`): `2x / minggu` (`8 sesi/bln`) dan `3x / minggu` (`12 sesi/bln`).
 - **Panel Output Kanan (`lg:col-span-5`, `lg:sticky lg:top-24`)**:
@@ -211,7 +211,7 @@ Perhitungan kasus terburuk `lg` 1024px (konten 960px setelah `px-8`): 105 + 450 
 
 ### 5.4 Syllabus Drawer / Modal (Sub-view interaktif dari `#paket`)
 - Slide-over drawer di kanan pada desktop (`max-w-lg w-full h-full`) atau bottom/full sheet di mobile, dengan backdrop overlay `bg-[#141A17]/35 backdrop-blur-[2px]`.
-- Mengimplementasikan `Escape` key handler, close button (`X` dari `@phosphor-icons/react`), `role="dialog"`, `aria-modal="true"`, dan `AnimatePresence`.
+- Mengimplementasikan `Escape` key handler, close button (`X` dari `@phosphor-icons/react`), `role="dialog"`, `aria-modal="true"`, fokus-trap, dan body scroll lock. Pola masuk/keluar memakai **exit-then-unmount** (`Dialog.tsx`): state `isMounted` di-set saat `open` (adjust-state-during-render, bukan setState di effect), komponen tetap ter-mount selama animasi keluar, lalu unmount pada `onComplete`. Animasi `gsap`: overlay `autoAlpha` fade dan panel `x` (drawer) / `scale`+`y` (modal); saat `reduceMotion` set state akhir langsung.
 - Menampilkan: Nama program, level awal, target output belajar, daftar 3-4 blok silabus bernomor urut, serta CTA `Pilih Paket Ini` di footer drawer.
 
 ### 5.5 Section Alur Belajar & Slot Jadwal Offline (`#jadwal` - `Stepped Timeline + Schedule Matrix`)
@@ -225,7 +225,7 @@ Perhitungan kasus terburuk `lg` 1024px (konten 960px setelah `px-8`): 105 + 450 
 ### 5.6 Section FAQ (`#faq` - `Two-Column Editorial Disclosure`)
 - **Layout Family**: Sticky Sidebar + Accordion Stack (`grid-cols-1 lg:grid-cols-12 gap-10 items-start`).
 - **Kolom Kiri (`lg:col-span-4`)**: H2 `Pertanyaan yang sering ditanyakan`, subteks pendek, dan foto pendukung ruang belajar (`aspect-[4/3] rounded-2xl object-cover`, tanpa badge overlay).
-- **Kolom Kanan (`lg:col-span-8`)**: 6 item Accordion dengan divider tipis (`border-b border-[var(--color-border)]`), tombol full-width dengan icon `CaretDown` yang berotasi 180 derajat saat terbuka, serta konten jawaban menggunakan `AnimatePresence` + `motion.div` (height/opacity, fallback instan saat `useReducedMotion()` aktif).
+- **Kolom Kanan (`lg:col-span-8`)**: 6 item Accordion dengan divider tipis (`border-b border-[var(--color-border)]`), tombol full-width dengan icon `CaretDown` yang berotasi 180 derajat saat terbuka, serta panel jawaban yang **selalu ter-mount** (keep-mounted) dan dianimasikan `gsap` `height 0<->auto` + `autoAlpha` (`overflow-hidden`, `aria-*` utuh dan non-interaktif via `visibility:hidden` saat tertutup; instan saat `reduceMotion` pada `gsap.matchMedia()`).
 
 ### 5.7 Section Pendaftaran Trial Offline (`#daftar` - `Focused Conversion Band`) & Footer
 - **Layout Family**: Tinted Surface Conversion Split (`bg-[var(--color-surface-alt)] border-y border-[var(--color-border)]`) diikuti Light Footer 3 kolom.
@@ -249,7 +249,7 @@ Panduan ini mengacu pada `program.md` sebagai sumber kebenaran final agar `#pake
 #### A. Tab / Selector 3 Kategori (`Holiday` / `Paket Umum` / `General Class`) di `#paket`
 - **Track Switcher (`lg:col-span-7` bagian atas)**:
   - Gunakan 1 **Segmented Track Rail** (`grid grid-cols-3 rounded-xl bg-[var(--color-surface-alt)] p-1 border border-[var(--color-border)]`) berisi 3 kategori resmi: `Holiday`, `Paket Umum`, dan `General Class` (label pendek di `< 640px`: `Holiday`, `Paket Umum`, `General Class` agar pas 1 baris di `320px` tanpa horizontal overflow).
-  - Pakai `layoutId="program-track-pill"` (`stiffness: 380, damping: 32`) + `.pressable`, kontras teks aktif putih di atas `#1B4D3E` (`9.64:1`).
+  - Pakai satu pill terukur (`gsap.to(pill, { x, width })` atas rect tab aktif, bukan `layoutId`, tanpa Flip) + `.pressable`, kontras teks aktif putih di atas `#1B4D3E` (`9.64:1`).
 - **Struktur Konten per Kategori (Tetap Asymmetric Workbench 7:5)**:
   1. **Kategori 1: `Holiday` (Mulai pembelajaran menyesuaikan waktu libur peserta; fasilitas: Modul, Kaos, Camp)**:
      - **Duration Selector (`grid-cols-1 sm:grid-cols-3 gap-3`)**: menampilkan 3 opsi resmi yaitu `Paket 1 Minggu` (`Rp 400.000`), `Paket 2 Minggu` (`Rp 750.000`, tag `Hemat Rp 50.000`), dan `Paket 3 Minggu` (`Konsultasi Admin`, tanpa nominal karangan).
@@ -283,33 +283,37 @@ Panduan ini mengacu pada `program.md` sebagai sumber kebenaran final agar `#pake
 
 ## 6. Motion Specification (`MOTION_INTENSITY: 5`)
 
+> **Catatan engine (sejak commit `266a5c1`)**: paket `motion` (framer-motion) dilepas penuh. **GSAP 3.15.1 + ScrollTrigger + `useGSAP` adalah satu-satunya engine animasi.** Deskripsi momen di bawah tetap berlaku sebagai intent; **Section 8** memuat kontrak implementasi GSAP final (termasuk pola pengganti `AnimatePresence`, drawer, crossfade, dan measured pill).
+
 Seluruh animasi wajib:
-1. Menggunakan `motion/react` (hanya properti `transform` dan `opacity`, ditambah height reveal yang aman pada accordion).
-2. Membaca `useReducedMotion()` atau dibungkus `<MotionConfig reducedMotion="user">` di root aplikasi, ditambah fallback `@media (prefers-reduced-motion: reduce)` di `src/index.css`.
+1. Menggunakan `gsap` 3.15.1 + `ScrollTrigger` + `useGSAP` sebagai engine tunggal (hanya properti `transform`, `opacity`/`autoAlpha`, ditambah height reveal yang aman pada accordion).
+2. Menghormati reduced-motion lewat `gsap.matchMedia()` (kondisi `reduceMotion`) plus fallback `@media (prefers-reduced-motion: reduce)` di `src/index.css`; hook `useReducedMotion()` SSR-safe (`src/hooks/useReducedMotion.ts`) dipakai untuk device-gate non-GSAP (`useFinePointer`).
 3. Tidak pernah memanggil `window.addEventListener('scroll')` atau mengubah React `useState` pada setiap scroll frame.
 
 | Momen | Animasi & Parameter | Alasan Komunikatif |
 |---|---|---|
 | Hero Entrance | `opacity: 0 -> 1`, `y: 16 -> 0`, durasi `0.45s`, easing `[0.16, 1, 0.3, 1]` | Memandu fokus awal ke headline, CTA, dan visual ruang kelas |
-| Section Reveal | `whileInView={{ opacity: 1, y: 0 }}`, `viewport={{ once: true, amount: 0.2 }}` | Memberi ritme baca tenang per section tanpa berulang saat scroll balik |
-| Format & Durasi Tab | `motion.span` dengan `layoutId` spring (`stiffness: 380, damping: 32`) | Menunjukkan perpindahan parameter harga secara fisik dan jelas |
+| Section Reveal | `gsap.fromTo(el, { opacity: 0.92, y: 18 }, { opacity: 1, y: 0, scrollTrigger: { start: 'top 90%', once: true }, clearProps: 'transform,opacity' })` | Memberi ritme baca tenang per section tanpa berulang saat scroll balik |
+| Format & Durasi Tab | Satu pill terukur: `gsap.to(pill, { x, width, duration: 0.3, ease: 'power3.out' })` atas rect tombol aktif (bukan `layoutId`, tanpa Flip) | Menunjukkan perpindahan parameter harga secara fisik dan jelas |
 | Harga Output Update | Transisi halus `key` atau `opacity` ringan saat angka berubah (`duration: 0.18`) | Memberi umpan balik bahwa kalkulator menghitung ulang nilai baru |
 | Syllabus Drawer | Slide-in `x: '100%' -> 0` (desktop) / `y: 24 -> 0` (mobile), `duration: 0.28s` | Memisahkan konteks katalog ringkas dan detail kurikulum tanpa pindah halaman |
-| FAQ Accordion | `AnimatePresence` + expand/collapse `opacity` dan `height` `0.24s` | Menjaga halaman tetap ringkas sambil membuka jawaban secara nyaman |
-| Language Switch | Indikator aktif `layoutId="lang-active-pill"` spring `stiffness: 380, damping: 32`; teks halaman berganti tanpa animasi tambahan (tanpa cross-fade berat) | Umpan balik state: menunjukkan bahasa mana yang aktif tanpa menggeser layout |
+| FAQ Accordion | Panel keep-mounted, `gsap` `height 0<->auto` + `autoAlpha` `0.22s` `power3.out` | Menjaga halaman tetap ringkas sambil membuka jawaban secara nyaman |
+| Language Switch | Indikator aktif satu pill terukur `gsap.to(pill, { x, width })`; teks halaman berganti tanpa animasi tambahan (tanpa cross-fade berat) | Umpan balik state: menunjukkan bahasa mana yang aktif tanpa menggeser layout |
 | Button Tactile Push | `active:scale-[0.97] transition-transform duration-150` | Memberi respons tekan nyata pada semua CTA dan kontrol kalkulator |
 
 ---
 
 ## 7. Motion & Parallax Choreography (Motion Round)
 
-Bagian ini melengkapi baseline Section 6 dengan sistem **parallax terkendali**, **micro-interaction Emil Kowalski**, dan **elevasi ring-shadow Cal.com** tanpa mengorbankan keterbacaan maupun tema *Clean & Calm* (mengacu pada referensi Cal.com, Apple, Framer, dan `react-framer-motion-port.md`).
+> **Catatan engine (sejak commit `266a5c1`)**: seluruh mekanisme di bawah kini diimplementasikan dengan **GSAP + ScrollTrigger + `useGSAP`** (framer-motion dilepas penuh). **Section 8** adalah kontrak implementasi GSAP final; amplitudo, token, dan matriks degradasi di bawah tetap berlaku.
+
+Bagian ini melengkapi baseline Section 6 dengan sistem **parallax terkendali**, **micro-interaction Emil Kowalski**, dan **elevasi ring-shadow Cal.com** tanpa mengorbankan keterbacaan maupun tema *Clean & Calm* (mengacu pada referensi Cal.com dan Apple, serta `docs/tasks/motion-to-gsap-round.md` dan `docs/tasks/gsap-round.md`).
 
 ### 7.1 Prinsip & Hard Technical Guardrails
-1. **Engine Tunggal `motion/react` v15**: Seluruh scroll dan pointer motion digerakkan oleh `useScroll`, `useTransform`, `useSpring`, `useMotionValue`, `useReducedMotion`, `MotionConfig`, dan `AnimatePresence`. Dilarang keras memakai `window.addEventListener('scroll')` atau `useState` di setiap frame scroll atau `pointermove`.
+1. **Engine Tunggal `gsap` 3.15.1 + `@gsap/react` 2.1.2**: Seluruh scroll dan pointer motion digerakkan oleh `ScrollTrigger` (scrub & reveal), `gsap.timeline`, `gsap.quickTo` (pointer tilt/magnetic), `gsap.matchMedia` (reduced-motion & device gate), dan `useGSAP` (scope + cleanup). Dilarang keras memakai `window.addEventListener('scroll')` atau `useState` di setiap frame scroll atau `pointermove`.
 2. **GPU-Only Properties**: Hanya animasikan `transform` (`translate3d`, `scale`, `rotateX`, `rotateY`) dan `opacity` (plus `clip-path` jika dibutuhkan). Dilarang menganimasikan `top`, `left`, `width`, `height` (kecuali height accordion terkendali). Untuk hardware acceleration saat main-thread sibuk, hindari `transition: all` dan tentukan properti eksplisit (misal `transition: transform 160ms var(--ease-out)`).
 3. **Sticky Safety (`overflow-clip`)**: Wrapper section yang memakai parallax atau elemen dekoratif di tepi WAJIB menggunakan `overflow-clip`, BUKAN `overflow-hidden`, supaya `position: sticky` pada Summary Card `#paket` dan kolom kiri `#faq` tetap berfungsi.
-4. **Never `opacity: 0` Trap**: Section dan card di bawah fold tidak boleh tersembunyi permanen pada `opacity: 0` saat anchor jump atau scroll cepat. Gunakan `initial={{ opacity: 0.92, y: 18 }}` dan `viewport={{ once: true, amount: 0.05 }}`.
+4. **Never `opacity: 0` Trap**: Section dan card di bawah fold tidak boleh tersembunyi permanen pada `opacity: 0` saat anchor jump atau scroll cepat. Gunakan `gsap.fromTo(el, { opacity: 0.92, y: 18 }, { opacity: 1, y: 0, scrollTrigger: { start: 'top 92%', once: true }, clearProps: 'transform,opacity' })`.
 5. **Hero Zero-at-Start**: Layer parallax pada Hero wajib memakai `zeroAt: 'start'` agar pada `scrollY = 0` seluruh transform berada di `0px` (tidak bergeser saat halaman pertama kali dibuka).
 6. **Zero Text Parallax**: Paragraf, headline, dan list copy tidak boleh diberi scroll parallax supaya ritme baca tetap kokoh. Parallax hanya diterapkan pada foto, frame/aksen arsitektural di belakang foto, kartu metrik, dan garis progress timeline.
 7. **Footer Diam Kokoh**: Footer tidak memiliki parallax atau animasi scroll agar menutup halaman dengan stabil.
@@ -319,14 +323,14 @@ Bagian ini melengkapi baseline Section 6 dengan sistem **parallax terkendali**, 
 
 | Area / Section | Target Elemen | Primitif & Teknik | Desktop Amplitude (`>= 768px`) | Mobile (`< 768px`) & `overflow` | Catatan Kritis |
 |---|---|---|---|---|---|
-| **Global Viewport** | Root `<MotionConfig>`, Top bar `2px` | `MotionConfig reducedMotion="user"` + `<ScrollProgressBar />` (`useScroll` -> `scaleX`, `transform-origin: 0 50%`) | `scaleX: 0 -> 1`, tinggi `2px`, `--color-accent` | `scaleX: 0 -> 1` aktif; static `1` atau hidden saat reduced-motion | Fixed di atas Navbar `z-50`, `pointer-events-none`, `aria-hidden="true"` |
-| **Navbar & LanguageSwitcher** | Segmented `ID \| EN`, mobile drawer | `layoutId="lang-active-pill"` spring (`stiffness: 380, damping: 32`); `.pressable` (`scale(0.97)`); subtle `blur(1.5px)` + opacity transition (`160ms`) saat label switch | Instant feel `< 200ms` | Tetap `h-16` 1 baris di `320px+` | Tanpa perubahan lebar kontainer (`81px`) agar zero layout shift |
-| **Hero (`#hero`)** | Foto `hero-classroom.webp` + Frame aksen arsitektural belakang foto | `PointerTiltCard` (`perspective: 1100`, max `+-3.5 deg` X/Y) + `ParallaxLayer` dengan `zeroAt: 'start'` (foto `-14px`, frame belakang `+18px` berlawanan arah) | Foto `maxPx: 14`, Frame `maxPx: 18`, Tilt `<= 3.5 deg` | Half-cap (`maxPx * 0.5`), Tilt OFF, wrapper `overflow-clip` | Headline & CTA statis terhadap scroll (`zero text parallax`); `zeroAt: 'start'` wajib agar posisi load = `0px` |
-| **Metode Offline (`#metode`)** | Foto `method-discussion.webp` vs Bento Card metrik `Maks. 6 / 90 menit` | Counter-parallax (`useParallax` `zeroAt: 'center'`): foto `-16px` saat scroll turun, kartu metrik `+12px`; plus `.pointer-sheen` halus pada bento cards | Foto `maxPx: 16`, Metrik `maxPx: 12` | Half-cap (`8px` / `6px`), sheen OFF, wrapper `overflow-clip` | Copy H3 & paragraf tetap stabil; initial reveal `opacity: 0.92, y: 18` |
-| **Kalkulator & Harga (`#paket`)** | 5 Kartu Program, Pill Format/Durasi/Frekuensi, Output Harga, `SyllabusDrawer` | `.pressable` (`scale(0.97)`), `layoutId` spring pada active pill, `<AnimatedPrice />` (cross-blur-fade `160ms` `tabular-nums` tanpa layout shift), `.pointer-sheen` subtle di summary card, Drawer pakai `--ease-drawer` (`280ms`) | Subtle ring elevation `--shadow-elevated`; tanpa parallax agresif pada kolom sticky agar kontrol presisi | Stack vertikal; wrapper WAJIB `overflow-clip` | `lg:sticky top-24` pada Summary Card tidak boleh patah karena `overflow-hidden` |
-| **Alur & Jadwal (`#jadwal`)** | Garis konektor timeline 4 langkah + Foto `schedule-classroom.webp` | Garis timeline tergambar progresif (`scaleX` desktop / `scaleY` mobile via `useScroll`); staggered card reveal (`40ms` per langkah, maks 4 item); foto kelas `useParallax` (`zeroAt: 'center'`, `maxPx: 18`) | Garis `scaleX: 0 -> 1`, foto `maxPx: 18` | Garis `scaleY` atau reveal sederhana, foto `maxPx: 9`, wrapper `overflow-clip` | Stagger `<= 50ms` per step agar tidak terasa lambat; slot jadwal jam `--font-mono` tidak diparallax |
-| **FAQ (`#faq`)** | Foto `faq-workbook.webp` di sidebar sticky + 6 Accordion | Sidebar `lg:sticky top-24` dengan subtle `useParallax` (`maxPx: 12`, `zeroAt: 'center'`) di dalam frame; Accordion `height` + `opacity` (`220ms`, `--ease-out`), chevron rotate `180deg` | Foto `maxPx: 12`, Accordion `220ms` | Sidebar non-sticky di mobile (`maxPx: 6`), wrapper `overflow-clip` | Pertanyaan & jawaban FAQ tetap mudah dipindai tanpa pergeseran horizontal |
-| **Form Trial (`#daftar`)** | Frame aksen arsitektural di belakang Selected Package Banner + CTA Submit | Frame aksen `useParallax` (`maxPx: 14`, `zeroAt: 'center'`); `<MagneticButton />` pada tombol Submit (`maxPull: 8px`); transisi form -> success banner `scale(0.97) -> 1` + `opacity` (`220ms`) | Frame `maxPx: 14`, Magnetic `<= 8px` | Frame `maxPx: 7`, Magnetic OFF, wrapper `overflow-clip` | Input fields tetap statis untuk stabilitas ketik & fokus keyboard |
+| **Global Viewport** | Top bar `2px` | Tanpa wrapper engine global (reduced-motion per animasi via `gsap.matchMedia()`) + `<ScrollProgressBar />` (`ScrollTrigger` scrub -> `scaleX`, `transform-origin: left center`) | `scaleX: 0 -> 1`, tinggi `2px`, `--color-accent` | `scaleX: 0 -> 1` aktif; static `1` atau hidden saat reduced-motion | Fixed di atas Navbar `z-50`, `pointer-events-none`, `aria-hidden="true"` |
+| **Navbar & LanguageSwitcher** | Segmented `ID \| EN`, mobile drawer | Pill terukur `gsap.to(pill, { x, width })`; drawer keep-mounted (`autoAlpha` + `y` slide); `.pressable` (`scale(0.97)`); subtle `blur(1.5px)` + opacity transition (`160ms`) saat label switch | Instant feel `< 200ms` | Tetap `h-16` 1 baris di `320px+` | Tanpa perubahan lebar kontainer (`81px`) agar zero layout shift |
+| **Hero (`#hero`)** | Foto `hero-classroom.webp` + Frame aksen arsitektural belakang foto | `PointerTiltCard` (`gsap.quickTo`, `perspective: 1100`, max `+-3.2 deg` X/Y) + `ParallaxLayer` (ScrollTrigger scrub, `zeroAt: 'start'`) (foto `-14px`, frame belakang `+18px` berlawanan arah) | Foto `maxPx: 14`, Frame `maxPx: 18`, Tilt `<= 3.2 deg` | Half-cap (`maxPx * 0.5`), Tilt OFF, wrapper `overflow-clip` | Headline & CTA statis terhadap scroll (`zero text parallax`); `zeroAt: 'start'` wajib agar posisi load = `0px` |
+| **Metode Offline (`#metode`)** | Foto `method-discussion.webp` vs Bento Card metrik `Maks. 6 / 90 menit` | Counter-parallax (`ParallaxLayer`, ScrollTrigger scrub `zeroAt: 'center'`): foto `-16px` saat scroll turun, kartu metrik `+12px`; plus `.pointer-sheen` halus pada bento cards | Foto `maxPx: 16`, Metrik `maxPx: 12` | Half-cap (`8px` / `6px`), sheen OFF, wrapper `overflow-clip` | Copy H3 & paragraf tetap stabil; initial reveal `opacity: 0.92, y: 18` |
+| **Kalkulator & Harga (`#paket`)** | 5 Kartu Program, Pill Format/Durasi/Frekuensi, Output Harga, `SyllabusDrawer` | `.pressable` (`scale(0.97)`), pill terukur `gsap.to(pill, { x, width })` pada active pill, `<AnimatedPrice />` (`gsap.to` numeric counter `tabular-nums` tanpa layout shift), `.pointer-sheen` subtle di summary card, Drawer pakai `--ease-drawer` (`280ms`) | Subtle ring elevation `--shadow-elevated`; tanpa parallax agresif pada kolom sticky agar kontrol presisi | Stack vertikal; wrapper WAJIB `overflow-clip` | `lg:sticky top-24` pada Summary Card tidak boleh patah karena `overflow-hidden` |
+| **Alur & Jadwal (`#jadwal`)** | Garis konektor timeline 4 langkah + Foto `schedule-classroom.webp` | Garis timeline tergambar progresif (`scaleX` desktop / `scaleY` mobile via `ScrollTrigger` scrub); staggered card reveal (`40ms` per langkah, maks 4 item); foto kelas `ParallaxLayer` (ScrollTrigger scrub `zeroAt: 'center'`, `maxPx: 18`) | Garis `scaleX: 0 -> 1`, foto `maxPx: 18` | Garis `scaleY` atau reveal sederhana, foto `maxPx: 9`, wrapper `overflow-clip` | Stagger `<= 50ms` per step agar tidak terasa lambat; slot jadwal jam `--font-mono` tidak diparallax |
+| **FAQ (`#faq`)** | Foto `faq-workbook.webp` di sidebar sticky + 6 Accordion | Sidebar `lg:sticky top-24` dengan subtle `ParallaxLayer` (ScrollTrigger scrub `maxPx: 12`, `zeroAt: 'center'`) di dalam frame; Accordion keep-mounted `height 0<->auto` + `autoAlpha` (`220ms`, `--ease-out`), chevron rotate `180deg` | Foto `maxPx: 12`, Accordion `220ms` | Sidebar non-sticky di mobile (`maxPx: 6`), wrapper `overflow-clip` | Pertanyaan & jawaban FAQ tetap mudah dipindai tanpa pergeseran horizontal |
+| **Form Trial (`#daftar`)** | Frame aksen arsitektural di belakang Selected Package Banner + CTA Submit | Frame aksen `ParallaxLayer` (ScrollTrigger scrub `maxPx: 14`, `zeroAt: 'center'`); `<MagneticButton />` (`gsap.quickTo`) pada tombol Submit (`maxPull: 8px`); crossfade form <-> success (`useGSAP([view])`, `scale(0.97) -> 1` + `autoAlpha`, `220ms`) | Frame `maxPx: 14`, Magnetic `<= 8px` | Frame `maxPx: 7`, Magnetic OFF, wrapper `overflow-clip` | Input fields tetap statis untuk stabilitas ketik & fokus keyboard |
 | **Footer** | 3 Kolom + Copyright | Statis penuh | `0px` (tidak ada parallax) | `0px` (tidak ada parallax) | Memberi penutup halaman yang tenang dan solid |
 
 ### 7.3 Tabel Easing, Durasi & Ring-Shadow Tokens (`src/index.css`)
@@ -339,28 +343,28 @@ Bagian ini melengkapi baseline Section 6 dengan sistem **parallax terkendali**, 
 | `--shadow-calm` | `0 1px 2px -1px rgba(20, 26, 23, 0.06), 0 0 0 1px rgba(20, 26, 23, 0.06), 0 8px 20px -12px rgba(20, 26, 23, 0.08)` | Ring-shadow standar bergaya Cal.com untuk kartu bersih tanpa border berat |
 | `--shadow-elevated` | `0 1px 3px -1px rgba(20, 26, 23, 0.08), 0 0 0 1px rgba(27, 77, 62, 0.12), 0 18px 38px -16px rgba(20, 26, 23, 0.14)` | State hover fine-pointer, Summary Card kalkulator, dan kartu program aktif |
 | `.pressable` | `transition: transform 160ms var(--ease-out);` dan `:active { transform: scale(0.97); }` | Seluruh tombol, pill kalkulator, card clickable, dan kontrol switcher |
-| Spring (Pill / Switch) | `{ type: 'spring', stiffness: 380, damping: 32 }` | `layoutId` Language Switcher dan Format/Durasi selector |
-| Spring (Parallax / Pointer) | `{ stiffness: 120, damping: 18, mass: 0.8 }` | Penghalus `useParallax` dan `PointerTiltCard` agar terasa berinersia organik |
+| Pill Tween (Switch / Tab) | `gsap.to(pill, { x, width, duration: 0.3, ease: 'power3.out' })` | Satu pill terukur Language Switcher dan Format/Durasi/Track selector (menggantikan `layoutId` spring, tanpa Flip) |
+| Pointer `quickTo` (Parallax / Tilt) | `gsap.quickTo(el, prop, { duration: 0.35, ease: 'power3.out' })` | Penghalus `ParallaxLayer`, `PointerTiltCard`, dan `MagneticButton` agar terasa berinersia organik |
 
 Aturan durasi Emil Kowalski: interaksi UI rutin (`button`, `pill`, `price tick`, `tooltip`) wajib **< 300ms** (`140ms - 220ms`). Drawer/modal di rentang `240ms - 300ms`.
 
 ### 7.4 Pointer Spec & Reduced-Motion / Touch Matrix
 
-1. **Shared Pointer Listener (`usePointerMotion.ts`)**:
-   - Maksimal **1 shared `pointermove` listener** (ref-counted) dengan `requestAnimationFrame` smoothing ke `MotionValue` ternormalisasi `x, y` dalam rentang `-1 .. 1`.
-   - Tidak pernah memicu React re-render (`useState`) per frame.
+1. **Pointer Handler via `gsap.quickTo` (bukan listener bersama framer)**:
+   - Handler `pointermove` / `pointerleave` dipasang per komponen stage lewat `contextSafe()` dari `useGSAP`, menyalurkan posisi ternormalisasi `x, y` (`-1 .. 1`) langsung ke `gsap.quickTo()` (bukan `MotionValue`, bukan `useState` per frame).
+   - `gsap.quickTo` menginterpolasi sendiri (`overwrite: 'auto'`), jadi tidak memicu React re-render per frame.
 2. **Device Capability Gate**:
-   - Tilt 3D (`PointerTiltCard`), `MagneticButton`, dan spotlight sheen (`.pointer-sheen`) HANYA aktif bila `@media (hover: hover) and (pointer: fine)` terpenuhi DAN `!useReducedMotion()`.
+   - Tilt 3D (`PointerTiltCard`), `MagneticButton`, dan spotlight sheen (`.pointer-sheen`) HANYA aktif bila `@media (hover: hover) and (pointer: fine)` terpenuhi DAN `!reduceMotion` (`gsap.matchMedia()` / `useFinePointer`).
    - Jika `navigator.connection?.saveData === true`, efek spotlight sheen otomatis dinonaktifkan.
 3. **Parameter Pointer**:
-   - **PointerTiltCard (Hero stage)**: `perspective: 1100px`, rotasi maksimum `+-3.5 deg` (`rotateX` / `rotateY`), `transform-origin: center bottom`, spring `{ stiffness: 130, damping: 18 }`.
+   - **PointerTiltCard (Hero stage)**: `perspective: 1100px`, rotasi maksimum `+-3.2 deg` (`rotationX` / `rotationY`), `transform-origin: center bottom`, `gsap.quickTo` (`duration: 0.35, ease: 'power3.out'`).
    - **MagneticButton (CTA Hero / Submit Form)**: radius deteksi `120px`, strength `0.28`, tarikan maksimum **`8px`** ke arah kursor, langsung kembali ke `0px` saat `pointerleave`.
    - **Pointer Spotlight Sheen (`.pointer-sheen`)**: radial gradient lembut berwarna Deep Pine transparan (`rgba(27, 77, 62, 0.06)`) beradius `280px` mengikuti `--spot-x` dan `--spot-y` yang diset langsung pada elemen target (`el.style.setProperty`), tidak pernah diset pada `:root` atau `body` agar tidak memicu style recalculation ke seluruh DOM.
 4. **Matriks Degradasi (`Touch` vs `Reduced Motion`)**:
 
 | Kondisi | Scroll Parallax | Pointer Tilt / Magnetic / Sheen | Progress Bar | Press & State Transitions |
 |---|---|---|---|---|
-| **Desktop (`hover: hover` & `pointer: fine`)** | Aktif penuh (`maxPx`) | Aktif penuh (`tilt <= 3.5deg`, `pull <= 8px`) | `scaleX` dinamis | `.pressable` `scale(0.97)` + spring |
+| **Desktop (`hover: hover` & `pointer: fine`)** | Aktif penuh (`maxPx`) | Aktif penuh (`tilt <= 3.2deg`, `pull <= 8px`) | `scaleX` dinamis | `.pressable` `scale(0.97)` + pill tween (`gsap.to`) |
 | **Touch / Mobile (`< 768px` / `pointer: coarse`)** | Aktif separuh (`maxPx * 0.5`) | Nonaktif total (`0deg`, `0px`, sheen hidden) | `scaleX` dinamis | `.pressable` `scale(0.97)` tetap aktif |
 | **`prefers-reduced-motion: reduce`** | Nonaktif total (`0px`) | Nonaktif total (`0deg`, `0px`, sheen hidden) | Statis (non-animated) | `transition-duration: 0.01ms`, `transform: none` |
 
@@ -368,13 +372,13 @@ Aturan durasi Emil Kowalski: interaksi UI rutin (`button`, `pill`, `price tick`,
 
 ## 8. GSAP Choreography & Card/Module Motion Spec (`gsap` 3.15.1 + `@gsap/react` 2.1.2)
 
-Bagian ini melengkapi Section 7 sebagai kontrak arsitektur untuk migrasi koreografi motion dari dual/manual hook ke **GSAP 3.15.1 + ScrollTrigger + `useGSAP()`**, tetap setia pada tema *Clean & Calm* HASHTAG (ring-shadow tipis, ruang bernapas luas, dan keterbacaan penuh).
+Bagian ini adalah **kontrak implementasi engine final**. Sejak commit `266a5c1`, paket `motion` (framer-motion) dilepas penuh dari dependencies dan bundle; **GSAP 3.15.1 + ScrollTrigger + `useGSAP()` adalah satu-satunya engine animasi** di seluruh `src/`. Bila Section 6 atau Section 7 menyebut mekanisme yang berbeda, Section 8 (termasuk 8.5 pola pengganti) yang berlaku. Seluruhnya tetap setia pada tema *Clean & Calm* HASHTAG (ring-shadow tipis, ruang bernapas luas, dan keterbacaan penuh).
 
 ### 8.1 Arsitektur & Fondasi GSAP (`src/lib/gsap.ts`)
 
 1. **Single Primary Engine & Registrasi Terpusat**:
    - Daftarkan `ScrollTrigger` dan `useGSAP` tepat satu kali di `src/lib/gsap.ts` (`gsap.registerPlugin(ScrollTrigger, useGSAP)`), lalu atur `gsap.defaults({ ease: 'power3.out', duration: 0.65 })`.
-   - Ekspor konstanta `GSAP_MEDIA_QUERIES` (`isDesktop: '(min-width: 1024px)'`, `isMobile: '(max-width: 1023px)'`, `isFinePointer: '(hover: hover) and (pointer: fine)'`, `reduceMotion: '(prefers-reduced-motion: reduce)'`) untuk `gsap.matchMedia()`.
+   - Ekspor konstanta `GSAP_MEDIA_QUERIES` (`always: '(min-width: 0px)'`, `isDesktop: '(min-width: 1024px)'`, `isMobile: '(max-width: 1023px)'`, `isFinePointer: '(hover: hover) and (pointer: fine)'`, `reduceMotion: '(prefers-reduced-motion: reduce)'`) untuk `gsap.matchMedia()`. Kunci `always` menjamin handler jalan di semua viewport; pasangkan dengan `reduceMotion` untuk membedakan perilaku (pola yang dipakai keep-mounted accordion, drawer, dialog, crossfade, dan measured pill).
 2. **React Scope, Cleanup & Context-Safe Callbacks**:
    - Seluruh animasi GSAP di komponen dibungkus `useGSAP(..., { scope: containerRef })` atau `gsap.matchMedia()` di dalam `useGSAP` agar seluruh tween dan `ScrollTrigger` otomatis bersih saat unmount (jangan menumpuk `gsap.context()` di dalam `gsap.matchMedia()`).
    - Handler event pasca-mount (`pointermove`, `pointerleave`, klik kontrol) wajib memakai `contextSafe(...)` dari `useGSAP`.
@@ -388,7 +392,7 @@ Bagian ini melengkapi Section 7 sebagai kontrak arsitektur untuk migrasi koreogr
 2. **GPU-Only Properties & `will-change` Hemat**: Hanya animasikan `x`, `y`, `scaleX`, `scaleY`, `rotationX`, `rotationY`, `autoAlpha`, atau `opacity`. Dilarang menganimasikan `width`, `height`, `top`, `left`, `margin`, atau `padding`. Gunakan `will-change: transform` hanya pada elemen yang terus bergerak saat scroll (`.parallax-layer`, `.gsap-progress-bar`), bukan pada seluruh kartu statis.
 3. **`overflow-clip` & `position: sticky`**: Semua `<section>` wajib tetap menggunakan `overflow-clip` (bukan `overflow-hidden`) agar sticky Live Summary Card di `#paket` dan kolom kiri `#faq` tetap berfungsi mulus.
 4. **Reduced Motion & Touch**: Saat `reduceMotion` aktif pada `gsap.matchMedia()`, nonaktifkan seluruh scrub parallax, tilt, magnetic pull, dan line-drawing scrub (`duration: 0` atau skip registrasi `ScrollTrigger`). Pada layar sentuh (`!isFinePointer`), nonaktifkan pointer tilt, magnetic pull, dan `.pointer-sheen`, serta pangkas jarak scrub parallax menjadi `0.5x`.
-5. **Transisi UI Ringan yang Boleh Tetap Statis/CSS/Motion**: Accordion FAQ (`AnimatePresence` height reveal) atau indikator pill switcher (`layoutId` spring) boleh tetap ringkas selama tidak ada dua engine yang menganimasikan node DOM dan properti yang sama secara bersamaan.
+5. **Single-Engine Lock (transisi UI ringan)**: Accordion FAQ (panel keep-mounted, `height 0<->auto` + `autoAlpha`) dan indikator pill switcher/tab (satu pill terukur, `gsap.to` x/width) tetap ringkas, tetapi SATU node DOM hanya boleh dianimasikan oleh satu mekanisme GSAP. Tidak ada engine kedua (framer-motion sudah dilepas penuh) dan tidak ada dua tween yang mengubah properti yang sama pada node yang sama secara bersamaan.
 
 ### 8.3 Koreografi GSAP per Section, Cards & 7 Modul Kurikulum
 
@@ -408,6 +412,25 @@ Bagian ini melengkapi Section 7 sebagai kontrak arsitektur untuk migrasi koreogr
 - `.gsap-progress-bar`: `transform-origin: left center; will-change: transform;` untuk satu-satunya bar progres scroll global.
 - `.gsap-ruled-line`: `display: block; height: 1px; width: 100%; background-color: var(--color-border); transform-origin: left center;` untuk animasi garis pemisah `scaleX: 0 -> 1` pada 7 modul kurikulum tanpa `will-change` permanen.
 - `.module-row-hover`: aktif hanya pada `@media (hover: hover) and (pointer: fine)` untuk memberi geser halus `translateX(4px)` dan aksen hairline `rgba(27, 77, 62, 0.35)` setelah `clearProps: 'transform'` dijalankan; dinonaktifkan otomatis oleh `@media (prefers-reduced-motion: reduce)`.
+
+### 8.5 Pola Pengganti framer-motion -> GSAP (Kontrak Implementasi)
+
+Keempat pola di bawah menggantikan primitif framer-motion (`AnimatePresence`, `motion.*`, `layoutId`) yang sudah dilepas. Semua memakai `useGSAP` + `gsap.matchMedia({ always, reduceMotion })`: cabang `reduceMotion` (atau render pertama) memakai `gsap.set` instan, selain itu `gsap.to` / `gsap.fromTo`. Tidak memakai plugin Flip.
+
+1. **Accordion `AnimatePresence` -> keep-mounted `height 0<->auto`** (`src/components/sections/FaqSection.tsx`):
+   - Panel jawaban **selalu ter-mount** (tidak ada unmount flash). Default `style={{ height: 0, opacity: 0, visibility: 'hidden' }}`.
+   - Saat `openId` berubah: `gsap.killTweensOf(el)` lalu animasikan `{ height: isOpen ? 'auto' : 0, autoAlpha: isOpen ? 1 : 0 }` (`duration: 0.22`, `ease: 'power3.out'`). `overflow-hidden` menjaga clip; `autoAlpha` (`visibility:hidden` saat tutup) membuatnya non-interaktif dan keluar dari tab order. `aria-labelledby` / `role="region"` tetap utuh.
+
+2. **Drawer & Dialog**:
+   - **Navbar mobile drawer -> keep-mounted `autoAlpha` + `y`** (`src/components/sections/Navbar.tsx`): panel drawer selalu ter-mount, default `opacity:0; visibility:hidden`. Buka: `gsap.to(el, { autoAlpha: 1, y: 0, duration: 0.26, ease: 'power3.out' })`; tutup: `gsap.to(el, { autoAlpha: 0, y: -6, duration: 0.2, ease: 'power2.out' })`. `visibility:hidden` saat tutup membuatnya non-interaktif.
+   - **Dialog (modal/drawer silabus) -> exit-then-unmount** (`src/components/ui/Dialog.tsx`): state `isMounted` di-set `true` saat `open` (adjust-state-during-render), tetap ter-mount selama animasi keluar, `onComplete` memanggil `setIsMounted(false)` untuk unmount. Masuk: overlay `gsap.to(autoAlpha: 1, 0.2s)` + panel `gsap.fromTo` (drawer `{ autoAlpha: 0, x: 24 }`, modal `{ autoAlpha: 0, y: 12, scale: 0.98 }` -> settle, `clearProps: 'transform'`). Fokus-trap, body scroll lock, dan ESC-to-close tetap berjalan.
+
+3. **Form <-> Success `AnimatePresence mode="wait"` -> crossfade `useGSAP([view])`** (`src/components/sections/BookingSection.tsx`):
+   - State turunan `view: 'form' | 'success'`; satu `viewRef` membungkus konten aktif. Pada perubahan `view`: `gsap.fromTo(el, { autoAlpha: 0, scale: 0.97 }, { autoAlpha: 1, scale: 1, duration: 0.22, ease: 'power3.out', clearProps: 'transform' })`. Kartu memakai `overflow-clip` agar tanpa layout shift.
+
+4. **`layoutId` -> single measured pill (`gsap.to` x/width, tanpa Flip)** (`src/components/ui/LanguageSwitcher.tsx`, `src/components/sections/PricingWorkbenchSection.tsx`):
+   - SATU `<span>` pill absolut per segmented control (bukan satu pill per tombol). `placePill` mengukur rect tombol aktif dan rect container via `getBoundingClientRect()`, lalu `gsap.to(pill, { x, width, autoAlpha: 1, duration: 0.3, ease: 'power3.out' })` (PricingWorkbench memakai 3 pill: `track`, `holiday`, `monthly`, dengan `x/y/width/height`).
+   - Pill diukur sebelum entrance `fromTo` (urutan `useGSAP`), re-measure saat `resize` (instan), dan setelah `ScrollTrigger.refresh()` ketika `selectedTrack` / `lang` berubah, agar tidak flicker dan tetap presisi.
 
 ---
 
@@ -445,3 +468,4 @@ Sebelum setiap fase atau motion round dinyatakan selesai, `uiux`, `fullstack`, d
 4. Semua label form berada di atas input, kontras tombol & form >= 4.5:1.
 5. Language Switcher: berada di kanan Navbar sebelum CTA (desktop) dan sebelum tombol menu (mobile), tidak masuk drawer, kontras aktif dan tidak aktif >= 4.5:1, `aria-pressed` + `lang` + `aria-label` per opsi, `document.documentElement.lang` ikut berubah, Navbar tetap 1 baris `h-16` di 320px, 768px, 1024px, dan 1440px untuk ID maupun EN, CTA ID dan EN tidak wrap.
 6. GSAP & Parallax Verification: `useGSAP()` scoped dengan `gsap.matchMedia()` tanpa leak saat unmount, `ScrollTrigger.refresh()` berjalan saat `selectedTrack` atau `lang` berubah, pointer tilt & magnetic memakai `gsap.quickTo()` khusus fine-pointer, Hero di `scrollY=0` tepat `0px` (`zeroAt: 'start'`), `scrollWidth === innerWidth` (`overflow-clip` tanpa patah sticky), elemen bawah fold tidak terjebak di `opacity: 0`, reduced motion membersihkan seluruh transformasi, serta `npx tsc -b`, `pnpm lint`, dan `pnpm build` hijau dengan 0 error.
+7. Single Engine Lock: GSAP adalah satu-satunya engine animasi. `grep -rn "from 'motion" src/` = 0, tanpa `AnimatePresence` / `motion.*` / `layoutId` / `MotionConfig` / `useScroll` / `useTransform` di `src/`, dan 0 referensi `motion/react` atau framer-motion di `docs/design-spec.md`. Build hijau tanpa chunk `motion-*.js`. Pola pengganti sesuai Section 8.5 (keep-mounted accordion, drawer keep-mounted, dialog exit-then-unmount, form crossfade, single measured pill).
